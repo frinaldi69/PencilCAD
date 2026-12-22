@@ -519,6 +519,7 @@ mod status_bar;
 pub(crate) mod surface_types_view;
 #[cfg(test)]
 mod sweep_dialog_tests;
+pub mod tablet_input;
 pub(crate) mod test_boat;
 pub mod theme;
 pub use solidcraft_ui_kit::theme_accent;
@@ -1448,6 +1449,9 @@ pub struct SolveApp {
     pub(crate) pen_seen: bool,
     /// The desktop app reads a pen as a pen here (the X11 reader runs); the web app always does.
     pub desktop_pen_reader: bool,
+    /// The app runs on a tablet: a pen and fingers are its only pointers, and this makes egui's of
+    /// them (`tablet_input`). `None` where there is a mouse.
+    pub tablet: Option<tablet_input::TabletInput>,
     held_pen_release: Option<egui::Pos2>,
     held_pen_line_press: Option<egui::Pos2>,
     /// The pen contact whose bare tip press goes on from the last frame (`Pointers::bare_tip_press`).
@@ -1857,6 +1861,7 @@ impl SolveApp {
             touch_nav_seen: None,
             pen_seen: false,
             desktop_pen_reader: false,
+            tablet: None,
             held_pen_release: None,
             held_pen_line_press: None,
             synthetic_press: false,
@@ -6497,6 +6502,23 @@ impl SolveApp {
         self.raw_input_hook_with_pen(raw, None);
     }
 
+    /// On a tablet, make the frame's pointer and touch events again from the platform's raw pointer
+    /// events, which say what each contact is. The app calls this first, before anything reads the
+    /// frame's events, and then [`Self::raw_input_hook_with_input`] with the same ones.
+    pub fn tablet_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput, input: &input_sources::PointerFrame) {
+        let took_back = self.tablet.as_mut().is_some_and(|tablet| tablet.apply(ctx, raw, input));
+        if took_back {
+            // The press may have grown into a tool's drag, whose first points go with it.
+            let view = &mut self.viewport;
+            view.tool_click = false;
+            let dragged = view.draw_drag.take().is_some() | std::mem::take(&mut view.trim_drag);
+            if dragged && let Some(tool) = &mut self.tool {
+                tool.pts.clear();
+                sketch_dims::reset(tool);
+            }
+        }
+    }
+
     /// Process a frame with the platform's raw pointer events (`input_sources`): the taps Pencil
     /// mode and pen clicks need are read from them, and they stay readable in [`Self::pointers`]
     /// for navigation and tools. The web and desktop apps call this before each frame.
@@ -6509,6 +6531,12 @@ impl SolveApp {
         pencil::pen_turns_on_touch(&mut self.preferences, &mut self.touch_nav_seen, &input);
         // A pen tip that touched does the tools' work from then on; a pen hovering nearby doesn't.
         self.pen_seen |= input.events.iter().any(|e| e.is_pen() && e.phase == input_sources::Phase::Down);
+        // On a tablet the first pen turns Pencil mode on without asking, so that no finger draws
+        // beside it. Counts as the offer: turned off again, it stays off.
+        if self.tablet.is_some() && self.pen_seen && !self.preferences.pen_offered {
+            self.preferences.pencil_mode = true;
+            self.preferences.pen_offered = true;
+        }
         let taps = self.pointers.begin_frame(input, &raw.events);
         // A bare tip's press gets more room to slide than a mouse click, from the frame it lands in
         // to the frame it lifts in; then the old distance comes back. egui uses the same distance

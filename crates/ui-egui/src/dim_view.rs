@@ -1291,8 +1291,10 @@ fn open_model(app: &mut SolveApp, d: ModelDim) -> bool {
 /// Frames the inline editor holds on to the keyboard after opening.
 const FRESH: u8 = 3;
 
-/// Pixels from a dimension line or the text box that still count as on it.
+/// Pixels from a dimension line that still count as on it.
 const HIT_PX: f32 = 4.0;
+/// Pixels from the text box that still count as on it.
+const HIT_TEXT_PX: f32 = 2.0;
 
 fn seg_dist(p: Pos2, a: Pos2, b: Pos2) -> f32 {
     let ab = b - a;
@@ -1302,19 +1304,16 @@ fn seg_dist(p: Pos2, a: Pos2, b: Pos2) -> f32 {
 
 /// The dimension whose value text is under a screen position (its id).
 pub fn hit_text(pos: Pos2) -> Option<String> {
-    DRAWN.with(|d| d.borrow().iter().find(|x| x.text.expand(2.0).contains(pos)).map(|x| x.id.clone()))
+    let near = HIT_TEXT_PX * crate::tablet_input::reach();
+    DRAWN.with(|d| d.borrow().iter().find(|x| x.text.expand(near).contains(pos)).map(|x| x.id.clone()))
 }
 
 /// The dimension under a screen position (its id).
 pub fn hit(pos: Pos2) -> Option<String> {
-    DRAWN.with(|d| {
-        let d = d.borrow();
-        // Text boxes first (they sit on top of the lines), then the lines.
-        d.iter()
-            .find(|x| x.text.expand(2.0).contains(pos))
-            .or_else(|| d.iter().find(|x| x.segs.iter().any(|s| seg_dist(pos, s[0], s[1]) <= HIT_PX)))
-            .map(|x| x.id.clone())
-    })
+    let near = HIT_PX * crate::tablet_input::reach();
+    // Text boxes first (they sit on top of the lines), then the lines.
+    hit_text(pos)
+        .or_else(|| DRAWN.with(|d| d.borrow().iter().find(|x| x.segs.iter().any(|s| seg_dist(pos, s[0], s[1]) <= near)).map(|x| x.id.clone())))
 }
 
 /// The selected dimensions (constraint ids; they are in the session's selection).
@@ -2767,6 +2766,8 @@ fn kept_in_usable(pos: Pos2, size: egui::Vec2, drawable: Option<egui::Rect>, usa
 /// press there drags rather than selects it. Returns this frame's move and whether the pointer
 /// is on it (the value field then keeps the keyboard).
 pub(crate) fn grip(ui: &egui::Ui, band: Rect) -> (egui::Vec2, bool) {
+    // As drawn: the value field is right beside it.
+    let band = band.shrink(crate::motion::room());
     let response = crate::motion::handle(ui, band, ui.scope_id().with("sc_dim_grip"), egui::Sense::click_and_drag());
     let held = response.is_pointer_button_down_on() || response.clicked() || response.drag_stopped();
     if response.dragged() {

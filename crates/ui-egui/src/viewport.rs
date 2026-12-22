@@ -7005,6 +7005,7 @@ fn pick_cached_with(app: &mut SolveApp, proj: &Proj, pos: Pos2, feedback: Option
     picking_3d_curve_points(app).hash(&mut h);
     app.viewport.woken_centre.hash(&mut h);
     crate::sketch3d::drawing(app).hash(&mut h);
+    crate::tablet_input::reach().to_bits().hash(&mut h);
     app.dialog.as_ref().and_then(|d| d.active_input()).map(|i| i.accept).hash(&mut h);
     picking_member_ends(app).hash(&mut h);
     let coplanar_profiles = app.dialog.as_ref().and_then(|d| d.coplanar_face_profiles(d.active));
@@ -7276,8 +7277,10 @@ impl<'a> ShownSession<'a> {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Copy)]
 struct PickOptions<'a> {
+    /// How much further than a mouse's the pick reaches for what is small on the screen.
+    reach: f32,
     other_sketch_points: bool,
     all: bool,
     include_midpoints: bool,
@@ -7287,6 +7290,23 @@ struct PickOptions<'a> {
     tool: Option<&'a crate::tools::Tool>,
     #[cfg(test)]
     linear_bodies: bool,
+}
+
+impl Default for PickOptions<'_> {
+    fn default() -> Self {
+        PickOptions {
+            reach: 1.0,
+            other_sketch_points: false,
+            all: false,
+            include_midpoints: false,
+            through: false,
+            inner_faces: false,
+            feedback: None,
+            tool: None,
+            #[cfg(test)]
+            linear_bodies: false,
+        }
+    }
 }
 
 impl PickOptions<'_> {
@@ -7320,9 +7340,22 @@ impl Iterator for BodyIndices {
 
 /// [`pick_hits`], kept to the edited sketch when Pick only in this sketch is on (#29459): every
 /// pick goes through here, so clicks, tool picks, snaps, the hover and Select Other all follow it.
+///
+/// On a tablet a pen and a finger reach further than a mouse (`tablet_input::reach`), in steps:
+/// what is right under them comes first, and only with nothing small there the nearest around.
 fn scoped_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -> Option<Vec<Hit>> {
     let tool = options.tool.or(app.tool.as_ref());
-    pick_hits(app, proj, pos, options).map(|hits| crate::sketch_pick_scope::keep_inside(app, tool, crate::tools::circles_whole(app, tool, hits)))
+    let furthest = crate::tablet_input::reach();
+    let mut reach = if options.all { furthest } else { 1.0 };
+    let hits = loop {
+        let hits = pick_hits(app, proj, pos, PickOptions { reach, ..options })?;
+        let surface = |hit: &Hit| matches!(hit, Hit::Face { .. } | Hit::Profile { .. } | Hit::Plane { .. });
+        if reach >= furthest || !hits.iter().all(surface) {
+            break hits;
+        }
+        reach = (reach * 1.5).min(furthest);
+    };
+    Some(crate::sketch_pick_scope::keep_inside(app, tool, crate::tools::circles_whole(app, tool, hits)))
 }
 
 fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -> Option<Vec<Hit>> {
@@ -7332,6 +7365,8 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
     let include_midpoints = options.include_midpoints;
     let through = options.through;
     let feedback = options.feedback;
+    // The distances below are a mouse's, in points; this makes them the pointer's own.
+    let px = |points: f32| points * options.reach;
     let active_tool = options.tool.or(app.tool.as_ref());
     // With Pick only in this sketch (#29459) the sketch's points, curves and axes compete only with
     // each other; `scoped_hits` drops the rest.
@@ -7398,7 +7433,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
                 && let Some(screen) = proj.to_screen(ss.plane.to_world(at))
             {
                 let distance = screen.distance(pos);
-                if distance < 8.0 {
+                if distance < px(8.0) {
                     mids.offer(distance, Hit::SketchMidpoint { sketch: ss.feature, id: curve.id.clone(), at });
                 }
             }
@@ -7443,7 +7478,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
         {
             let dd = sp.distance(pos);
             let rank = (dd, prefer_free);
-            if dd < 8.0 && best.wants(rank) {
+            if dd < px(8.0) && best.wants(rank) {
                 best.offer(rank, h);
             }
         }
@@ -7465,7 +7500,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
                         if let Some(sp) = proj.to_screen(*at) {
                             let dd = sp.distance(pos) - if crate::sketch_view::active_sketch(app) == Some(sid) { 2.0 } else { 0.0 };
                             let rank = (dd, false);
-                            if dd < 8.0 && best.wants(rank) {
+                            if dd < px(8.0) && best.wants(rank) {
                                 best.offer(rank, Hit::SketchPoint3d { sketch: sid, id: format!("{}:{index}", wire.id), at: *at });
                             }
                         }
@@ -7480,7 +7515,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
                 {
                     let dd = sp.distance(pos) - if crate::sketch_view::active_sketch(app) == Some(sid) { 2.0 } else { 0.0 };
                     let rank = (dd, false);
-                    if dd < 8.0 && best.wants(rank) {
+                    if dd < px(8.0) && best.wants(rank) {
                         best.offer(rank, Hit::SketchPoint3d { sketch: sid, id: format!("{}:0", wire.id), at });
                     }
                 }
@@ -7503,7 +7538,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
                 // On a distance tie, grab a movable point before the origin or a linked point.
                 let rank = (dd, prefer_free && locked);
                 let woken = app.viewport.woken_centre.as_ref().is_some_and(|(k, id)| *k == sid && *id == p.id);
-                if dd < 8.0 && best.wants(rank) {
+                if dd < px(8.0) && best.wants(rank) {
                     best.offer(rank, Hit::SketchPoint { sketch: sid, id: p.id.clone(), at: p.pos });
                 } else if woken && dd < WOKEN_CENTRE_PX && woken_far.as_ref().is_none_or(|(d0, _)| dd < *d0) {
                     woken_far = Some((dd, Hit::SketchPoint { sketch: sid, id: p.id.clone(), at: p.pos }));
@@ -7521,7 +7556,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
             if let Some(sp) = proj.to_screen(ss.plane.to_world(mirror)) {
                 let dd = sp.distance(pos) - if crate::sketch_view::active_sketch(app) == Some(sid) { 2.0 } else { 0.0 };
                 let rank = (dd, prefer_free && locked_points.get(index).copied().unwrap_or(false));
-                if dd < 8.0 && best.wants(rank) {
+                if dd < px(8.0) && best.wants(rank) {
                     best.offer(rank, Hit::SketchPoint { sketch: sid, id: point.id.clone(), at: mirror });
                 }
             }
@@ -7543,7 +7578,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
                     let Some(sp) = proj.to_screen(at) else { continue };
                     let dd = sp.distance(pos);
                     let rank = (dd, false);
-                    if dd < 8.0 && best.wants(rank) {
+                    if dd < px(8.0) && best.wants(rank) {
                         best.offer(rank, Hit::PlacedSketchPoint { sketch: ss.feature, id: p.id.clone(), path: copy.path.clone(), at });
                     }
                 }
@@ -7565,7 +7600,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
         _ => Vec::new(),
     };
     let construction =
-        construction_points_in(&shown_session).into_iter().map(|(name, feature, point)| (Hit::ConstructionPoint { name, feature }, point, 8.0));
+        construction_points_in(&shown_session).into_iter().map(|(name, feature, point)| (Hit::ConstructionPoint { name, feature }, point, px(8.0)));
     for (hit, point, reach) in construction.chain(rings) {
         if let Some(sp) = proj.to_screen(point) {
             let dd = sp.distance(pos);
@@ -7638,7 +7673,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
                 let pts: Vec<(Pos2, Vec3)> = part.iter().filter_map(|q| proj.to_screen(*q).map(|sp| (sp, *q))).collect();
                 for w in pts.windows(2) {
                     let dd = seg_dist(pos, w[0].0, w[1].0) - bonus + helper + linked_penalty;
-                    if dd < 6.0 {
+                    if dd < px(6.0) {
                         curve_near = curve_near.min(dd);
                         let wants_c = bestc.wants((tier, dd));
                         let wants_s = wants_straight_line && straight && best_straight.wants((tier, dd));
@@ -7663,7 +7698,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
             let pts: Vec<(Pos2, Vec3)> = w.pts.iter().filter_map(|q| proj.to_screen(*q).map(|sp| (sp, *q))).collect();
             for seg in pts.windows(2) {
                 let dd = seg_dist(pos, seg[0].0, seg[1].0) - bonus;
-                if dd < 6.0 {
+                if dd < px(6.0) {
                     curve_near = curve_near.min(dd);
                     let wants_c = bestc.wants((tier, dd));
                     let wants_s = wants_straight_line && straight && best_straight.wants((tier, dd));
@@ -7823,22 +7858,22 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
     if !crate::render_workspace::active(app) && !app.ui.pick_off.iter().any(|x| x == "sketch" || x == "sketch_curves") {
         let visible = |point| visible(point, slack);
         if all {
-            let ink = crate::brush_3d::nearby_inks(app, &st, proj, pos, 4.0, visible);
+            let ink = crate::brush_3d::nearby_inks(app, &st, proj, pos, px(4.0), visible);
             hits.splice(before_curves..before_curves, ink);
-        } else if let Some(ink) = crate::brush_3d::nearby_ink(app, &st, proj, pos, 4.0, None, visible) {
+        } else if let Some(ink) = crate::brush_3d::nearby_ink(app, &st, proj, pos, px(4.0), None, visible) {
             hits.insert(before_curves, ink);
         }
     }
     // Vertices (edge end points) and edges, within 7 and 6 points of the cursor.
-    let reach = crate::pick_index::reach(proj, pos, 8.0);
+    let reach = crate::pick_index::reach(proj, pos, px(8.0));
     // A joint origin takes an edge only right under the pointer: inside a face the face is meant (#18255).
-    let edge_reach = if app.dialog.as_ref().is_some_and(crate::dialogs_assembly::takes_snaps) { JOINT_EDGE_REACH } else { 6.0 };
+    let edge_reach = if app.dialog.as_ref().is_some_and(crate::dialogs_assembly::takes_snaps) { JOINT_EDGE_REACH } else { px(6.0) };
     let mut bestv = Near::new(all);
     let mut beste = Near::new(all);
     // Conservative 8.01 px margin on the BVH screen-box query avoids f32 projection rounding
     // misses on ancestor boxes; the exact 8.0 px check still runs per body below.
     let edge_bodies = match &tree {
-        Some(t) => BodyIndices::Some(t.candidates(&bounds, |bb| screen_box(proj, bb, 8.01).is_none_or(|r| r.contains(pos))).into_iter()),
+        Some(t) => BodyIndices::Some(t.candidates(&bounds, |bb| screen_box(proj, bb, px(8.01)).is_none_or(|r| r.contains(pos))).into_iter()),
         None => BodyIndices::All(0..st.bodies.len()),
     };
     for i in edge_bodies {
@@ -7858,7 +7893,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
         let mut body_slack = slack;
         if let Some(bb) = body_box(i, b) {
             // Only bodies whose outline on screen is near the cursor can have an edge under it.
-            if screen_box(proj, &bb, 8.0).is_some_and(|r| !r.contains(pos)) {
+            if screen_box(proj, &bb, px(8.0)).is_some_and(|r| !r.contains(pos)) {
                 continue;
             }
             body_slack = pick_slack(bb.diagonal());
@@ -7887,7 +7922,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
                     let Some(v) = p.map(|p| at(*p)) else { continue };
                     if let Some(sp) = proj.to_screen(v) {
                         let dd = sp.distance(pos);
-                        if dd < 7.0 && visible(v, body_slack) && bestv.wants(dd) && !running_on.get_or_init(|| b.running_on()).at(ei, end) {
+                        if dd < px(7.0) && visible(v, body_slack) && bestv.wants(dd) && !running_on.get_or_init(|| b.running_on()).at(ei, end) {
                             bestv.offer(dd, Hit::Vertex { body: b.name.clone(), point: v });
                         }
                     }
@@ -7919,7 +7954,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
         && let Some(sp) = proj.to_screen(Vec3::ZERO)
     {
         let dd = sp.distance(pos);
-        if dd < 7.0 && bestv.wants(dd) {
+        if dd < px(7.0) && bestv.wants(dd) {
             bestv.offer(dd, Hit::Vertex { body: String::new(), point: Vec3::ZERO });
         }
     }
@@ -8016,7 +8051,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
         let playing = |k: usize| app.tree.cloud_panel.as_ref().and_then(|p| p.playing(raw_cloud.id, k));
         let placed = crate::point_clouds::previewed(app, raw_cloud);
         let cloud = crate::point_clouds::as_drawn(&placed, playing);
-        let px = ((cloud.point_size as f32) * 0.5 + 2.0).max(6.0);
+        let px = ((cloud.point_size as f32) * 0.5 + 2.0).max(px(6.0));
         let (a, b) = crate::pick_index::reach(proj, pos, px);
         if let Some((hit, dd)) =
             solidcraft_engine::point_cloud_pick::pick_cloud_screen(&cloud, index.as_deref(), o, d, a, b, cloud_max, &section, |w| {
@@ -8035,7 +8070,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
     for (name, dir) in origin_axes(app) {
         if let (Some(a), Some(b)) = (proj.to_screen(Vec3::ZERO), proj.to_screen(dir * (size * AXIS_LEN))) {
             let dd = seg_dist(pos, a, b);
-            if dd < 5.0 && besta.wants(dd) {
+            if dd < px(5.0) && besta.wants(dd) {
                 besta.offer(dd, Hit::Axis { name: name.into(), feature: None });
             }
         }
@@ -8056,7 +8091,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
             }
             if let (Some(a), Some(b)) = (proj.to_screen(dir * t0), proj.to_screen(dir * t1)) {
                 let dd = seg_dist(pos, a, b);
-                if dd < 5.0 && far_axes.wants(dd) {
+                if dd < px(5.0) && far_axes.wants(dd) {
                     far_axes.offer(dd, Hit::Axis { name: name.into(), feature: None });
                 }
             }
@@ -8066,7 +8101,7 @@ fn pick_hits(app: &SolveApp, proj: &Proj, pos: Pos2, options: PickOptions<'_>) -
     for (name, feature, a, b) in construction_axis_segments_in(&shown_session) {
         if let (Some(a), Some(b)) = (proj.to_screen(a), proj.to_screen(b)) {
             let dd = seg_dist(pos, a, b);
-            if dd < 5.0 && besta.wants(dd) {
+            if dd < px(5.0) && besta.wants(dd) {
                 besta.offer(dd, Hit::Axis { name, feature });
             }
         }
@@ -9379,7 +9414,9 @@ pub(crate) fn sketch_constraint_at(app: &SolveApp, pos: Pos2, hit: Option<&Hit>)
     let on_geometry = matches!(hit, Some(Hit::SketchPoint { .. } | Hit::SketchMidpoint { .. } | Hit::SketchCurve { .. }));
     let dimension =
         crate::dim_view::hit_text(pos).or_else(|| if on_geometry { None } else { crate::dim_view::hit(pos) }).filter(|_| !off("dimensions"));
-    let glyph = crate::sketch_tools::glyph_at(pos).filter(|_| !off("constraints") && !matches!(hit, Some(Hit::SketchMidpoint { .. })));
+    // On a tablet a glyph reaches out only where that takes no curve's place.
+    let reach = if on_geometry { 1.0 } else { crate::tablet_input::reach() };
+    let glyph = crate::sketch_tools::glyph_near(pos, reach).filter(|_| !off("constraints") && !matches!(hit, Some(Hit::SketchMidpoint { .. })));
     // What a closed group holds is not picked: it changes only with Edit Group Contents.
     let held = |id: &String| app.session.active_sketch.and_then(|s| app.session.doc.sketch(s).ok()).is_some_and(|sk| sk.is_held(id));
     dimension.filter(|id| !held(id)).or(glyph.filter(|id| !held(id))).map(|id| Sel::SketchConstraint { id })
@@ -13341,6 +13378,10 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
     }
     if let Some(p) = hover.filter(|_| inside && !finger_double_tap) {
         let pen_select = resp.clicked_by(egui::PointerButton::Primary) && crate::pencil::is_pen_release(app.pen_release, p);
+        // Taps add to the selection and take out of it, where nothing holds Shift: a pen's, and on
+        // a tablet a finger's. A finger's second quick tap only adds: what it opens stays picked.
+        let tap_adds = pen_select || (app.tablet.is_some() && resp.clicked_by(egui::PointerButton::Primary));
+        let tap_toggles = pen_select || (tap_adds && !resp.double_clicked());
         if app.tool.is_some() && !freehand {
             crate::tools::on_hover(app, &proj, p, mods.shift);
         }
@@ -13549,17 +13590,17 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                     || matches!(cand.as_ref().map(|c| &c.0), Some(Hit::SketchPoint3d { .. }))
                 {
                     match annotation {
-                        Some(sel) => select(app, Some(sel), add || pen_select, allow_toggle || pen_select),
+                        Some(sel) => select(app, Some(sel), add || tap_adds, allow_toggle || tap_toggles),
                         // A group's glyph selects its members, as its Browser row does.
                         None if let Some(group) = group_glyph => {
                             // One member stands for the group: picking it takes the whole group, with
                             // Shift adding it and Ctrl toggling it as for any pick.
                             let member = crate::sketch_group_tree::a_member(app, &group);
-                            select(app, member, add || pen_select, allow_toggle || pen_select);
+                            select(app, member, add || tap_adds, allow_toggle || tap_toggles);
                         }
                         // Clicking again on the same spot selects the next thing under it (not
                         // the second click of a double-click, which has its own actions).
-                        None if !pen_select && !add && !resp.double_clicked() && crate::select_other::cycle_click(app, &proj, p) => {
+                        None if !tap_adds && !add && !resp.double_clicked() && crate::select_other::cycle_click(app, &proj, p) => {
                             // The face it cycled to shows its own dimensions (#6642).
                             let sel = app.session.selection.last().cloned();
                             crate::feature_dims::clicked(app, sel.as_ref(), None);
@@ -13581,8 +13622,8 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                                 }
                                 picked => picked,
                             };
-                            // A pen tap on geometry toggles it. A tap on empty space clears.
-                            let (add, allow_toggle) = if pen_select { (picked.is_some(), true) } else { (add, allow_toggle) };
+                            // A tap on geometry toggles it. A tap on empty space clears.
+                            let (add, allow_toggle) = if tap_adds { (picked.is_some(), tap_toggles) } else { (add, allow_toggle) };
                             // Not the first click of a double-click on a shown dimension's value.
                             if picked.is_none() && !add && !crate::dim_view::model_text_at(p) && !crate::feature_dims::at(p) {
                                 app.viewport.edit_dimensions = None;
@@ -13623,7 +13664,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                             if let Some((hit, _)) = picked {
                                 crate::brush_3d::remember_pick(app, &hit);
                             }
-                            crate::select_other::note_click(app, p, if add || pen_select { None } else { sel });
+                            crate::select_other::note_click(app, p, if add || tap_adds { None } else { sel });
                         }
                     }
                 }
@@ -13702,7 +13743,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                 .filter_map(|c| c.as_str())
                 .map(|id| Sel::SketchCurve { id: id.into(), sketch: None })
                 .collect();
-            let _ = app.run("select.set", json!({ "items": items, "add": add }));
+            let _ = app.run("select.set", json!({ "items": items, "add": add || tap_adds }));
         }
         // Double-click a curve while a Mirror/Move/Copy/Scale/pattern Entities input is open:
         // add the whole connected chain to that input (#8390).
@@ -13745,7 +13786,7 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                 .into_iter()
                 .filter_map(|i| m.edges.get(i).map(|e| Sel::Edge { body: body.clone(), index: i, point: polyline_mid(e) }))
                 .collect();
-            let _ = app.run("select.set", json!({ "items": items, "add": add }));
+            let _ = app.run("select.set", json!({ "items": items, "add": add || tap_adds }));
         }
         // Double-click a face: edit a linked component in place, activate another component, or
         // else open the editor of the feature that made the face (as the Browser's row does).

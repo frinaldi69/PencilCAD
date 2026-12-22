@@ -24,6 +24,8 @@
 //!   (click cycling). The second click of a double-click keeps its own actions.
 //! - A pen or a finger held still for [`HOLD_SECS`] opens the list when it lifts, not while it
 //!   is down: moved on after the hold, it draws a selection box from where it was held instead.
+//!   On a tablet (`tablet_input`) it right-clicks instead, unless a dialog wants a pick: the menu
+//!   that opens has "Select Other…".
 //!   A pen does this in a tool too, where its plain drags draw; lifted still there, it clicks
 //!   for the tool, since the list doesn't open over a tool.
 //!
@@ -1278,7 +1280,16 @@ pub fn track_hold(
                 // tap there would be.
                 crate::tools::on_click(app, proj, p0, held.shift);
             } else if !down && !area {
-                opened = open_with(app, proj, p0, held);
+                opened = match &mut app.tablet {
+                    // A tablet has no other button: a still hold is its right-click, and the menu
+                    // that opens has Select Other.
+                    Some(tablet) if app.dialog.is_none() => {
+                        tablet.right_click(p0, ctx.input(|i| i.modifiers));
+                        ctx.request_repaint();
+                        true
+                    }
+                    _ => open_with(app, proj, p0, held),
+                };
             }
         }
     }

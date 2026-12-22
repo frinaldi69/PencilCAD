@@ -18,6 +18,9 @@
 //!   side, or it is not shown.
 //!
 //! A preference that already asks for less (ribbon labels off, the ribbon folded) is kept.
+//!
+//! On a tablet (`tablet_input`), whose screen is small and all there is, the panels that have room
+//! get a button in the view as well: a tap on it folds the panel away and another brings it back.
 
 use crate::SolveApp;
 use crate::panel_runtime::{SizedPanel, sized_panels};
@@ -146,10 +149,15 @@ pub(crate) fn navigator_shown(window: Vec2, view: Vec2, size: f32) -> bool {
 #[derive(Debug, Default)]
 pub(crate) struct Fit {
     pub bands: Bands,
-    /// The panels hidden for the window's size, in the order their buttons show.
+    /// The panels hidden for the window's size, in the order their buttons show; on a tablet
+    /// every panel, and the ones with room are `revealed` until they are folded.
     pub hidden: Vec<SizedPanel>,
     /// The hidden panels shown again with their button, until the window no longer hides them.
     pub revealed: BTreeSet<&'static str>,
+    /// The panels last hidden with their button. On a tablet they stay so when they have room.
+    pub folded: BTreeSet<&'static str>,
+    /// On a tablet, the panels that have room: `revealed` for that alone, they go when it does.
+    pub roomy: BTreeSet<&'static str>,
     /// Where the buttons that show hidden panels again are drawn, while they are.
     pub buttons: Option<Rect>,
 }
@@ -162,8 +170,11 @@ impl Fit {
 
     /// Show a hidden panel again, or hide it again.
     pub(crate) fn toggle(&mut self, id: &'static str) {
-        if !self.revealed.remove(id) && self.hidden.iter().any(|panel| panel.id == id) {
+        if self.revealed.remove(id) {
+            self.folded.insert(id);
+        } else if self.hidden.iter().any(|panel| panel.id == id) {
             self.revealed.insert(id);
+            self.folded.remove(id);
         }
     }
 }
@@ -205,8 +216,17 @@ pub(crate) fn update(app: &mut SolveApp, ctx: &egui::Context) {
     }
     let fit = &mut app.shell.small_window;
     fit.bands = bands;
-    fit.revealed.retain(|id| hidden.iter().any(|panel| panel.id == *id));
+    let roomy = std::mem::take(&mut fit.roomy);
+    fit.revealed.retain(|id| hidden.iter().any(|panel| panel.id == *id) && !roomy.contains(id));
     fit.revealed.extend(hidden.iter().filter(|panel| panel.waits).map(|panel| panel.id));
+    if let Some(panels) = panels.filter(|_| app.tablet.is_some()) {
+        let every: Vec<SizedPanel> =
+            panels.columns.into_iter().flat_map(|(column, _)| column).chain(panels.history.map(|(panel, _)| panel)).collect();
+        let room = every.iter().filter(|panel| !hidden.iter().any(|gone| gone.id == panel.id));
+        fit.roomy = room.clone().map(|panel| panel.id).collect();
+        fit.revealed.extend(room.filter(|panel| panel.waits || !fit.folded.contains(panel.id)).map(|panel| panel.id));
+        hidden = every;
+    }
     fit.hidden = hidden;
 }
 
@@ -224,8 +244,9 @@ fn button_grid<T>(count: usize, pitch: f32, inset: f32, mut fits: impl FnMut(Vec
     })
 }
 
-/// One button for each panel the window's size hides, in a column at the view's top left; in a
-/// view too short for the column, in as few columns as fit its height. A click shows the panel
+/// One button for each panel the window's size hides (on a tablet, for each panel), in a column
+/// at the view's top left; in a view too short for the column, in as few columns as fit its
+/// height. A click shows the panel
 /// again where it was docked, a second click hides it again. Where the panels shown again leave
 /// no room for the buttons, they go over those panels' corner, so a panel shown again can always
 /// be hidden again. The buttons are one of the shell's covered rects, so a click on them never

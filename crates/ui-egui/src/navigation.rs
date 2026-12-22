@@ -1103,11 +1103,25 @@ fn handle_input(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect, resp: &egui::
     // Pencil mode assigns finger gestures to navigation even when the separate preference is off.
     // Without a pen a finger is the only pointer, so a tool or a dialog keeps it; with a pen (one
     // used since the app started, or Pencil mode) the pen does their work and fingers move the view.
+    // On a tablet fingers move the view even then: two together (`tablet_input` keeps their press
+    // from the tool), and in a dialog one that didn't land on a handle.
     let pen = app.pen_seen || app.preferences.pencil_mode;
+    let free = pen || (app.tool.is_none() && app.dialog.is_none());
+    let pairs_only = !free
+        && app.tablet.is_some()
+        && (app.tool.is_some()
+            // An arrow or a grip is a widget over the view: it has the press, or took the drag.
+            || primary_down && (!resp.is_pointer_button_down_on() || ui.ctx().dragged_id().is_some_and(|id| id != resp.id))
+            || if app.viewport.touch.contacts.is_empty() {
+                let landed = ui.input(|i| i.pointer.press_origin());
+                landed.is_some_and(|p| crate::canvas::owns_pointer(app, &projection(app, rect), p))
+            } else {
+                app.viewport.touch.pairs_only
+            });
     let touch_enabled = (app.preferences.touchscreen_navigation || app.preferences.pencil_mode)
-        && (pen || (app.tool.is_none() && app.dialog.is_none()))
+        && (free || app.tablet.is_some())
         && app.viewport.context_menu.is_none();
-    let had_touch = app.viewport.touch.owned;
+    let had_touch = app.viewport.touch.owned();
     // Pencil mode's palms (a touch that landed while the pen tip was down) stay out of the
     // gesture; palms that a second finger turned into a gesture join it where they are now.
     // With a tool or a dialog open, fingers navigate only because a pen is in use: the pen's own
@@ -1125,11 +1139,15 @@ fn handle_input(app: &mut SolveApp, ui: &mut egui::Ui, rect: Rect, resp: &egui::
             }))
         });
     }
-    let sources = TouchSources { ignore: &ignore, promote: &app.viewport.fingers.promote_now, holding: crate::select_other::holding(app) };
+    let holding = pairs_only || crate::select_other::holding(app);
+    let sources = TouchSources { ignore: &ignore, promote: &app.viewport.fingers.promote_now, holding };
     // Keep the pivot through lift, before the contact tracker resets its twist.
     let touch_twisting = app.preferences.touch_twist_turns && app.viewport.touch.owned && app.viewport.touch.twist.turning;
     let touch_flat = app.viewport.touch.twist_flat.unwrap_or_else(|| app.cam.aligned_standard_view(1e-4).is_some());
     let touch = app.viewport.touch.frame(ui, resp.rect, &[axes, readout.unwrap_or(Rect::NOTHING)], inside, touch_enabled, caps.orbit, sources);
+    app.viewport.touch.pairs_only = pairs_only;
+    // A lone finger that is the tool's or the handle's pointer does what the left button does.
+    let touch = if pairs_only && touch.mode.is_none() { TouchMotion::default() } else { touch };
 
     // ---- navigation ----
     let trackpad_pan = app.preferences.trackpad_pans();
@@ -2599,6 +2617,8 @@ pub(crate) struct TouchNavigation {
     origin: Option<Pos2>,
     mode: Option<NavMode>,
     multiple: bool,
+    /// The first of these fingers is a tool's or a handle's pointer: the view moves only with two.
+    pairs_only: bool,
     twist: TouchTwist,
     twist_flat: Option<bool>,
 }
@@ -2707,14 +2727,15 @@ struct TouchSources<'a> {
     ignore: &'a [(egui::TouchDeviceId, egui::TouchId)],
     /// Touches left out until now that join the gesture this frame, where each is now.
     promote: &'a [(egui::TouchDeviceId, egui::TouchId, Pos2)],
-    /// A hold owns one pointer. Keep tracking contacts so a second finger can still navigate.
+    /// A hold or a tool owns one pointer. Keep tracking contacts so a second finger can still
+    /// navigate.
     holding: bool,
 }
 
 impl TouchNavigation {
     /// Touchscreen navigation has the fingers now: their presses are its, not a tool's.
     pub(crate) fn owned(&self) -> bool {
-        self.owned
+        self.owned && (self.multiple || !self.pairs_only)
     }
 
     #[allow(clippy::too_many_arguments)]

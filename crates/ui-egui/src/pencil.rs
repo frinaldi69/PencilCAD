@@ -16,6 +16,9 @@
 //!   of the frame until then; touchscreen orbit, pan and pinch read the touch events, not the
 //!   press. A finger on a panel, a window, a button over the view or the view's axes still clicks
 //!   as usual;
+//! - on a tablet (`tablet_input`) a finger held still in the open view right-clicks on lift. With
+//!   a tool open it neither clicks nor right-clicks there once a pen has been used: a finger never
+//!   draws beside it;
 //! - a finger double-tap on a planar face selects the face and starts a sketch on it, and one on
 //!   a curved face selects it and zooms to it ([`finger_double_tap`]);
 //! - a palm, one touch that lands while the pen tip is down, neither clicks nor moves the view
@@ -248,6 +251,8 @@ pub(crate) fn filter(app: &mut SolveApp, ctx: &egui::Context, raw: &mut RawInput
             _ => None,
         })
         .unwrap_or_else(|| ctx.input(|i| i.modifiers));
+    // On a tablet a finger never draws once a pen has: with a tool open it only moves the view.
+    let pen_draws = app.tablet.is_some() && app.pen_seen && app.tool.is_some();
     let mut pen_touches = Vec::new();
     let mut clicks = Vec::new();
     for (index, device, id, phase, pos) in touches {
@@ -310,7 +315,8 @@ pub(crate) fn filter(app: &mut SolveApp, ctx: &egui::Context, raw: &mut RawInput
                 let Some(i) = fingers.contacts.iter().position(|c| c.device == device && c.id == id) else { continue };
                 let c = fingers.contacts.remove(i);
                 let end = if pos.is_finite() { pos } else { c.at };
-                let tap = !taps.lost
+                let still = !taps.lost
+                    && !pen_draws
                     && phase == TouchPhase::End
                     && c.starts_in_view
                     && ends_in_view
@@ -318,13 +324,13 @@ pub(crate) fn filter(app: &mut SolveApp, ctx: &egui::Context, raw: &mut RawInput
                     && !fingers.several
                     && !c.moved
                     && fingers.contacts.is_empty()
-                    && now - c.since <= TAP_TIME
                     && solidcraft_kernel::points::point_distance(
                         [f64::from(end.x), f64::from(end.y), 0.0],
                         [f64::from(c.start.x), f64::from(c.start.y), 0.0],
                     )
                     .is_ok_and(|distance| distance.value <= f64::from(TAP_SLOP));
-                if tap {
+                let held = now - c.since;
+                if still && held <= TAP_TIME {
                     clicks.push(end);
                     match fingers.last_tap.take() {
                         Some((at, when)) if now - when <= DOUBLE_TAP_TIME && end.distance(at) <= DOUBLE_TAP_SLOP => fingers.double_tap = Some(end),
@@ -333,6 +339,13 @@ pub(crate) fn filter(app: &mut SolveApp, ctx: &egui::Context, raw: &mut RawInput
                 } else {
                     // A drag, a hold or a gesture between two taps: they are not a double-tap.
                     fingers.last_tap = None;
+                    if still
+                        && held >= crate::select_other::HOLD_SECS
+                        && let Some(tablet) = &mut app.tablet
+                    {
+                        tablet.right_click(end, modifiers);
+                        ctx.request_repaint();
+                    }
                 }
             }
         }
