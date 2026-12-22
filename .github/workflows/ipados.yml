@@ -44,9 +44,16 @@ jobs:
         run: |
           xcodebuild -version
           xcodebuild -showsdks | grep -i "$SDK"
-          brew install xcodegen
+          # Not from Homebrew, which has no built packages for Intel Macs and would compile it.
+          cd "$RUNNER_TEMP"
+          curl -fsSLo xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  xcodegen.zip" | shasum -a 256 -c
+          unzip -q xcodegen.zip
+          echo "$RUNNER_TEMP/xcodegen/bin" >>"$GITHUB_PATH"
         env:
           SDK: ${{ matrix.sdk }}
+          XCODEGEN: "latest"
+          XCODEGEN_SHA256: 0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5
       - name: Build
         run: |
           set -o pipefail
