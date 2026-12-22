@@ -186,7 +186,7 @@ impl From<solidcraft_format::FormatError> for IoError {
 /// What opening a drawing file as a design says. Which kind a file is comes from its name, so a
 /// drawing saved under a design's name opens once it has a drawing's (#34211).
 pub(crate) const DRAWING_NOT_A_DESIGN: &str =
-    "this file is a SolidCraft drawing, not a design: give it a .scdwg name and open that (the design it draws opens with it)";
+    "this file is a PencilCAD drawing, not a design: give it a .scdwg name and open that (the design it draws opens with it)";
 
 /// Detect the package signature independently of the file name.
 pub fn is_design_container(bytes: &[u8]) -> bool {
@@ -1387,7 +1387,7 @@ fn hash_plain_json_content(bytes: &[u8]) -> Result<String> {
     // Plain designs have no cache entries. Ignore layout of JSON text and object order.
     let doc: Value = serde_json::from_slice(bytes).map_err(invalid)?;
     if !doc.get("format").and_then(Value::as_str).is_some_and(|f| solidcraft_doc::format::version_of(f).is_some()) {
-        return Err(invalid("this JSON is not a SolidCraft design"));
+        return Err(invalid("this JSON is not a PencilCAD design"));
     }
     let mut hash = Sha256::new();
     hash.update(b"json\0");
@@ -1403,7 +1403,7 @@ pub fn design_content_sha256(bytes: &[u8]) -> Result<String> {
     if is_design_container(bytes) {
         let mut reader = PackageReader::new(Cursor::new(bytes))?;
         if drawing::container_kind(&mut reader)? == FileKind::Drawing {
-            return Err(invalid("this file is a SolidCraft drawing, not a design"));
+            return Err(invalid("this file is a PencilCAD drawing, not a design"));
         }
         let document = reader.document(max_design())?;
         hash_container_content(&mut reader, &document)
@@ -1434,7 +1434,7 @@ impl ComponentLinks {
     fn paths(self) -> Result<Vec<String>> {
         // The design reader also accepts untagged format 1 documents.
         if self.format.as_deref().is_some_and(|tag| solidcraft_doc::format::version_of(tag).is_none_or(|n| n == 0)) {
-            return Err(invalid("this file is not a SolidCraft design"));
+            return Err(invalid("this file is not a PencilCAD design"));
         }
         Ok(self.links.into_values().map(|link| link.path).collect())
     }
@@ -1482,7 +1482,7 @@ pub fn inspect_design_links_and_content_sha256(bytes: &[u8]) -> (Result<Vec<Stri
         };
         let content_sha256 = (|| -> Result<String> {
             if drawing::container_kind(&mut reader)? == FileKind::Drawing {
-                return Err(invalid("this file is a SolidCraft drawing, not a design"));
+                return Err(invalid("this file is a PencilCAD drawing, not a design"));
             }
             let doc = document?;
             hash_container_content(&mut reader, &doc)
@@ -7509,7 +7509,7 @@ mod tests {
         }
         let texture = solidcraft_doc::SURF_027_BASE_COLOR.to_vec();
         let provenance = TextureProvenance {
-            author: "Original SolidCraft test".into(),
+            author: "Original PencilCAD test".into(),
             source: "original bundled diagnostic".into(),
             license: "MIT OR Apache-2.0".into(),
         };
@@ -7549,7 +7549,7 @@ mod tests {
         let resource = TextureResource::new(
             source.clone(),
             TextureProvenance {
-                author: "Original SolidCraft test".into(),
+                author: "Original PencilCAD test".into(),
                 source: "original bundled diagnostic".into(),
                 license: "MIT OR Apache-2.0".into(),
             },
@@ -7595,7 +7595,7 @@ mod tests {
         let entry = &metadata["render"]["texture_resources"][id.to_string()];
         assert_eq!(entry["data"], "");
         assert_eq!(entry["texture_blob"], blob);
-        assert_eq!(entry["provenance"]["author"], "Original SolidCraft test");
+        assert_eq!(entry["provenance"]["author"], "Original PencilCAD test");
         assert!(Document::from_json(&metadata.to_string()).is_err());
         let mut missing = original.clone();
         missing.remove(&blob);
@@ -7682,7 +7682,7 @@ mod tests {
                 solidcraft_kernel::box_solid(corner, corner + Vec3::new(10.0, 10.0, 10.0)).unwrap()
             })
             .collect();
-        let step = solidcraft_kernel::step_export(&bodies.iter().collect::<Vec<_>>(), "SolidCraft storage benchmark").unwrap();
+        let step = solidcraft_kernel::step_export(&bodies.iter().collect::<Vec<_>>(), "PencilCAD storage benchmark").unwrap();
         let mut doc = Document::new("Generated STEP benchmark");
         doc.add_feature(
             FeatureKind::Import {

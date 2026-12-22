@@ -2121,7 +2121,7 @@ fn board_solid(board: &KicadBoard, thickness: f64, plating: bool) -> Result<(Str
             color: Some(board.color),
         })
         .collect();
-    let header = solidcraft_kernel::StepHeader { file_name: "board.step".into(), organization: "SolidCraft".into(), ..Default::default() };
+    let header = solidcraft_kernel::StepHeader { file_name: "board.step".into(), organization: "PencilCAD".into(), ..Default::default() };
     let step = solidcraft_kernel::step_export_bodies(&exports, &header)
         .map_err(|e| IoError::Invalid(format!("the board could not be written as a solid: {e}")))?;
     if step.len() > crate::MAX_STEP_BYTES {

@@ -160,7 +160,7 @@ mod tests {
         w.app.home.open = false;
         w.frame(vec![]);
         let out = w.frame(vec![]);
-        let name = texts(&out).into_iter().find(|(text, _)| text == "SolidCraft").map(|(_, rect)| rect).expect("the name is drawn");
+        let name = texts(&out).into_iter().find(|(text, _)| text == "PencilCAD").map(|(_, rect)| rect).expect("the name is drawn");
         let home = crate::scenario::rect_of("titlebar:home").expect("Home is drawn");
         let previous = crate::scenario::rect_of("library:toggle").unwrap_or(name);
         assert!((home.left() - previous.right() - solidcraft_ui_kit::app_bar_layout::application::GAP).abs() <= 0.5);
@@ -235,39 +235,26 @@ mod tests {
     }
 
     #[test]
-    fn the_link_pills_leave_the_caption_buttons_and_the_controls_alone() {
+    fn the_report_pill_leaves_the_caption_buttons_and_the_controls_alone() {
         for width in [1280.0, 1600.0] {
             let mut w = Win::new(width);
             w.app.home.open = false;
             w.frame(vec![]);
             let out = w.frame(vec![]);
             let [min, ..] = CAPTIONS.map(|c| w.caption(c));
-            let rect = |name: &str| crate::scenario::rect_of(name).unwrap_or_else(|| panic!("{name} at {width}"));
-            let (donate, discord, report) = (rect("titlebar:kofi"), rect("titlebar:discord"), rect("titlebar:report"));
-            assert_eq!(donate.height().max(discord.height()), solidcraft_ui_kit::app_bar::PILL_HEIGHT, "{width}");
-            assert!(
-                donate.right() < discord.left() && discord.right() < report.left() && report.right() <= min.left(),
-                "{width}: {donate:?} {discord:?} {report:?} {min:?}"
-            );
-            for hide in ["titlebar:kofi:hide", "titlebar:discord:hide"] {
-                let x = rect(hide);
-                assert!(x.right() <= report.left() && x.left() >= donate.left(), "{width}: {hide} inside its pill");
-            }
-            // The pills sit left of the assistant and the other controls, which keep their places.
+            let report = crate::scenario::rect_of("titlebar:report").unwrap_or_else(|| panic!("Report a bug at {width}"));
+            assert_eq!(report.height(), solidcraft_ui_kit::app_bar::PILL_HEIGHT, "{width}");
+            assert!(report.right() <= min.left(), "{width}: {report:?} {min:?}");
             if let Some(a) = crate::scenario::rect_of("titlebar:assistant") {
-                assert!(discord.right() <= a.left(), "{width}: the pills overlap the assistant: {discord:?} {a:?}");
+                assert!(!report.intersects(a), "{width}: Report a bug overlaps the assistant: {report:?} {a:?}");
             }
             for (t, r) in &texts(&out) {
                 assert!(r.right() <= min.left() || r.top() >= min.bottom(), "`{t}` runs under the caption buttons at {width}");
             }
             let tabs = crate::scenario::rect_of("tab:design:0");
             if let Some(tabs) = tabs {
-                assert!(tabs.right() <= donate.left(), "{width}: tabs {tabs:?} run under the pills {donate:?}");
+                assert!(tabs.right() <= report.left(), "{width}: tabs {tabs:?} run under Report a bug {report:?}");
             }
-            // Donate's label follows the width allocated by the uniform layout, not a
-            // window-width breakpoint: the same item can be placed in either stack.
-            let named = texts(&out).iter().any(|(t, r)| t == "Donate" && donate.contains_rect(*r));
-            assert_eq!(named, donate.width() > solidcraft_ui_kit::app_bar_layout::application::PILL_MIN, "{width}");
         }
     }
 

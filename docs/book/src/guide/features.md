@@ -112,7 +112,7 @@ Extrude, Revolve, Sweep, Loft, Pipe, Thicken, Boundary Fill, Coil and the solid 
 new component under the active one, and the active component stays as it was. Every body the
 feature makes goes into that one component. The **Component** box under Operation names it; left empty, it gets the
 default name (`Component1`, `Component2` and so on). When you edit the feature you can change
-between New Body and New Component. SolidCraft refuses the change when it would move a body or give
+between New Body and New Component. PencilCAD refuses the change when it would move a body or give
 a later feature another result, and names that feature: a later cut that names no bodies, for
 example, reaches the bodies of the active component, or every body when that component has none, so
 moving a body into a new component can change what it cuts. It also refuses to take the feature out of a component
@@ -431,11 +431,11 @@ out, or a wide tooth) lets the hub go on one way only. The numbers that size the
 top of the dialog, and the rest is in groups that open and close: **Tooth form**, **Fit** (the
 clearances), **Tip corners**, **Chamfers**, **Groove end**, **Master spline**, **Hub** and **As
 made** (what the clearances come to). Scripts use `shaft_spline.insert`. How the numbers work is in the
-[shaft spline details](https://github.com/tangency-labs/solidcraft/blob/main/docs/shaft-splines.md).
+[shaft spline details](https://github.com/frinaldi69/PencilCAD/blob/main/docs/shaft-splines.md).
 
 Fillets and chamfers handle straight edges between planar faces, whole smooth loops, runs of
 neighbouring edges with mitred or spherical corners, and closed chains of curved edges (a rolling
-ball). See the roadmap's [known limitations](https://github.com/tangency-labs/solidcraft/blob/main/docs/roadmap-detail.md#known-limitations) for the rest.
+ball). See the roadmap's [known limitations](https://github.com/frinaldi69/PencilCAD/blob/main/docs/roadmap-detail.md#known-limitations) for the rest.
 
 **Corners** in the Chamfer dialog shows when three or more of the picked edges meet at a corner
 and every edge that meets there is picked, such as all three edges of a box corner. It sets how the chamfers close that corner. **Mitre**, the

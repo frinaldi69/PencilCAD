@@ -193,7 +193,7 @@
     "ui.construction.reference_hint": "Eraikuntza-lerroa: hautatu lerro zuzen bat, eta gero puntu bat; eskuineko klika erreferentzia aldatzeko",
     "ui.construction.side_hint": "Eraikuntza-lerroa: egin klik lerroa zein aldetara doan; eskuineko klika berrabiarazteko",
     "ui.context_menu": "Testuinguru-menua",
-    "ui.context_menu_browser_took": "Nabigatzaileak eskuineko klik hau hartu eta bere menua ireki du. Egin eskuineko klika Shift gabe SolidCraft-en menurako.",
+    "ui.context_menu_browser_took": "Nabigatzaileak eskuineko klik hau hartu eta bere menua ireki du. Egin eskuineko klika Shift gabe PencilCAD-en menurako.",
     "ui.continuity_crease": "Tolestura",
     "ui.continuity_curvature": "Kurbadura",
     "ui.continuity_curvature_change": "Kurbadura-aldaketa",
@@ -216,7 +216,7 @@
     "ui.corners": "Izkinak",
     "ui.counterbore": "Kaxa zilindrikoa",
     "ui.countersink": "Abeilanatua",
-    "ui.crash_card.closed": "SolidCraft ustekabean itxi da",
+    "ui.crash_card.closed": "PencilCAD ustekabean itxi da",
     "ui.crash_card.copy_details": "Kopiatu xehetasunak",
     "ui.crash_card.nothing_lost": "ez da ezer galdu",
     "ui.crash_card.panic": "{command} ustekabean gelditu da",
@@ -286,7 +286,7 @@
     "ui.don_t_save": "Ez gorde",
     "ui.drill_point": "Zulagailuaren punta",
     "ui.duplicate_design_tab": "Bikoiztu",
-    "ui.easyprint_consent": "EasyPrint Printables-en nabigatzaileko laminatzailea da. Modeloa han irekitzeko, SolidCraft-ek Printables-en zerbitzarietara igotzen du. Esteka 30 minutu barru iraungitzen da, eta Printables-en saioa hasita eduki beharko duzu. Jarraitu?",
+    "ui.easyprint_consent": "EasyPrint Printables-en nabigatzaileko laminatzailea da. Modeloa han irekitzeko, PencilCAD-ek Printables-en zerbitzarietara igotzen du. Esteka 30 minutu barru iraungitzen da, eta Printables-en saioa hasita eduki beharko duzu. Jarraitu?",
     "ui.easyprint_failed": "EasyPrint-era igotzeak huts egin du: {error}"
   }
 }

@@ -90,7 +90,7 @@ pub fn note(software: bool, out_of_memory: bool, reason: Option<&str>, unkept: O
     let unsaved = first.next().map(|c| c.to_uppercase().chain(first).collect::<String>()).unwrap_or_default();
     let cause =
         if out_of_memory { "Graphics or system memory ran out" } else { "The graphics device was reset (the graphics driver stopped responding)" };
-    let mut note = format!("{cause}, so SolidCraft closed and started again. {unsaved}.");
+    let mut note = format!("{cause}, so PencilCAD closed and started again. {unsaved}.");
     if software {
         note.push_str(" This start uses software rendering, which doesn't depend on the graphics driver.");
     }
@@ -180,7 +180,7 @@ pub fn end() -> ! {
     crate::watchdog::leaving();
     let watchdog = std::thread::Builder::new().name("solidcraft-exit".into()).spawn(|| {
         std::thread::sleep(END_GRACE);
-        solidcraft_engine::note!("SolidCraft graphics: still closing after the device was lost; aborting");
+        solidcraft_engine::note!("PencilCAD graphics: still closing after the device was lost; aborting");
         std::process::abort();
     });
     if let Err(e) = watchdog {

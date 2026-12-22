@@ -717,7 +717,7 @@ fn a_flanged_enclosure_s_near_coplanar_walls_merge_and_the_body_is_valid() {
 /// volume and area, and the number of faces the file holds.
 fn read_back(s: &Session, body: &solidcraft_kernel::Body) -> (String, usize) {
     assert!(s.model.results.iter().all(|r| r.error.is_none()), "{:?}", s.model.results);
-    let text = solidcraft_kernel::step_export(&[body], "SolidCraft").unwrap();
+    let text = solidcraft_kernel::step_export(&[body], "PencilCAD").unwrap();
     let imp = solidcraft_kernel::step_import(&text).unwrap();
     assert!(imp.warnings.is_empty(), "{:?}", imp.warnings);
     assert_eq!(imp.bodies.len(), 1);
@@ -3843,7 +3843,7 @@ fn a_loft_of_arches_offset_to_97_and_193_points_runs_foot_to_foot_and_cuts_its_l
 /// shelled 3 mm with both broad faces removed; the second is the first turned a quarter turn
 /// about z. The join itself builds, but SMLib's final check refuses it for tight-curvature
 /// warnings on the intersection curves (Bad CurveCusp, Bad CurveKink)
-/// ([T-69](https://tickets.solidcraft.io/t/69), #14150).
+/// (T-69, #14150).
 #[test]
 fn crossed_hollow_twisted_vanes_join() {
     let mut s = crate::session();
@@ -3976,7 +3976,7 @@ fn a_twisted_strip_joins_its_turned_copy_through_the_end_faces_branch_point() {
 /// the bore's own circle about the cube's bottom edge 40 mm away. The torus meets the bore
 /// tangentially along that circle. The boolean used to refuse the bore-first order with
 /// "no radial sector of the edge takes the new edge use"
-/// ([T-73](https://tickets.solidcraft.io/t/73)). Both cut orders must give the same volume.
+/// (T-73). Both cut orders must give the same volume.
 #[test]
 fn two_sided_revolve_cut_tangent_to_a_bore_matches_the_other_order() {
     let revolve = json!({"sketch": "S", "profiles": [{"curves": ["c1"]}], "axis": "l4", "angle": "90 deg", "angle2": "90 deg", "operation": "cut", "targets": ["Cube"]});

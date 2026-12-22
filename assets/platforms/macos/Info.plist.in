@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>SolidCraft</string>
+  <string>PencilCAD</string>
   <key>CFBundleName</key>
-  <string>SolidCraft</string>
+  <string>PencilCAD</string>
   <key>CFBundleExecutable</key>
   <string>SolidCraft</string>
   <key>CFBundleIdentifier</key>
@@ -27,8 +27,6 @@
   <key>SolidCraftVersion</key>
   <string>@VERSION@</string>
   <key>CFBundleIconFile</key>
-  <string>SolidCraft</string>
-  <key>CFBundleIconName</key>
   <string>SolidCraft</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.graphics-design</string>
@@ -58,7 +56,7 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft design</string>
+      <string>PencilCAD design</string>
       <key>CFBundleTypeExtensions</key>
       <!-- solidcraft: designs saved before .sc (compatibility shim, docs/compatibility.md). -->
       <array><string>sc</string><string>solidcraft</string></array>
@@ -73,7 +71,7 @@
          own document icon (assets/icons/documents). -->
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Part</string>
+      <string>PencilCAD Part</string>
       <key>CFBundleTypeExtensions</key>
       <array><string>scprt</string></array>
       <key>CFBundleTypeIconFile</key>
@@ -87,7 +85,7 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Assembly</string>
+      <string>PencilCAD Assembly</string>
       <key>CFBundleTypeExtensions</key>
       <array><string>scasm</string></array>
       <key>CFBundleTypeIconFile</key>
@@ -101,7 +99,7 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Drawing</string>
+      <string>PencilCAD Drawing</string>
       <key>CFBundleTypeExtensions</key>
       <array><string>scdwg</string></array>
       <key>CFBundleTypeIconFile</key>
@@ -115,7 +113,7 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>SolidCraft Drawing Template</string>
+      <string>PencilCAD Drawing Template</string>
       <key>CFBundleTypeExtensions</key>
       <array><string>scdwgt</string></array>
       <key>CFBundleTypeIconFile</key>
@@ -147,7 +145,7 @@
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.design</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft design</string>
+      <string>PencilCAD design</string>
       <key>UTTypeConformsTo</key>
       <array><string>public.data</string><string>public.content</string></array>
       <key>UTTypeTagSpecification</key>
@@ -162,7 +160,7 @@
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.part</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Part</string>
+      <string>PencilCAD Part</string>
       <key>UTTypeIconFile</key>
       <string>Part</string>
       <key>UTTypeConformsTo</key>
@@ -179,7 +177,7 @@
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.assembly</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Assembly</string>
+      <string>PencilCAD Assembly</string>
       <key>UTTypeIconFile</key>
       <string>Assembly</string>
       <key>UTTypeConformsTo</key>
@@ -196,7 +194,7 @@
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.drawing</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Drawing</string>
+      <string>PencilCAD Drawing</string>
       <key>UTTypeIconFile</key>
       <string>Drawing</string>
       <key>UTTypeConformsTo</key>
@@ -213,7 +211,7 @@
       <key>UTTypeIdentifier</key>
       <string>io.tangencylabs.solidcraft.drawing-template</string>
       <key>UTTypeDescription</key>
-      <string>SolidCraft Drawing Template</string>
+      <string>PencilCAD Drawing Template</string>
       <key>UTTypeIconFile</key>
       <string>DrawingTemplate</string>
       <key>UTTypeConformsTo</key>

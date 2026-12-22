@@ -6,8 +6,8 @@ need it. It takes about five minutes.
 
 ## The window at a glance
 
-<img class="dark-ui" src="../media/ui-tour/window.png" alt="The SolidCraft window with the sample plate open, its parts numbered 1 to 8">
-<img class="light-ui" src="../media/ui-tour/window.light.png" alt="The SolidCraft window with the sample plate open, its parts numbered 1 to 8">
+<img class="dark-ui" src="../media/ui-tour/window.png" alt="The PencilCAD window with the sample plate open, its parts numbered 1 to 8">
+<img class="light-ui" src="../media/ui-tour/window.light.png" alt="The PencilCAD window with the sample plate open, its parts numbered 1 to 8">
 
 1. **Title bar**: the File menu, undo and redo, and a tab for each open design.
 2. **Toolbar**: the commands, grouped into tabs such as Model and Sketch.

@@ -5,7 +5,7 @@ streams a full-resolution, scene-linear RGBA32 master. It is not the Render
 Workspace's interactive job route and does not change saved presets, the default
 engine, or the legacy job's single-image limit.
 
-- Output dimensions use SolidCraft's existing 8192-side / 33,554,432-pixel
+- Output dimensions use PencilCAD's existing 8192-side / 33,554,432-pixel
   envelope. This includes UHD 4K (3840×2160) and UHD 8K (7680×4320), not DCI 8K.
 - At 2×, UHD 8K actually traces a 15360×8640 grid. The four independently sampled
   subpixels are averaged in linear, coverage-premultiplied RGBA before any

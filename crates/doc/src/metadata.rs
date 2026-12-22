@@ -461,7 +461,7 @@ fn check(owner: Owner, key: &str, value: Value) -> Result<Option<Value>> {
     }
     let shown: String = key.chars().take(64).collect();
     Err(invalid(format!(
-        "`{shown}` is not a {}: SolidCraft's are {}; another tool's data goes under a reverse-DNS key such as `com.example.tool`",
+        "`{shown}` is not a {}: PencilCAD's are {}; another tool's data goes under a reverse-DNS key such as `com.example.tool`",
         owner.names().0,
         key_list(owner)
     )))
@@ -602,7 +602,7 @@ mod tests {
         }
         let kept: Metadata = serde_json::from_value(json!({"finish": 5, "material": ["x"]})).unwrap();
         assert_eq!((kept.text("finish"), kept.text("material")), (None, None), "not text: kept, read as absent");
-        assert_eq!(kept.others().count(), 0, "they are SolidCraft's keys, not another tool's data");
+        assert_eq!(kept.others().count(), 0, "they are PencilCAD's keys, not another tool's data");
     }
 
     #[test]
@@ -620,7 +620,7 @@ mod tests {
         assert_eq!(m.bom_type(), BomType::Inseparable, "a refused value leaves the old one");
         assert!(m.set(Component, BOM_TYPE, json!("")).unwrap(), "empty text removes it");
         assert_eq!(m.bom_type(), BomType::Normal);
-        assert!(m.others().next().is_none(), "SolidCraft reads it, so it isn't another tool's key");
+        assert!(m.others().next().is_none(), "PencilCAD reads it, so it isn't another tool's key");
         // A word a newer build wrote is kept as it is and reads as normal here.
         let newer: Metadata = serde_json::from_value(json!({"bom_type": "kit"})).unwrap();
         assert_eq!(newer.bom_type(), BomType::Normal);
@@ -649,7 +649,7 @@ mod tests {
         // Another tool's number is kept as it is and reads as no static material.
         let other: Metadata = serde_json::from_value(json!({"material": 42})).unwrap();
         assert_eq!((other.material(), other.get(MATERIAL)), (None, Some(&json!(42))));
-        assert!(other.others().next().is_none(), "SolidCraft reads it, so it isn't another tool's key");
+        assert!(other.others().next().is_none(), "PencilCAD reads it, so it isn't another tool's key");
         assert!(keys(Design).any(|k| k.name == MATERIAL), "a design that is one part holds its own: the dialog lists it");
         assert!(Metadata::default().set(Design, MATERIAL, json!("Steel")).is_ok());
     }
@@ -676,7 +676,7 @@ mod tests {
         assert!(m.set(Component, BOM_QUANTITY, json!(2.5)).is_err(), "an expression is text");
         assert!(m.set(Component, BOM_QUANTITY, json!("")).unwrap());
         assert_eq!(m.bom_quantity(), None);
-        assert!(m.others().next().is_none(), "SolidCraft reads both");
+        assert!(m.others().next().is_none(), "PencilCAD reads both");
         assert!(!keys(Design).any(|k| k.name == VIRTUAL || k.name == BOM_QUANTITY), "the Design Properties dialog lists neither");
     }
 
@@ -694,7 +694,7 @@ mod tests {
             assert_eq!(refusal, "`also_export` is a list of formats: stl, 3mf, step", "{bad}");
         }
         assert_eq!(m.also_export(), ["stl", "step"], "a refused value leaves the old one");
-        assert!(m.others().next().is_none() && is_well_known(ALSO_EXPORT), "SolidCraft reads it");
+        assert!(m.others().next().is_none() && is_well_known(ALSO_EXPORT), "PencilCAD reads it");
         assert!(m.set(Design, ALSO_EXPORT, json!([])).unwrap(), "an empty list removes it");
         assert!(m.is_empty());
         assert!(Metadata::default().set(Component, ALSO_EXPORT, json!(["stl"])).is_err(), "a component has no file of its own");
@@ -723,7 +723,7 @@ mod tests {
             assert_eq!(refusal, "`cache_level` is a whole number from 1 to 9", "{bad}");
         }
         assert_eq!(m.cache_level(), Some(9), "a refused value leaves the old one");
-        assert!(m.others().next().is_none() && is_well_known(CACHE_LEVEL), "SolidCraft reads it");
+        assert!(m.others().next().is_none() && is_well_known(CACHE_LEVEL), "PencilCAD reads it");
         assert!(!keys(Design).any(|k| k.name == CACHE_LEVEL), "not a text row of the dialog");
         assert!(m.set(Design, CACHE_LEVEL, Value::Null).unwrap(), "null removes it");
         assert!(m.is_empty() && !m.set(Design, CACHE_LEVEL, Value::Null).unwrap());
@@ -808,14 +808,14 @@ mod tests {
         let refusal = |owner, key: &str| Metadata::default().set(owner, key, json!("x")).unwrap_err().to_string();
         assert_eq!(
             refusal(Design, "colour"),
-            "`colour` is not a design property: SolidCraft's are project, part_number, revision, author, organization, \
+            "`colour` is not a design property: PencilCAD's are project, part_number, revision, author, organization, \
              description, material, finish, license, cache_level, also_export; another tool's data goes under a reverse-DNS key such as \
              `com.example.tool`",
             "the design's wording, with its saved model level and also-export formats"
         );
         assert_eq!(
             refusal(Component, "colour"),
-            "`colour` is not a part property: SolidCraft's are project, part_number, revision, author, organization, \
+            "`colour` is not a part property: PencilCAD's are project, part_number, revision, author, organization, \
              description, material, finish, license, bom_type, bom_quantity, virtual; another tool's data goes under a reverse-DNS key \
              such as `com.example.tool`"
         );

@@ -154,7 +154,7 @@ def app_cli(tmp_path: Path, version: str) -> None:
     """A stand-in for the installed app's ``solidcraft-cli`` (on macOS, Linux and FreeBSD the
     launcher that runs ``SolidCraft --cli``), in the per-user place ``installed_app_clis`` checks."""
     if sys.platform == "darwin":
-        p = tmp_path / "home/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
+        p = tmp_path / "home/Applications/PencilCAD.app/Contents/MacOS/solidcraft-cli"
     else:
         p = tmp_path / "app-bin/solidcraft-cli"
     p.parent.mkdir(parents=True, exist_ok=True)

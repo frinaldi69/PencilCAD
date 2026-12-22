@@ -813,7 +813,7 @@ fn a_sketch_saved_on_a_chamfer_in_either_name_form_reopens_on_its_face() {
 /// A face that `model.faces` marks `exact` has its exact area. On a 30 x 30 x 5 plate with a
 /// radius 5 hole the hole's wall reads 156.83 for 2π·5·5 = 157.08 and the top face 821.97 for
 /// 900 - 25π = 821.46, both marked exact, because they come from the mesh
-/// ([T-93](https://tickets.solidcraft.io/t/93), #17588).
+/// (T-93, #17588).
 #[test]
 fn faces_marked_exact_report_their_exact_area() {
     let mut s = crate::session();

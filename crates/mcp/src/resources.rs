@@ -41,13 +41,13 @@ pub(crate) fn templates() -> Vec<Value> {
         json!({
             "uriTemplate": COMMAND_TEMPLATE,
             "name": "Command",
-            "description": "Documentation and input/output JSON schemas for one SolidCraft engine command",
+            "description": "Documentation and input/output JSON schemas for one PencilCAD engine command",
             "mimeType": "application/json",
         }),
         json!({
             "uriTemplate": SKILL_TEMPLATE,
             "name": "Skill document",
-            "description": "Bundled SolidCraft skill guide or reference document",
+            "description": "Bundled PencilCAD skill guide or reference document",
             "mimeType": "text/markdown",
         }),
     ]

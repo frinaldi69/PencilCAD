@@ -1,6 +1,6 @@
 # solidcraft-icon-svg
 
-The toolkit-free parser for SolidCraft's palette-role icon SVG subset, shared by the UI icon
+The toolkit-free parser for PencilCAD's palette-role icon SVG subset, shared by the UI icon
 renderer and plugin package checks. It depends only on `tiny-skia` and contains no artwork,
 palette, theme state or UI toolkit.
 
@@ -17,7 +17,7 @@ fill and stroke `Paint`, stroke width and dashes, opacity, and optional mask. `P
 no paint, a knockout, the line role, a role index or a fixed mask colour.
 
 The UI kit's `IconSet::parse` wraps this document with its host set; plugin checks call the same
-parser with SolidCraft's source palette. Package paths, source byte limits and view boxes are
+parser with PencilCAD's source palette. Package paths, source byte limits and view boxes are
 checked by callers before parsing.
 
-Licence: MIT OR Apache-2.0, like the rest of SolidCraft.
+Licence: MIT OR Apache-2.0, like the rest of PencilCAD.

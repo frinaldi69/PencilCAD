@@ -32,11 +32,11 @@ fn attribute(out: &mut Vec<u8>, name: &[u8], kind: &[u8], value: &[u8]) -> Resul
 }
 
 pub(super) fn header(width: u32, height: u32) -> Result<Vec<u8>> {
-    header_for(width, height, b"SolidCraft native GPU path")
+    header_for(width, height, b"PencilCAD native GPU path")
 }
 #[cfg(feature = "raytrace-cpu")]
 pub(super) fn cpu_header(width: u32, height: u32) -> Result<Vec<u8>> {
-    header_for(width, height, b"SolidCraft native CPU raytrace")
+    header_for(width, height, b"PencilCAD native CPU raytrace")
 }
 /// Accept only this writer's exact native profiles, never external EXR metadata.
 pub(super) fn native_header(bytes: &[u8], width: u32, height: u32) -> Result<Vec<u8>> {
@@ -179,7 +179,7 @@ impl ExrTask {
     pub(super) fn new_filtered(width: u32, height: u32, pixels: Vec<[f32; 4]>, cancel: CancelToken) -> Result<Self> {
         encoded_limit(width, height)?;
         const DERIVATIVE:&[u8]=b"Filtered derivative; scene-linear sRGB/D65; RGB coverage-premultiplied; original alpha retained; before presentation. Not the raw master.";
-        let h = header_for_kind(width, height, b"SolidCraft filtered EXR derivative", DERIVATIVE)?;
+        let h = header_for_kind(width, height, b"PencilCAD filtered EXR derivative", DERIVATIVE)?;
         Self::with_header(width, height, pixels, cancel, h)
     }
     #[cfg(feature = "raytrace-cpu")]

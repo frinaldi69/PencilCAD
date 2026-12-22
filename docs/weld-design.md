@@ -64,7 +64,7 @@ differ, the app has not caught up yet; ask on #24180 before building the other w
 - Welds work on solid and sheet bodies (sheets: inside the angle by default,
   with a flip) and on more than two bodies.
 - Sheets: the kernel takes one ordered face pair per joint, bead in the angle
-  under 180°; SolidCraft maps the picks, the default side and the flip.
+  under 180°; PencilCAD maps the picks, the default side and the flip.
 - Welds follow moving parts: moves, turns, joints, motion, sub-assemblies,
   drags. Every type has a move/turn test. A joint that drives welded parts
   apart gives a broken status with a notice, never a bead left behind.

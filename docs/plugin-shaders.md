@@ -1,7 +1,7 @@
 # Plugin shaders: view backgrounds and tints (`shaders@0.2`)
 
 A plugin can draw the background behind the model in the 3D view: a sky, a picture that turns with
-the camera, a pattern that moves. It ships a small WGSL fragment shader as text. SolidCraft checks the
+the camera, a pattern that moves. It ships a small WGSL fragment shader as text. PencilCAD checks the
 shader when the plugin is installed and again when it is drawn, wraps it in its own entry points
 and bindings, caps how long any pixel may loop, and compiles it for the graphics card. If anything
 fails, the theme's own background stays and the status bar says why.
@@ -211,7 +211,7 @@ condition had failed, and a call returns zero. Write loops with a fixed count th
 (`for (var i = 0; i < 16; i++)`) and keep helper calls out of deep loops; an ordinary shader
 spends well under 100. The cap bounds the work per pixel; it cannot promise that a slow
 graphics card never resets. If the graphics device is lost while a plugin background is drawn,
-SolidCraft turns the background off before it restarts and says so when it starts again.
+PencilCAD turns the background off before it restarts and says so when it starts again.
 
 **Sampling in a loop.** Use `textureSampleLevel` inside loops and in code that only some pixels
 run. `textureSample` needs every neighbouring pixel to take the same path, which WGSL's uniformity
@@ -263,7 +263,7 @@ the view and leaves a trail that fades.
 
 - `plugin.install {"path": "dusk.zip", "dry_run": true}` checks the package and compiles the
   shader without installing it; a refusal names the line.
-- A test copy of SolidCraft started with `SOLIDCRAFT_SETTINGS_DIR` and `SOLIDCRAFT_RECOVERY_DIR`
+- A test copy of PencilCAD started with `SOLIDCRAFT_SETTINGS_DIR` and `SOLIDCRAFT_RECOVERY_DIR`
   set to scratch folders tries a background without touching your own preferences.
 - `wgsl-analyzer` or `naga` on the command line catch most mistakes before you zip; they will not
   know `ScPixel` and `sc` unless you paste the declarations from
@@ -351,5 +351,5 @@ The picture is drawn on the graphics card when the frame changes, when a setting
 
 `shaders@0.2` adds tints, panels, screens, settings, chosen pictures and state grids; `shaders@0.1` plugins install and draw as before.
 `shaders@0.1` is version 0.1 of the capability. While it is 0.x, a later minor version may change
-it, and SolidCraft then asks you to update the plugin rather than drawing it wrongly. The amendment
+it, and PencilCAD then asks you to update the plugin rather than drawing it wrongly. The amendment
 in RFC 0015 lists what is planned next (glass panel materials).

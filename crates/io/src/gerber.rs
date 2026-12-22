@@ -75,11 +75,11 @@ const MM_PER_INCH: f64 = 25.4;
 const QUADRANT: f64 = std::f64::consts::FRAC_PI_2 + 1e-6;
 /// What the pre-pass hands the parser for G90 and G91, which the parser does not read: comments
 /// (the file's own comments never reach the parser, so these cannot come from the file).
-const SAY_ABSOLUTE: &str = "SolidCraft G90";
-const SAY_INCREMENTAL: &str = "SolidCraft G91";
+const SAY_ABSOLUTE: &str = "PencilCAD G90";
+const SAY_INCREMENTAL: &str = "PencilCAD G91";
 /// The next operation's X is the current point's (the pre-pass writes an X the parser needs;
 /// only the reader knows the absolute position).
-const SAY_SAME_X: &str = "SolidCraft same X";
+const SAY_SAME_X: &str = "PencilCAD same X";
 
 /// Read a Gerber board outline layer.
 pub fn read_gerber_outline(text: &str) -> Result<GerberOutline> {

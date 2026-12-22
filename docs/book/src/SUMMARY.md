@@ -22,10 +22,9 @@
 - [Keeping designs on a network share](guide/network-share.md)
 - [Keyboard shortcuts](guide/shortcuts.md)
 - [Updates and privacy](guide/updates.md)
-- [Managing SolidCraft in an organization](guide/managed-deployment.md)
-- [Code signing and privacy](code-signing-policy.md)
-- [Troubleshooting: SolidCraft won't start](guide/troubleshooting.md)
-- [Driving SolidCraft with an AI agent (MCP)](guide/mcp.md)
+- [Managing PencilCAD in an organization](guide/managed-deployment.md)
+- [Troubleshooting: PencilCAD won't start](guide/troubleshooting.md)
+- [Driving PencilCAD with an AI agent (MCP)](guide/mcp.md)
 - [Agent chat](guide/agent-chat.md)
 - [Local models with the Assistant](guide/local-models.md)
 

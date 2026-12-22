@@ -1,11 +1,11 @@
 # 2D Timeline
 
 The 2D Timeline is an optional view of the timeline. It shows each feature in the row of the
-component it changes. Columns are timeline steps, from left to right in the order SolidCraft
+component it changes. Columns are timeline steps, from left to right in the order PencilCAD
 computes them. Rows are the root of the design and its components. In an assembly with many
 components, you can see which component owns each step and which steps depend on each other.
 
-![The SolidCraft window with the 2D Timeline enabled](../generated/timeline-2d-overview.png)
+![The PencilCAD window with the 2D Timeline enabled](../generated/timeline-2d-overview.png)
 
 ## Turning on the 2D Timeline
 
@@ -28,7 +28,7 @@ The 2D Timeline shows only at the bottom of the window. With the history on the 
 browser or in the browser, there is no chevron and the 1D list stays.
 
 The 2D Timeline is the History panel itself, taller. Its header holds the title, the playback
-buttons (First, Back, Play, Forward, Last), the settings button and the chevron. SolidCraft remembers
+buttons (First, Back, Play, Forward, Last), the settings button and the chevron. PencilCAD remembers
 the height with the rest of your layout.
 
 ### Options
@@ -112,7 +112,7 @@ When the design has joints, the 2D Timeline has two parts side by side: **Modeli
   component is active.
 - **Active row**: The row of the active component has a light accent background. You can see at a
   glance which component a new feature goes into.
-- **Columns**: Each column is one timeline step, in the order SolidCraft computes the steps. After a
+- **Columns**: Each column is one timeline step, in the order PencilCAD computes the steps. After a
   reorder, this can differ from the order in which the features were made. An empty cell shows a
   small dot (`·`), so you can follow a column across all rows.
 - **Features that change several components**: A feature that changes bodies in several components,
@@ -149,7 +149,7 @@ relations:
   steps the selected feature can move to without breaking the design.
 - **Checking the corridor**: A move can also break a feature through its shape alone, for example
   a sketch that projects a face which a later cut puts a hole in. So when you select one feature,
-  SolidCraft tries each step of the corridor on a copy of the design, beside the window. While it
+  PencilCAD tries each step of the corridor on a copy of the design, beside the window. While it
   checks, a light runs along the cell dots from each end of the corridor towards the feature, and
   each bracket then moves in to the last step where the move works. The result is kept until the
   design changes. In the browser, the corridor is not checked; a drop that would break the design
@@ -193,7 +193,7 @@ You can put features in named groups:
 
 ## Suppressing features
 
-A suppressed feature stays in the timeline, but SolidCraft does not compute it.
+A suppressed feature stays in the timeline, but PencilCAD does not compute it.
 
 - **How it looks**: A suppressed chip has a dashed outline and a crossed-out eye
   (`assets/icons/ui/design/svg/flat/suppress.svg`) at 50% opacity over its icon, so you can still
@@ -216,7 +216,7 @@ A suppressed feature stays in the timeline, but SolidCraft does not compute it.
 
 The blue rollback marker divides the timeline:
 
-- SolidCraft computes the unsuppressed steps to the left of the marker. It does not compute the
+- PencilCAD computes the unsuppressed steps to the left of the marker. It does not compute the
   suppressed ones.
 - Steps to the right of the marker are inactive. Their chips are grey, at full opacity and with the
   same brightness, so the icons and labels stay readable and look different from active steps.

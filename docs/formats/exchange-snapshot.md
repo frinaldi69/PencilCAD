@@ -5,7 +5,7 @@ Schema 1 (2026-10). Crate `solidcraft-exchange` (`crates/exchange`), CLI
 
 Analysis tools (electromagnetics, structural, CFD) need a design's shape at given parameter
 values: its faces, edges and corners by name and kind, how it was built, and its materials. They
-should not depend on SolidCraft's kernel or document model, which change often. The exchange
+should not depend on PencilCAD's kernel or document model, which change often. The exchange
 snapshot is the one stable boundary between them: tools depend on `solidcraft-exchange` alone,
 or read its JSON.
 
@@ -130,7 +130,7 @@ objects (`{"type": "cylinder", …}`), each with an `other` for kinds the reader
   whatever unit the design shows it in, `display_unit`), `{"text": …}`, or `"invalid"` when the
   expression does not evaluate. `source`: `user`, `sketch`, `feature`.
 - **Materials.** The physical materials the exported bodies are assigned. `density_kg_m3` is the
-  density SolidCraft computes mass with. `properties` carries a design material's engineering
+  density PencilCAD computes mass with. `properties` carries a design material's engineering
   card as entered, uncertified: `density` (`kg_m3`), `elasticity` (`isotropic`:
   `young_modulus_pa`, `poisson_ratio`; `orthotropic`: `axes`, `young_moduli_pa`,
   `shear_moduli_pa`, `poisson_ratios`), `tensile_strength`, `compressive_strength`,

@@ -70,14 +70,14 @@ fn methods_per_installation() {
     }
 }
 
-const BASE: &str = "https://github.com/bherbruck/solidcraft/releases/download/v9.9.9/";
+const BASE: &str = "https://github.com/frinaldi69/PencilCAD/releases/download/v9.9.9/";
 
 fn release_with(assets: &[(&str, usize)]) -> Release {
     Release {
         tag: "v9.9.9".into(),
-        name: "SolidCraft v9.9.9".into(),
+        name: "PencilCAD v9.9.9".into(),
         notes: String::new(),
-        page: "https://github.com/bherbruck/solidcraft/releases/tag/v9.9.9".into(),
+        page: "https://github.com/frinaldi69/PencilCAD/releases/tag/v9.9.9".into(),
         assets: assets.iter().map(|(n, size)| Asset { name: n.to_string(), url: format!("{BASE}{n}"), size: *size as u64 }).collect(),
         from_feed: false,
         translated_notes: None,
@@ -233,7 +233,7 @@ fn the_portable_zip_swaps_both_executables() {
 #[test]
 fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     let dir = scratch("lone-exe");
-    let exe = dir.join("SolidCraft-9.9.8-windows-x64.exe");
+    let exe = dir.join("PencilCAD-9.9.8-windows-x64.exe");
     std::fs::write(&exe, b"MZ old app").unwrap();
     let mut zip_bytes = Vec::new();
     {
@@ -246,7 +246,7 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
         z.finish().unwrap();
     }
     let name = "solidcraft-windows-x64-portable.zip";
-    let r = release_with(&[(name, zip_bytes.len()), ("SolidCraft-9.9.9-windows-x64.exe", 10), (SUMS, 100)]);
+    let r = release_with(&[(name, zip_bytes.len()), ("PencilCAD-9.9.9-windows-x64.exe", 10), (SUMS, 100)]);
     let n = net(vec![(name.into(), zip_bytes.clone()), (SUMS.into(), format!("{}  {name}\n", hex(&zip_bytes)).into_bytes())]);
     let out = run(&r, &InstallKind::WindowsExe, &Method::Exe(exe.clone()), "x86_64", &n, &dir.join("staging"), &Progress::default()).unwrap();
     assert_eq!(out, Outcome::Restart(exe.clone()));
@@ -254,7 +254,7 @@ fn a_lone_exe_takes_the_app_out_of_the_portable_zip() {
     // Only the app: no CLI appears beside a lone .exe, and neither the zip nor a part file stays.
     let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
     left.sort();
-    assert_eq!(left, ["SolidCraft-9.9.8-windows-x64.exe"]);
+    assert_eq!(left, ["PencilCAD-9.9.8-windows-x64.exe"]);
     // A zip without the app is refused and changes nothing.
     let empty = dir.join("empty.zip");
     std::fs::write(&empty, {
@@ -326,11 +326,11 @@ fn macos_disk_image_is_quarantined_before_finder_opens_it() {
     let script = &arguments[1];
     let mark = script.find("/usr/bin/xattr -w com.apple.quarantine").expect("the image is quarantined");
     let open = script.find("exec /usr/bin/open").expect("Finder opens the image");
-    let waited = script.find("kill -0").expect("the helper waits for SolidCraft to exit");
+    let waited = script.find("kill -0").expect("the helper waits for PencilCAD to exit");
     assert!(waited < mark && mark < open, "{script}");
     assert!(script[mark..open].contains("\"$2\" || exit 1"), "the image it marks is the one opened, and a failed mark stops: {script}");
     // The value's format: flags;hex time;agent;
-    assert!(script[mark..open].contains("\"0081;$(printf %x \"$(date +%s)\");SolidCraft;\""), "{script}");
+    assert!(script[mark..open].contains("\"0081;$(printf %x \"$(date +%s)\");PencilCAD;\""), "{script}");
     #[cfg(unix)]
     {
         let parsed = std::process::Command::new("/bin/sh").args(["-n", "-c", script]).status().unwrap();
@@ -406,7 +406,7 @@ fn installation_refreshes_the_release_and_verifies_the_final_package() {
     let target = dir.join("SolidCraft.AppImage");
     let name = "solidcraft-linux-x86_64.AppImage";
     let shown = release_with(&[(name, 3), (SUMS, 100)]);
-    let base = "https://github.com/tangency-labs/solidcraft/releases/download/v10.0.0/";
+    let base = "https://github.com/frinaldi69/PencilCAD/releases/download/v10.0.0/";
     let feed = serde_json::json!({
         "tag_name": "v10.0.0",
         "assets": [

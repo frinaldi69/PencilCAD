@@ -8,8 +8,8 @@ until you review and submit it, and the design is not part of the draft.
 
 To send a report:
 
-1. Review the title, report text and screenshot in SolidCraft, then click **Open GitHub issue form**
-   (**Open GitHub** in narrow windows). SolidCraft copies the report text to your clipboard and opens
+1. Review the title, report text and screenshot in PencilCAD, then click **Open GitHub issue form**
+   (**Open GitHub** in narrow windows). PencilCAD copies the report text to your clipboard and opens
    GitHub. Short reports are also filled in through the URL; paste longer reports into the GitHub draft.
 2. Attach the screenshot if you want to share it: use **Copy screenshot** and paste it into
    GitHub, or use **Save screenshot…** and upload the PNG. Screenshots are not attached automatically.
@@ -19,7 +19,7 @@ To send a report:
 
 The same reviewed report dialog is used by **Report a bug**, command errors and crash reports.
 Desktop and web builds submit through GitHub in the browser; the dialog has no direct submission
-API and needs no GitHub token in SolidCraft. It explains this beside the public-report/account notice.
+API and needs no GitHub token in PencilCAD. It explains this beside the public-report/account notice.
 Sign in with a GitHub account to publish the report.
 
 **Copy report** and **Open GitHub issue form** remain available without credentials or a connection.
@@ -30,13 +30,13 @@ close button. The two export actions must remain visible at high UI zoom.
 
 If offline, a browser launch is blocked, or GitHub cannot be reached, the dialog tells the user to
 copy the report and keep the text to submit later. Opening GitHub requests a clipboard copy even for
-short reports. SolidCraft cannot confirm browser launch, clipboard delivery or submission; the draft
+short reports. PencilCAD cannot confirm browser launch, clipboard delivery or submission; the draft
 stays editable for retrying. Copying or opening a report does not modify the design or its undo history.
 
 ## Starting again after a crash
 
 When the app dies outright while you work (a crash inside a graphics driver, say), it starts
-again at once into the designs that were open, with a one-line note such as "SolidCraft
+again at once into the designs that were open, with a one-line note such as "PencilCAD
 restarted after a graphics driver crash; nothing was lost". Unsaved designs come back from their
 recovery copies, which the desktop app writes after every change: on a worker thread, one write
 at a time and at most every 200 ms, starting a frame after the change. So a copy can lag the
@@ -74,7 +74,7 @@ command that was running and didn't finish.
 | macOS | `~/Library/Application Support/SolidCraft/crashes` |
 
 An organization can turn crash reports off with the `AllowCrashReports` policy
-([managed deployment](book/src/guide/managed-deployment.md)): SolidCraft then writes none, and
+([managed deployment](book/src/guide/managed-deployment.md)): PencilCAD then writes none, and
 reports written before stay in the folder until deleted.
 
 `SOLIDCRAFT_CRASH_DIR` overrides the folder. `solidcraft --crash-log` and
@@ -124,7 +124,7 @@ A folder `crashes/<YYYYMMDD-HHMMSS>-<signature>/`:
     - `unclean_exit`: a previous session ended without recording a clean exit. It is detected at the next start, which may be days later. Possible causes include an abort, a stack overflow, a segfault, a crash inside a graphics driver, a power loss, a system shutdown, or the process being forcibly stopped (SIGKILL, or a second stop signal). On Linux and macOS, once the window has opened, the first SIGTERM (what a shutdown or restart sends), SIGHUP or Ctrl+C in a terminal closes the app as a forced quit does, keeping unsaved designs for recovery, and the session ends cleanly if the close finishes before the system stops the process. A macOS logout's quit event is not handled this way yet. This kind alone does not identify the cause. When the app died while starting up, the message and `location` name the startup step (see below). On Windows and macOS, a captured native crash also says the exception or signal, the module it happened in and the offset into it.
     - `device_lost`: the graphics device was lost after the window opened (the driver stopped responding or was reset, or the GPU went away). The app closes and starts again by itself; the run that lost the device writes this report first, with the driver's reason in `message`, so the next start opens Crash Reports with it as it does after a crash. The same reason again is counted.
   - `message`, `location` (file:line), `thread`
-  - `run`: `{pid, start}` of the run the report is about. The app's log starts with the same run on its first line (`SolidCraft log of process <pid>, started <start>`), so Report… attaches the end of that run's own log, even several starts later: each start keeps the last 5 runs' logs (`solidcraft.previous.log`, `solidcraft.previous.2.log` … `.5.log`, the older ones within 8 MB together).
+  - `run`: `{pid, start}` of the run the report is about. The app's log starts with the same run on its first line (`PencilCAD log of process <pid>, started <start>`), so Report… attaches the end of that run's own log, even several starts later: each start keeps the last 5 runs' logs (`solidcraft.previous.log`, `solidcraft.previous.2.log` … `.5.log`, the older ones within 8 MB together).
   - `backtrace`: frames `symbol (file:line)`, without the panic machinery, std internals or the user's home folder. The symbol comes from the package's symbol index on macOS, Linux and FreeBSD (see the end of this page; Windows has none yet); the line from line tables, when the build keeps them.
   - `app` (version, commit, build date), `system` (OS, architecture, renderer and GPU), `session.uptime_s`
   - `command`: the command that crashed, with its parameters
@@ -215,7 +215,7 @@ and FreeBSD packages ship stripped, so their package scripts build without line 
 (`CARGO_PROFILE_RELEASE_DEBUG=false`); Windows keeps them for `solidcraft.pdb`.
 
 The shipped app is stripped: on macOS its symbol table was 104 MB of each architecture inside
-SolidCraft.app, and on Linux and FreeBSD the packages strip it too. Those packages carry a symbol
+PencilCAD.app, and on Linux and FreeBSD the packages strip it too. Those packages carry a symbol
 index instead, written at packaging time by `cargo xtask symbols` from the unstripped
 executable (about 6 MB per architecture). The crash reporter names the frames
 from it (`crates/engine/src/crash_symbols.rs`); a development build, or any build without the
@@ -225,7 +225,7 @@ may have none of those names left: such a report names no frame (macOS prints
 
 | Package | The index |
 |---|---|
-| macOS `SolidCraft.app` | `Contents/Resources/SolidCraft-<arch>.sym.gz` |
+| macOS `PencilCAD.app` | `Contents/Resources/SolidCraft-<arch>.sym.gz` |
 | Linux deb, rpm, tar, AppImage | `usr/lib/solidcraft/SolidCraft.sym.gz` |
 | FreeBSD tar | `share/solidcraft/SolidCraft.sym.gz` next to `bin/` |
 

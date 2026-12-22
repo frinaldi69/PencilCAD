@@ -1,11 +1,11 @@
 ---
 name: solidcraft-preferences
-description: "Use when a SolidCraft change alters a default behaviour, an existing shortcut or the look users already have, or when it wants a new option or setting. Covers where a choice goes (the tool's options panel, rarely Preferences), how old designs keep their result, and the PR's 'Changes a default' line."
+description: "Use when a PencilCAD change alters a default behaviour, an existing shortcut or the look users already have, or when it wants a new option or setting. Covers where a choice goes (the tool's options panel, rarely Preferences), how old designs keep their result, and the PR's 'Changes a default' line."
 ---
 
 # Defaults, options and Preferences
 
-People rely on how SolidCraft behaves today. A change that makes users see or do something different out of the box is a change of a default.
+People rely on how PencilCAD behaves today. A change that makes users see or do something different out of the box is a change of a default.
 
 ## Where a choice goes
 - **Old designs keep their old result.** When a change would alter what an existing design builds, the design format records the old behaviour as a legacy value, so a design saved before the change opens and rebuilds as it did. New designs get the new behaviour. Do this through a design-format change (`.agents/skills/solidcraft-file-formats/SKILL.md`), not a setting.

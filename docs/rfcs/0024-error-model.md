@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft, adopted in principle (§14) |
 | Started | 2026-11-26 |
-| Apps | solidcore (kernel, ops, goldens), SolidCraft (`kernel-api`, `crates/kernel`, `crates/doc`, `crates/smlib`), and any kernel that tracks solidcore |
+| Apps | solidcore (kernel, ops, goldens), PencilCAD (`kernel-api`, `crates/kernel`, `crates/doc`, `crates/smlib`), and any kernel that tracks solidcore |
 | Discussion | [#22563](https://github.com/tangency-labs/solidcraft/issues/22563), where this was first written |
 | Related | #13790 (descriptive errors), #21871 and #21890 (typed-error follow-ups), #21883, #21874 and #21566 (open, the kernel and goldens steps), #21825 (merged) |
 
@@ -910,7 +910,7 @@ sides need early.
    reports. This RFC says show the message only.
 8. **The rig's expectation format** once it stops recording text (§10.4).
 9. **Who owns step 5c.** It needs one author on both sides of the ops boundary and a fast merge.
-   Step 5b.1 is taken on the SolidCraft side (§14.3).
+   Step 5b.1 is taken on the PencilCAD side (§14.3).
 
 ## 13. What was not verified
 
@@ -947,7 +947,7 @@ The model is adopted as written: one public ops error with the stable failure co
 
 ### 14.2 A shared plain-data crate
 
-The plain-data types live in one small crate that both `solidcore-ops` and SolidCraft's `kernel-api`
+The plain-data types live in one small crate that both `solidcore-ops` and PencilCAD's `kernel-api`
 depend on: `FailureCode`, `ErrorKind` (generated from the registry of §5.5), `Response`, `Site`,
 `Fit`, `FitMeasure`, `Bound`, `Remedy` and `InputChange`. `kernel-api` stays kernel-neutral (it does
 not depend on `solidcore-ops`), as it already depends on `solidcore-record` for the shared body format.
@@ -955,10 +955,10 @@ One registry and one definition of each type; §6.5's equality between two kerne
 It is created in step 2b, since 2b is where the types come from. (The fallback, an opaque failure in
 `BackendError` built only by the adapter, is not taken: other kernels would restate the types.)
 
-### 14.3 The SolidCraft side
+### 14.3 The PencilCAD side
 
 - **Nothing in `kernel-api` lands before 2b.**
-- **5b.1 is taken on the SolidCraft side.** `KernelError` carries the wrapper's error whole, next to the
+- **5b.1 is taken on the PencilCAD side.** `KernelError` carries the wrapper's error whole, next to the
   call it failed in, with a byte-identical `Display`; `eval.rs`'s `"(status 1001)"` match becomes a
   typed match. Representation only: no messages move and `kernel-api` is not touched. It does not wait
   for any change of the ops variants.
@@ -966,6 +966,6 @@ It is created in step 2b, since 2b is where the types come from. (The fallback, 
   and `remedy()`, plus the message as ops words it, filled by the solidcore adapter straight from
   `ops::Error`. `Cause` stays in ops; `kernel-api` gets no kinds, causes or remedies of its own. Its kind
   variants (`Invalid`, `TooLarge`, `NoRoom`, ...) are sorted by `Response`, not by a table on the
-  SolidCraft side, and its `String` payloads go except the panic text.
+  PencilCAD side, and its `String` payloads go except the panic text.
 - **User wording moves into the UI text catalogs after 5c**, keyed on `code` and `cause`. The CLI and the
   engine install the English catalog first, so the text stays the same.

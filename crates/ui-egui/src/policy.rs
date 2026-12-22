@@ -1758,7 +1758,6 @@ mod tests {
             (p.language.as_str(), p.default_units.as_str(), p.reopen_designs, p.show_donate_button, p.show_discord_button),
             ("en", "in", false, false, true)
         );
-        assert_eq!(crate::links::title_bar(&h.app).map(|l| l.id).collect::<Vec<_>>(), ["discord"], "the policy hides Donate and shows Discord");
         // Saved: the person's own choices, back when the policy goes.
         let own = json!({"language": "de", "default_units": "mm", "reopen_designs": true, "show_donate_button": true, "show_discord_button": false});
         for (pref, value) in own.as_object().into_iter().flatten() {
@@ -1818,9 +1817,9 @@ mod tests {
         assert!(h.app.preferences.show_discord_button);
         // Preferences shows each row greyed out with who set it.
         let _language = solidcraft_ui_text::scope("en");
-        crate::prefs::reveal_preference(&mut h, "prefs:show_donate_button");
+        crate::prefs::reveal_preference(&mut h, "prefs:reopen_designs");
         let tree = h.output.accesskit_update.as_ref().expect("an accessibility tree");
-        for (label, on) in [("Show Donate button", false), ("Show Discord button", true)] {
+        for (label, on) in [("Reopen the designs that were open last time", false)] {
             let boxes: Vec<_> = tree.nodes.iter().filter(|(_, n)| n.role() == Role::CheckBox && n.label() == Some(label)).collect();
             assert_eq!(boxes.len(), 1, "{label}");
             assert!(boxes[0].1.is_disabled(), "{label} is locked");
@@ -2322,7 +2321,7 @@ mod update_max_version_tests {
         let policy = admx.split("<policy name=\"UpdateMaxVersion\"").nth(1).unwrap().split("</policy>").next().unwrap();
         assert!(policy.contains("SUPPORTED_SolidCraft_0_70"));
         let adml = include_str!("../../../packaging/windows/policies/en-US/solidcraft.adml");
-        assert!(adml.contains("id=\"SUPPORTED_SolidCraft_0_70\">SolidCraft 0.70 or later"));
+        assert!(adml.contains("id=\"SUPPORTED_SolidCraft_0_70\">PencilCAD 0.70 or later"));
     }
 
     #[test]

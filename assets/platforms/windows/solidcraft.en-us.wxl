@@ -8,7 +8,7 @@
   <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Welcome to the [ProductName] [SolidcraftVersion] Setup Wizard" />
   <String Id="WelcomeDlgDescription" Value="The Setup Wizard will install [ProductName] version [SolidcraftVersion] on your computer. Click Next to continue or Cancel to exit the Setup Wizard." />
   <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Ready to install [ProductName] [SolidcraftVersion]" />
-  <String Id="SolidcraftScopeDlgTitle" Value="{\WixUI_Font_Title}Who is SolidCraft for?" />
+  <String Id="SolidcraftScopeDlgTitle" Value="{\WixUI_Font_Title}Who is PencilCAD for?" />
   <String Id="SolidcraftScopeDlgDescription" Value="Install it for everyone on this computer, or just for you." />
   <String Id="SolidcraftScopeDlgPerMachine" Value="{\WixUI_Font_Emphasized}Install for &amp;all users (needs admin)" />
   <String Id="SolidcraftScopeDlgPerMachineDescription" Value="Installs in Program Files for everyone who uses this computer. Windows asks for an administrator's permission." />

@@ -2,21 +2,21 @@
 
 This is a focused companion to Judith's [Animations RFC #8330](https://github.com/tangency-labs/solidcraft/issues/8330), not a change to that discussion or a commitment to implement every idea in it. The first useful workflow is an existing Opus V shot with a moving camera, one or more lights, and independent motion channels for the rotor and vehicle. It does not need a third rendering pipeline or a general-purpose animation editor.
 
-## Product boundary: all motion is authored in SolidCraft
+## Product boundary: all motion is authored in PencilCAD
 
 Opus is an acceptance model, not an exception or an animation runtime.
 Every deliverable Opus shot must be authored and editable through
-SolidCraft Animation Workspace and its commands. Reuse native joints,
+PencilCAD Animation Workspace and its commands. Reuse native joints,
 motion studies and exploded views. Add generic Workspace tracks for
 camera and lights and, if the car needs a route or suspension control the
 existing joint/study tools cannot express, add a native reusable path or
 driver track. Keep that track integrated with joints and the same shot
 clock. Do not silently substitute scripted object coordinates.
 
-The production boundary is an immutable evaluated SolidCraft frame:
+The production boundary is an immutable evaluated PencilCAD frame:
 stable occurrence identities and their joint/assembly poses, a transient
 named exploded view when enabled, the active camera and evaluated light
-values. SolidCraft owns editing, interpolation, constraints, timeline
+values. PencilCAD owns editing, interpolation, constraints, timeline
 and persistence. Penumbra consumes the evaluated frame and renders it
 using the same machinery as a still; it has no Opus-specific knowledge
 or animation solver. Preview, scrub, export and automation use the same
@@ -39,20 +39,20 @@ they are not production authoring, playback or export inputs.
 
 The initial Opus output preset is one minute at 24 fps and 3840 × 2160, or 1,440 frames. One active camera may change its parameters and target across shots and editorial cuts; camera selection need not be generalized yet. Compare the opening, optical bench, rotating assembly, car-follow and closing sequence with the existing [storyboard evidence in the development umbrella](https://github.com/tangency-labs/solidcraft/pull/26356). FSR, frame interpolation and dynamics are outside this first slice.
 
-### Existing SolidCraft UI to reuse
+### Existing PencilCAD UI to reuse
 
 The [current workspace switcher](https://github.com/tangency-labs/solidcraft/pull/19539)
 intentionally lists only Design, Drawing and Render. Animation already
 has a reserved view kind and localized tab label, but the
-[document activation rule](https://github.com/tangency-labs/solidcraft/blob/2843834139ff0fe15dbdba687759b1db3b54a454/crates/ui-egui/src/documents.rs#L1369)
+[document activation rule](https://github.com/frinaldi69/PencilCAD/blob/2843834139ff0fe15dbdba687759b1db3b54a454/crates/ui-egui/src/documents.rs#L1369)
 does not enable it. Do not restore an inert workspace row. Activate it
 when a real native timeline is wired.
 
 Use the existing
-[`ws_animate` icon](https://github.com/tangency-labs/solidcraft/blob/2843834139ff0fe15dbdba687759b1db3b54a454/crates/look/icons/design/svg/workspace/ws_animate.svg)
+[`ws_animate` icon](https://github.com/frinaldi69/PencilCAD/blob/2843834139ff0fe15dbdba687759b1db3b54a454/crates/look/icons/design/svg/workspace/ws_animate.svg)
 rather than redrawing it. Reuse shared playback transport and timeline
 patterns from the
-[Motion Study dialog](https://github.com/tangency-labs/solidcraft/blob/2843834139ff0fe15dbdba687759b1db3b54a454/crates/ui-egui/src/dialogs_motion.rs#L954),
+[Motion Study dialog](https://github.com/frinaldi69/PencilCAD/blob/2843834139ff0fe15dbdba687759b1db3b54a454/crates/ui-egui/src/dialogs_motion.rs#L954),
 and the native named Exploded View controls and export commands.
 The older
 [exploded-step mockup/implementation draft](https://github.com/tangency-labs/solidcraft/pull/3840)
@@ -61,7 +61,7 @@ Animation Workspace design.
 
 ## Reuse and integration boundary
 
-- Keep the CAD viewport's animation export as it is. The current [motion exporter](https://github.com/tangency-labs/solidcraft/blob/main/crates/engine/src/cmd/motion_animation.rs) already evaluates an exploded view, a joint or a motion study on a copy, with camera evaluation and GIF/APNG/PNG sequence output. Share its non-mutating pose and camera logic; do not make Penumbra use its display-pixel output or inherit its sequence limits. The existing schema's 1,000-frame bound cannot deliver the 1,440-frame target.
+- Keep the CAD viewport's animation export as it is. The current [motion exporter](https://github.com/frinaldi69/PencilCAD/blob/main/crates/engine/src/cmd/motion_animation.rs) already evaluates an exploded view, a joint or a motion study on a copy, with camera evaluation and GIF/APNG/PNG sequence output. Share its non-mutating pose and camera logic; do not make Penumbra use its display-pixel output or inherit its sequence limits. The existing schema's 1,000-frame bound cannot deliver the 1,440-frame target.
 - Keep the animation evaluator outside the UI. Bind document identity, scene generation, track revision and an immutable Render Workspace settings revision. Resolve stable IDs for the active camera, selected lights, named view and occurrences once; reject missing or ambiguous dependencies. The prototype checks ID shape and uniqueness, not whether IDs exist in a document.
 - Evaluate camera, light and instance values from the same rational frame clock and immutable tracks for play, scrub and export. The evaluator should compose native joint studies and existing exploded-view transforms, returning overrides for a transient render snapshot, never committing CAD commands. Make an overlapping transform from two authored lanes a preflight error, not a last-write-wins policy.
 - Map the frame snapshot to the same Render Workspace adapter and resolved Penumbra backend as a still. Reuse prepared geometry across frames where possible. Preview cancels or drops superseded work and must not queue scrubs behind Final. Final starts with conservative backend and disk preflight, then uses a bounded queue and unmodified sequence settings. Bind each native preflight, start and status receipt to its exact derived frame generation and job; do not treat the base snapshot generation alone as proof that a frame's overrides were applied.

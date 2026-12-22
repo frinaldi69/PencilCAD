@@ -4964,7 +4964,7 @@ mod tests {
         refused(&mut h, "R", "shortcut");
         refused(&mut h, "F2", "F2");
         // Space held pans, so a drag with it can't stay level (CodeRabbit on #31614).
-        refused(&mut h, "Space", "SolidCraft itself uses it");
+        refused(&mut h, "Space", "PencilCAD itself uses it");
         // A command whose shortcut is the bare modifier has it too.
         crate::keymap::bind(&mut h.app, "solid.box", "Alt", false).unwrap();
         refused(&mut h, "alt", "Box");

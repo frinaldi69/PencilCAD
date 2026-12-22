@@ -1038,7 +1038,7 @@ impl GlChildSurfaceHost {
             )
         };
         let Some(hwnd) = NonZeroIsize::new(child as isize) else {
-            log::warn!("SolidCraft window: failed to create OpenGL child surface window");
+            log::warn!("PencilCAD window: failed to create OpenGL child surface window");
             if viewport_id == egui::ViewportId::ROOT {
                 self.root_hosted.store(false, Ordering::Release);
             }

@@ -20,7 +20,7 @@ def plain(value: Any, where: str = "argument") -> Any:
         return value
     if isinstance(value, float):
         if not math.isfinite(value):
-            raise EncodeError(f"{where} is {value}; SolidCraft takes finite numbers only")
+            raise EncodeError(f"{where} is {value}; PencilCAD takes finite numbers only")
         return value
     if isinstance(value, dict):
         return {str(k): plain(v, f"{where}[{k!r}]") for k, v in value.items()}

@@ -1,4 +1,4 @@
-//! Report a problem: the in-app report that files a private ticket on tickets.solidcraft.io.
+//! Report a problem: the in-app report that files a private ticket on tickets.pencilcad.invalid.
 //! Submit sends the report as a draft, uploads the ticked attachments and opens the draft's
 //! page in the browser, where the person signs in if needed and files it. Each attachment is a
 //! box with what it holds said in plain words and shown before it goes; the design is never
@@ -182,7 +182,7 @@ pub fn system(app: &SolveApp, ctx: Option<&egui::Context>) -> (serde_json::Map<S
     if !gpu.is_empty() {
         f.insert("gpu".into(), json!(gpu));
     }
-    let mut s = format!("SolidCraft {VERSION} ({}, built {})\nTarget: {arch}-{os}\nRenderer: {renderer}", commit(), build_date());
+    let mut s = format!("PencilCAD {VERSION} ({}, built {})\nTarget: {arch}-{os}\nRenderer: {renderer}", commit(), build_date());
     if !gpu.is_empty() {
         s.push_str(&format!(", {gpu}"));
     }
@@ -1068,7 +1068,7 @@ fn after_send(app: &mut SolveApp, ui: &mut Ui, id: u64, phase: Phase) -> bool {
                 crate::scenario::publish_target("report:copy_details", r.rect);
                 if r.clicked() {
                     ui.ctx().copy_text(format!(
-                        "SolidCraft {} ({}): could not send a problem report to {}: {why}",
+                        "PencilCAD {} ({}): could not send a problem report to {}: {why}",
                         crate::help::VERSION,
                         crate::help::commit(),
                         api::server()

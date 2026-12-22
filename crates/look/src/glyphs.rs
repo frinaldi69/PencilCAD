@@ -134,61 +134,35 @@ pub fn breadcrumb(p: &egui::Painter, c: egui::Pos2, col: Color32) {
     p.line_segment([pos2(c.x + 1.5, c.y), pos2(c.x - 1.5, c.y + 3.0)], s);
 }
 
-/// The SolidCraft mark in its colours, 20 points high, centred on `c` (the application bar).
+/// The PencilCAD mark in its colours, 20 points high, centred on `c` (the application bar).
 pub fn brand_mark(p: &egui::Painter, c: Pos2) {
-    brand_mark_styled(p, c, 20.0, solidcraft_theme::Tokens::get().logo, true);
+    brand_mark_styled(p, c, 20.0, solidcraft_theme::Tokens::get().logo);
 }
 
-/// The same original mark as a single quiet silhouette, without face seams or outlines.
+/// The same mark in one quiet colour.
 pub fn brand_mark_silhouette(p: &egui::Painter, c: Pos2, height: f32, ink: Color32) {
-    brand_mark_styled(p, c, height, [ink; 3], false);
+    brand_mark_styled(p, c, height, [ink; 3]);
 }
 
-fn brand_mark_styled(p: &egui::Painter, c: Pos2, height: f32, colours: [Color32; 3], edges: bool) {
-    let s = height / 412.217;
-    let m = |pts: &[(f32, f32)]| -> Vec<egui::Pos2> { pts.iter().map(|&(x, y)| pos2(c.x + (x - 178.5) * s, c.y + (y - 206.1) * s)).collect() };
-    // egui only fills convex shapes, so each face is a few overlapping convex pieces.
-    let face = |col: Color32, pts: &[(f32, f32)]| {
-        p.add(egui::Shape::convex_polygon(m(pts), col, Stroke::NONE));
-    };
-    // The faces are separated by gaps that show the application bar, not by white lines.
-    let [light, mid, dark] = colours;
-    let edge_col = solidcraft_theme::Tokens::get().app_bar;
-    face(light, &[(3.5, 105.9), (177.0, 5.8), (263.4, 55.6), (263.8, 156.0), (177.0, 406.4)]);
-    face(light, &[(177.0, 206.1), (263.8, 156.0), (350.5, 206.2), (350.5, 306.3), (177.0, 406.4)]);
-    face(mid, &[(3.5, 105.9), (177.0, 206.1), (177.0, 406.4)]);
-    face(mid, &[(3.5, 105.9), (3.5, 205.7), (90.3, 256.2), (177.0, 206.1)]);
-    face(mid, &[(177.0, 206.1), (90.3, 256.2), (90.0, 356.2), (177.0, 406.4)]);
-    face(dark, &[(264.1, 155.8), (177.0, 206.1), (177.0, 406.4), (263.8, 256.2)]);
-    face(dark, &[(263.8, 256.2), (350.5, 206.2), (350.5, 306.3), (177.0, 406.4)]);
-    face(dark, &[(177.0, 206.1), (177.0, 406.4), (350.5, 306.3)]);
-    face(dark, &[(263.8, 55.9), (263.8, 156.0), (177.1, 105.9)]);
-    if !edges {
-        return;
-    }
-    // The seams between the faces and around the mark, in the bar's colour, so they read as gaps.
-    let edge = Stroke::new(10.0 * s, edge_col);
+/// A cube in lines whose missing edge is the pencil that draws it: `colours` are the pencil's lit
+/// side, the cube and the pencil's shaded side. The coordinates are those of
+/// `solidcraft_viewport::app_icon`, along the lines' middles.
+fn brand_mark_styled(p: &egui::Painter, c: Pos2, height: f32, colours: [Color32; 3]) {
+    let s = height / 901.6;
+    let m = |pts: &[(f32, f32)]| -> Vec<Pos2> { pts.iter().map(|&(x, y)| pos2(c.x + (x - 502.6) * s, c.y + (y - 450.8) * s)).collect() };
+    let [lit, cube, shaded] = colours;
     let line = |pts: &[(f32, f32)]| {
-        p.add(egui::Shape::line(m(pts), edge));
+        p.add(egui::Shape::line(m(pts), Stroke::new(88.0 * s, cube)));
     };
-    line(&[(263.8, 55.9), (177.1, 105.9), (263.8, 156.0), (263.8, 256.2), (350.6, 206.1)]);
-    line(&[(5.0, 105.9), (178.5, 206.1), (178.5, 406.4)]);
-    line(&[(177.0, 206.1), (263.8, 156.0)]);
-    p.add(egui::Shape::closed_line(
-        m(&[
-            (178.5, 5.8),
-            (5.0, 105.9),
-            (5.0, 206.1),
-            (91.7, 256.2),
-            (91.7, 356.4),
-            (178.5, 406.4),
-            (352.0, 306.3),
-            (352.0, 206.1),
-            (265.2, 156.0),
-            (265.2, 55.9),
-        ]),
-        edge,
-    ));
+    // The outline, open where the pencil crosses it, and the two edges that meet the pencil's tip.
+    line(&[(607.8, 176.3), (390.4, 50.8), (44.0, 250.8), (44.0, 650.8), (390.4, 850.8), (736.8, 650.8), (736.8, 399.8)]);
+    line(&[(44.0, 250.8), (390.4, 450.8), (390.4, 850.8)]);
+    let face = |ink: Color32, pts: &[(f32, f32)]| {
+        p.add(egui::Shape::convex_polygon(m(pts), ink, Stroke::NONE));
+    };
+    face(lit, &[(390.4, 450.8), (524.8, 263.5), (827.9, 88.5), (875.4, 170.8), (572.3, 345.8)]);
+    face(shaded, &[(390.4, 450.8), (572.3, 345.8), (875.4, 170.8), (922.9, 253.1), (619.8, 428.1)]);
+    face(cube, &[(850.4, 75.5), (910.2, 41.0), (1005.2, 205.6), (945.4, 240.1)]);
 }
 
 /// [`Glyphs::cross`]: a cross filling `r`.

@@ -399,7 +399,7 @@ impl Device {
             limits.max_buffer_size = limits.max_buffer_size.max(binding);
         }
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-            label: Some("SolidCraft experimental wavefront"),
+            label: Some("PencilCAD experimental wavefront"),
             required_limits: limits,
             ..Default::default()
         }))?;

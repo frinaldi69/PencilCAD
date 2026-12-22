@@ -5,7 +5,7 @@ in solidcore. Linked from [kernel-layer.md §3](kernel-layer.md#3-bodies-and-the
 
 ## The problem
 
-The body record (`solidcore_record::brep`, schema 4) is what SolidCraft saves in a design's
+The body record (`solidcore_record::brep`, schema 4) is what PencilCAD saves in a design's
 model cache and what every kernel adapter takes and returns (kernel-layer.md §3). Its surface
 kinds are plane, cylinder, cone, sphere, torus, ball patch, spline, rational spline, placed
 revolution and blend. There is no swept or helical kind, so every screw-swept wall (a modelled
@@ -167,7 +167,7 @@ lies within ε of S) is the kernel's check, never the record's.
 - **Designs.** The kind is new data in the model cache, so the design format bumps through the
   normal path: one file in `crates/doc/src/format/pending/`, no step (older designs have no such
   faces and are unchanged). Designs without threads or coils write the same bytes as before.
-- **An older SolidCraft** opening a newer design warns about the newer format and opens it. A
+- **An older PencilCAD** opening a newer design warns about the newer format and opens it. A
   cached body with a `sweep` face does not decode (an unknown kind), which is a cache miss, so
   the design is evaluated again from its timeline: its threads are rebuilt as splines by the old
   kernel, and nothing in the design is lost. A body that has no timeline behind it (a

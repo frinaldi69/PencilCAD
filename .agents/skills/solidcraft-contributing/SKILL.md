@@ -1,9 +1,9 @@
 ---
 name: solidcraft-contributing
-description: Use when someone wants to contribute code or documentation to SolidCraft, from setting up a fork and choosing an issue through submitting a pull request and responding to review.
+description: Use when someone wants to contribute code or documentation to PencilCAD, from setting up a fork and choosing an issue through submitting a pull request and responding to review.
 ---
 
-# Contribute to SolidCraft
+# Contribute to PencilCAD
 
 Read [CONTRIBUTING.md](../../../CONTRIBUTING.md), [AGENTS.md](../../../AGENTS.md) (the router
 to the other skills), the [contributor book page](../../../docs/book/src/dev/contributing.md),
@@ -15,11 +15,11 @@ not modelling a part through MCP.
 
 Maintainers read the whole diff, and the maintainers' review agents flag every one of these straight to
 the owner, who will not be happy to see them. Shortcuts get PRs closed. Big new things (a new mode,
-workspace, panel or way of working) are discussed with the owner first, on Discord or in an issue, before
+workspace, panel or way of working) are discussed with the owner first, in an issue, before
 any code. The ones below will not be accepted, so do not even try them unless you have talked to the
 owner first and he said yes:
 
-- **Adding anything to the title bar** (the strip with the window controls and Donate), or **adding a
+- **Adding anything to the title bar** (the strip with the window controls), or **adding a
   new mode** (a workspace, an editing mode, a global switch that changes how tools behave), unless a
   the owner asked for exactly that first. Not "off by default", not "optional", not "small".
 - **Building your own UI pieces** instead of using the UI kit (`crates/ui-kit`): hand-painted buttons,
@@ -38,13 +38,13 @@ Before you push, ask: would I defend every line of this diff, out loud, to that 
 The PR workflow in detail: `.agents/skills/solidcraft-file-pr/SKILL.md` (writing it), `.agents/skills/solidcraft-babysit-pr/SKILL.md` (CI and review), `.agents/skills/solidcraft-full-stop/SKILL.md` (end to end), `.agents/skills/solidcraft-takeover/SKILL.md` and `.agents/skills/solidcraft-modernize/SKILL.md` (other people's and old PRs).
 
 - **Look at what is open first.** Pull the whole list, drafts included:
-  `gh pr list -R tangency-labs/solidcraft --state open --limit 500` and
-  `gh issue list -R tangency-labs/solidcraft --state open --limit 500`. Look for the same issue, the same
+  `gh pr list -R frinaldi69/PencilCAD --state open --limit 500` and
+  `gh issue list -R frinaldi69/PencilCAD --state open --limit 500`. Look for the same issue, the same
   feature under another number, and PRs that change the files you will change
   (`gh pr list ... --json number,title,files`). If someone has it, comment on their PR or issue
   instead of opening a second one: two PRs for one change cannot both land.
-- **Search before you start.** Scan ALL issues and PRs, open and closed, for similar work (`gh issue list` and `gh pr list --state all --search`). New features are discussed on Discord, then get an issue. Kernel functionality goes in `solidcore/`; a feature's own math goes in a SolidCraft feature crate that calls the kernel through `kernel-api` (CONTRIBUTING.md, "Kernel work goes in solidcore/"); work begun before 0.40 is ported onto today's code first.
-- **Claim with a draft PR.** `gh pr list -R tangency-labs/solidcraft --state open --search "#N"`; if none,
+- **Search before you start.** Scan ALL issues and PRs, open and closed, for similar work (`gh issue list` and `gh pr list --state all --search`). New features are discussed in an issue first. Kernel functionality goes in `solidcore/`; a feature's own math goes in a PencilCAD feature crate that calls the kernel through `kernel-api` (CONTRIBUTING.md, "Kernel work goes in solidcore/"); work begun before 0.40 is ported onto today's code first.
+- **Claim with a draft PR.** `gh pr list -R frinaldi69/PencilCAD --state open --search "#N"`; if none,
   branch from the latest `origin/main`, `git commit --allow-empty -m "claim: #N"`, push, and open a
   draft PR titled `<summary> (#N)`. The lowest-numbered open PR for an issue wins; close yours if it
   lost. The bot assigns you and labels the issue `in progress`. Do not claim by editing files; comment
@@ -184,7 +184,7 @@ at each step: what you found, what comes next, and what needs their decision.
 Explain that changes go to their own copy on GitHub. After approval, run:
 
 ```sh
-gh repo fork tangency-labs/solidcraft --clone
+gh repo fork frinaldi69/PencilCAD --clone
 cd solidcraft
 git remote -v
 ```
@@ -192,7 +192,7 @@ git remote -v
 Ensure `origin` points to the person's fork. If `upstream` is absent, add it:
 
 ```sh
-git remote add upstream https://github.com/tangency-labs/solidcraft.git
+git remote add upstream https://github.com/frinaldi69/PencilCAD.git
 ```
 
 Never push to upstream. If cloning an existing fork instead, check the same remote
@@ -210,22 +210,22 @@ fails, inspect the divergence and preserve existing work; do not reset it away.
 ## 3. Choose an unclaimed task together
 
 Ask about their interests and show a few issues that fit the available resources.
-Kernel and geometry tasks are fine: kernel operations go in `solidcore/`, and a feature's own math goes in a SolidCraft feature crate (CONTRIBUTING.md, "Kernel work goes in solidcore/").
+Kernel and geometry tasks are fine: kernel operations go in `solidcore/`, and a feature's own math goes in a PencilCAD feature crate (CONTRIBUTING.md, "Kernel work goes in solidcore/").
 Fetch the whole open list, including drafts, before narrowing it:
 
 ```sh
-gh issue list -R tangency-labs/solidcraft --state open --limit 500
-gh pr list -R tangency-labs/solidcraft --state open --limit 500 --json number,title,files
-gh issue list -R tangency-labs/solidcraft --state open --label 'good first issue' --search '-label:"in progress"' --limit 100
-gh issue list -R tangency-labs/solidcraft --state open --label 'help wanted' --search '-label:"in progress"' --limit 100
+gh issue list -R frinaldi69/PencilCAD --state open --limit 500
+gh pr list -R frinaldi69/PencilCAD --state open --limit 500 --json number,title,files
+gh issue list -R frinaldi69/PencilCAD --state open --label 'good first issue' --search '-label:"in progress"' --limit 100
+gh issue list -R frinaldi69/PencilCAD --state open --label 'help wanted' --search '-label:"in progress"' --limit 100
 ```
 
 Let the person choose. Set `N` to that issue's number, then inspect its discussion,
 assignee and linked PRs; check similar work under other numbers and overlapping files:
 
 ```sh
-gh issue view "$N" -R tangency-labs/solidcraft --comments
-gh pr list -R tangency-labs/solidcraft --state open --search "#$N"
+gh issue view "$N" -R frinaldi69/PencilCAD --comments
+gh pr list -R frinaldi69/PencilCAD --state open --search "#$N"
 ```
 
 If it is already claimed, choose another task with the person. Do not open a
@@ -242,7 +242,7 @@ git fetch upstream
 git switch -c "fix-$N" upstream/main
 git commit --allow-empty -m "claim: #$N"
 git push -u origin "fix-$N"
-gh pr create --repo tangency-labs/solidcraft --head "FORK_OWNER:fix-$N" --base main --draft --title "SUMMARY (#$N)" --body-file /tmp/solidcraft-pr-body.md
+gh pr create --repo frinaldi69/PencilCAD --head "FORK_OWNER:fix-$N" --base main --draft --title "SUMMARY (#$N)" --body-file /tmp/solidcraft-pr-body.md
 ```
 
 Write the body file first, describing the intended fix and referencing `Fixes #N`.
@@ -333,7 +333,7 @@ validation and any evidence or limitations. Show them to the person before
 updating the PR. After their approval, mark the draft ready:
 
 ```sh
-gh pr ready PR_NUMBER -R tangency-labs/solidcraft
+gh pr ready PR_NUMBER -R frinaldi69/PencilCAD
 ```
 
 Explain that a maintainer reviews the change and adds `approved-for-ci` to start

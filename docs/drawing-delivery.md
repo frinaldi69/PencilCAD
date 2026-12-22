@@ -691,9 +691,9 @@ draft or skipped CI is not a passing run. Recheck branch membership after a merg
 and update only the delivered slice. Do not close the umbrella RFC or claim full
 study traceability from completion of this documentation child.
 
-[base]: https://github.com/tangency-labs/solidcraft/tree/4c63a88fc3035ac91b4b9dc847fffa0d2d5ec155
-[main-oct25]: https://github.com/tangency-labs/solidcraft/tree/2741cd9a8b0b84b7d33001d8f9473198b5d53f73
-[drawings-oct25]: https://github.com/tangency-labs/solidcraft/tree/672ef13eb8b8e2cb0ddf9c795e337b73d043eb07
+[base]: https://github.com/frinaldi69/PencilCAD/tree/4c63a88fc3035ac91b4b9dc847fffa0d2d5ec155
+[main-oct25]: https://github.com/frinaldi69/PencilCAD/tree/2741cd9a8b0b84b7d33001d8f9473198b5d53f73
+[drawings-oct25]: https://github.com/frinaldi69/PencilCAD/tree/672ef13eb8b8e2cb0ddf9c795e337b73d043eb07
 [sheet-dxf-options]: https://github.com/tangency-labs/solidcraft/pull/6130
 [dxf-text-refusal]: https://github.com/tangency-labs/solidcraft/pull/5709
 [sketch-store-fix]: https://github.com/tangency-labs/solidcraft/pull/6336#issuecomment-6390580099
@@ -803,8 +803,8 @@ study traceability from completion of this documentation child.
 [shade-acceptance]: https://github.com/tangency-labs/solidcraft/issues/5624#issuecomment-6388998143
 [ux-acceptance]: https://github.com/tangency-labs/solidcraft/issues/4894#issuecomment-6388998672
 
-[drawings-nov2]: https://github.com/tangency-labs/solidcraft/tree/d5fd14135f0e220b45171010722a0064683c63f1
-[main-nov2]: https://github.com/tangency-labs/solidcraft/tree/841b355df1c042450061ee3dddbcb223b8e1ac6a
+[drawings-nov2]: https://github.com/frinaldi69/PencilCAD/tree/d5fd14135f0e220b45171010722a0064683c63f1
+[main-nov2]: https://github.com/frinaldi69/PencilCAD/tree/841b355df1c042450061ee3dddbcb223b8e1ac6a
 [m2-issue]: https://github.com/tangency-labs/solidcraft/issues/4894
 [w23a]: ../tests/oracle/W23a-workshop-acceptance.md#exact-geometry-and-states
 [w23-browser]: https://github.com/tangency-labs/solidcraft/pull/17648

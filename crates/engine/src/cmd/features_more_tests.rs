@@ -289,7 +289,7 @@ fn a_sketch_on_a_turned_sub_components_face_cuts_and_joins_it_from_the_top_level
 
 /// A Cut with no bodies named (the Extrude window's All, `all_bodies_touched`) from a sketch on a
 /// part's face cuts every body of that part it meets and nothing else
-/// ([T-6296](https://tickets.solidcraft.io/t/6296)). The top level owns R (x 0..10, y 20..30),
+/// (T-6296). The top level owns R (x 0..10, y 20..30),
 /// part A holds A1 (x 0..10) and A2 (x 20..30), part B holds B1 (x 40..50), all 10 mm cubes. A
 /// rectangle from (2, 2) to (48, 28) on A1's top face, cut 4 mm down, meets every one of them:
 /// 8 x 8 x 4 = 256 mm3 of A1, 10 x 8 x 4 = 320 of A2. R and B1 keep their 1000 mm3, whether part
@@ -2201,14 +2201,14 @@ fn emboss_text_sketched_on_a_plane_touching_a_solid_cylinder_wraps_round_it() {
     run(&mut flat, "solid.box", json!({"length": 80, "width": 60, "height": 20, "body_name": "Flat"}));
     let flat_before = volume(&mut flat);
     run(&mut flat, "sketch.create", json!({"plane": {"origin": [20, 20, 20], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "name": "Text"}));
-    run(&mut flat, "sketch.text", json!({"text": "SolidCraft", "at": [-15, 17], "height": 6}));
+    run(&mut flat, "sketch.text", json!({"text": "PencilCAD", "at": [-15, 17], "height": 6}));
     run(&mut flat, "sketch.finish", json!({}));
     run(&mut flat, "solid.emboss", json!({"sketch": "Text", "depth": 1}));
     let area = volume(&mut flat) - flat_before;
     let mut s = Session::default();
     run(&mut s, "solid.cylinder", json!({"radius": 20, "height": 40, "body_name": "Cylinder"}));
     run(&mut s, "sketch.create", json!({"plane": "YZ", "offset": 20, "name": "Text"}));
-    run(&mut s, "sketch.text", json!({"text": "SolidCraft", "at": [-15, 17], "height": 6}));
+    run(&mut s, "sketch.text", json!({"text": "PencilCAD", "at": [-15, 17], "height": 6}));
     run(&mut s, "sketch.finish", json!({}));
     let before = volume(&mut s);
     run(&mut s, "solid.emboss", json!({"sketch": "Text", "face": [20, 0, 20], "depth": "1 mm", "mode": "emboss"}));
@@ -7247,7 +7247,7 @@ fn a_dome_keeps_other_flat_faces_attachable_for_print_face_and_sketch() {
 /// A 3° draft on a pocket wall whose vertical corners carry 4 mm rounds drafts the wall with the
 /// rounds following, or refuses and says what to do; never a bare kernel status. With sharp
 /// corners it builds; with the rounds it is "SMLib failed (status 1001)" today
-/// ([T-97](https://tickets.solidcraft.io/t/97), #17592).
+/// (T-97, #17592).
 #[test]
 fn a_draft_on_a_pocket_wall_beside_rounds_never_fails_with_a_bare_status() {
     let mut s = Session::default();

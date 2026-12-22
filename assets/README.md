@@ -1,6 +1,6 @@
 # Application resources
 
-`assets/` is the design resource home for SolidCraft.
+`assets/` is the design resource home for PencilCAD.
 [ATTRIBUTION.md](../ATTRIBUTION.md) is the file inventory and provenance record.
 Keep one editable master per resource and place shipped derivatives in `exports/`.
 
@@ -8,16 +8,15 @@ Keep one editable master per resource and place shipped derivatives in `exports/
 assets/
   icons/
     app/
-      shared/source/                 # original executable ICO encoder
-      macos/source/SolidCraft.icon/   # approved Composer project and linked SVGs
-      macos/exports/                 # paired Assets.car and icon.icns
+      shared/source/                 # original executable ICO encoder, and mark.py for the exports below
+      ios/                           # iPadOS icon, 1024 px, opaque
+      macos/exports/                 # icon.icns
       windows/exports/               # executable DIB ICO and installer PNG ICO
       linux/exports/hicolor/         # Linux/FreeBSD package images, 16–512 px
     ui/design/svg/                   # authoritative original UI icon masters
     ui/design/tools/                 # authoring bases, checks and included review app
     ui/source/                       # Rust viewport glyphs, markers and navigation
-  branding/web/source/og.png          # shared social preview card
-  branding/logo/                     # print/web logo files; guide in branding/README.md
+  branding/logo/                     # the mark as SVG; guide in branding/README.md
   styles/web/loading.css             # web loading/canvas styles
   appearances/library.rs             # built-in visual presets
   materials/library.rs               # physical defaults and colours
@@ -37,10 +36,7 @@ Read the mandatory [UI style guide](../crates/look/icons/STYLE_GUIDE.md) before 
 Edit SVG geometry and its command/UI assignments together; inspect both themes
 and small sizes. Temporary media and generated reports belong in ignored target/. Palettes and model presets are also editable Rust data.
 
-The current macOS master is `icons/app/macos/source/SolidCraft.icon/`, including
-its linked SVG layers and appearance settings. The earlier VectorCraft document
-is preserved in the archive. No other native design projects were available for
-the current UI set or preview card. Keep any future `.vectorcraft`, `.ai` or other
+The app icon has no design project: it is drawn by code (see [the mark](branding/README.md)). Keep any future `.vectorcraft`, `.ai` or other
 native work and linked inputs under that resource's `source/work/`, with an
 attribution row; retain the editable document alongside its exports.
 
@@ -50,18 +46,7 @@ Regenerate all exports of the shared Windows/Linux/FreeBSD mark together:
 cargo xtask app-icons
 ```
 
-For macOS, use Xcode with Icon Composer support:
-
-```sh
-mkdir -p target/resources/macos-icon
-xcrun actool assets/icons/app/macos/source/SolidCraft.icon \
-  --compile target/resources/macos-icon --platform macosx \
-  --minimum-deployment-target 11.0 --app-icon SolidCraft \
-  --output-partial-info-plist target/resources/macos-icon/icon-info.plist \
-  --output-format human-readable-text
-cp target/resources/macos-icon/Assets.car assets/icons/app/macos/exports/Assets.car
-cp target/resources/macos-icon/SolidCraft.icns assets/icons/app/macos/exports/icon.icns
-```
+For macOS and iPadOS, run `python3 assets/icons/app/shared/source/mark.py`.
 
 Review and commit source changes and required exports together. Temporary renders,
 tool caches and package staging belong under ignored `target/` or `dist/`.
@@ -75,7 +60,8 @@ source directly for its ICO encoder.
 
 | Platform | Resources and output paths |
 | --- | --- |
-| macOS | Composer master and paired exports; bundle installs `Assets.car` and `SolidCraft.icns` |
+| macOS | `icon.icns`, installed in the bundle as `SolidCraft.icns` |
+| iPadOS | `ios/icon-1024.png`; Xcode makes the other sizes |
 | File types (Part, Assembly, Drawing, Drawing Template) | `icons/documents/`: SVG masters and their hicolor PNG, ICO and ICNS exports (`cargo xtask document-icons`), installed by every desktop package |
 | Windows executable | `solidcraft-executable.ico`: original DIB/mask representations at 16/24/32/48/64/128/256 px |
 | Windows installer | `solidcraft.ico`: PNG representations at 16/20/24/32/40/48/64/128/256 px; `SOLIDCRAFT_ICONS` override retained |
@@ -83,7 +69,6 @@ source directly for its ICO encoder.
 | AppImage | Uses the Linux 256 px image and `.DirIcon` alias |
 | FreeBSD | Shares Linux hicolor images and freedesktop metadata |
 | Web | HTML/Trunk and `manifest.webmanifest` stay in `apps/solidcraft-web/`; copies the Japanese font/licence to `fonts/` and the Noto Sans Arabic, KR, SC and TC fonts with their licences to `fonts/<family>/` (fetched when a drawing's text needs them), uses the collected CSS, and copies the Linux 32/256/512 px images to `icons/` for the favicon and installed app |
-| Docs and link previews | `xtask book` copies the shared card to the existing `/solidcraft/og.png` public path |
 
 ## Code and provenance
 

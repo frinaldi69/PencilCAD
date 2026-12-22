@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft, open for comment |
 | Started | 2026-11-30 |
-| Apps | SolidCraft, and every crate that depends on SolidCraft's libraries |
+| Apps | PencilCAD, and every crate that depends on PencilCAD's libraries |
 | Discussion | the pull request that adds this file |
 
 ## 1. Summary
@@ -38,7 +38,7 @@ source, built into every native and browser build. Around it we have about 19,00
     `file.insert_step`) and written by it ("Export STEP and IGES with cadmpeg", the MCP export `writer`).
   - `solidcore-step` and `solidcore-record` carry cases for how cadmpeg writes STEP (an edge whose curve has no
     interval, repeated periodic points, the product reference form).
-- **Meshes.** OpenUSD export hands cadmpeg SolidCraft's display mesh, and cadmpeg's USD writer meshes every
+- **Meshes.** OpenUSD export hands cadmpeg PencilCAD's display mesh, and cadmpeg's USD writer meshes every
   curved face again with `cadmpeg-tessellate` for the B-rep it writes.
 - **Commands and settings.** `reader`/`writer` options name cadmpeg in commands, the MCP schema and two
   Preferences switches.
@@ -77,7 +77,7 @@ Saved designs are not affected: an import keeps STEP text or our own records, ne
 - **`solidcore-cadir`** (in solidcore, as now): CADIR ⇄ B-rep records, through `solidcore-step`'s assembly stage.
   It depends on `cadmpeg-ir` only, and its callers are `crates/cadmpeg` alone (the `solidcore-public.txt` line
   changes from `crates/kernel` to `crates/cadmpeg`). solidcore never carries file codecs.
-- **`crates/cadmpeg`** (new, SolidCraft): calls the registry to decode and encode, `solidcore-cadir` to convert,
+- **`crates/cadmpeg`** (new, PencilCAD): calls the registry to decode and encode, `solidcore-cadir` to convert,
   and maps CADIR's product structure, looks, layers, physics and textures to and from our own structs. Its
   public API names no cadmpeg type:
 
@@ -105,7 +105,7 @@ pub fn export(model: &ExportModel, format: Format, options: &ExportOptions) -> R
   (`engine`, `doc` and the rest) depend on io without it and only pass the feature through. The shipped apps (the
   desktop app, `solidcraft-cli`, the web app) turn it on. Cargo unifies features, so a default-on feature would
   come back through any crate that asks for io's defaults; opt-in is what keeps it out of crates that depend on
-  SolidCraft's libraries.
+  PencilCAD's libraries.
 - With the feature off, FreeCAD, Rhino, OpenUSD and IGES leave the format lists, and everything else builds and
   works.
 
@@ -156,4 +156,4 @@ Each step is one pull request and lands on its own:
 
 ## 6. Not in scope
 
-Which formats SolidCraft offers, and any change to `solidcore-step` beyond what moves out of cadmpeg.
+Which formats PencilCAD offers, and any change to `solidcore-step` beyond what moves out of cadmpeg.

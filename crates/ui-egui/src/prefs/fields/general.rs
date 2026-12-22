@@ -84,11 +84,11 @@ macro_rules! general_preferences {
             /// How hard a save from the window compresses the saved model (#19988): `fastest`,
             /// `balanced` (the default) or `smallest`. A `cache_level` given to the save wins.
             saved_model_compression: SavedModelCompression = SavedModelCompression::default(), PAGE_GENERAL;
-            /// The Discord button at the status bar's right end; the × on it turns it off.
-            show_discord_button: bool = true, PAGE_GENERAL => check_id("prefs.show_discord_button");
-            /// The Donate button (Ko-fi) at the status bar's right end. The button's × turns it off; the Help
-            /// menu, About and the start page keep their link.
-            show_donate_button: bool = true, PAGE_GENERAL => check_id("prefs.show_donate_button");
+            /// The Discord button of the title bar. PencilCAD has no such page (`crate::links`), so nothing
+            /// shows it; the field stays so that saved preferences and policies still load.
+            show_discord_button: bool = true, PAGE_GENERAL;
+            /// The Donate button of the title bar: as `show_discord_button`.
+            show_donate_button: bool = true, PAGE_GENERAL;
             /// Show Home on an ordinary empty launch and after closing the last design.
             show_home_on_startup: bool = true, PAGE_GENERAL;
             /// Slicers that can load a file into the window that is already open do so (default on).

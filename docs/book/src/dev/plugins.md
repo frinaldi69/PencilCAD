@@ -6,49 +6,49 @@ example adds a docked panel to a command plugin. It covers the
 manifest, the WIT interface, building the component, permissions, limits, checking, testing and
 installing.
 
-The reference for everything here is [Plugins](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md) (placement, dialogs, package
+The reference for everything here is [Plugins](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md) (placement, dialogs, package
 limits, importers, exporters) and [the runtime reference](../../../plugin-runtime.md) (execution and file
 scope). The design behind them is [RFC 0002](../../../rfcs/0002-plugins.md).
 
 ## What a plugin is
 
 A plugin is a folder (shipped as a `.zip`) holding a manifest, `plugin.json`, and one WebAssembly
-component. SolidCraft runs the component in a sandbox:
+component. PencilCAD runs the component in a sandbox:
 
-- A **command plugin** runs SolidCraft's own commands (the ones in `solidcraft-cli commands`, which
+- A **command plugin** runs PencilCAD's own commands (the ones in `solidcraft-cli commands`, which
   MCP clients use too) on the open design. One run is one undo step, and a failure changes
   nothing.
-- An **importer** reads a file of a format SolidCraft doesn't read and writes a SolidCraft design.
+- An **importer** reads a file of a format PencilCAD doesn't read and writes a PencilCAD design.
   The design opens as a new, unsaved design, with a report of what could not be carried over.
-- An **exporter** writes the open design as a file of a format SolidCraft doesn't write. It reads
-  the design through read-only commands and returns the file's bytes; SolidCraft writes them where
-  the user chose. See [Exporters](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#exporters).
+- An **exporter** writes the open design as a file of a format PencilCAD doesn't write. It reads
+  the design through read-only commands and returns the file's bytes; PencilCAD writes them where
+  the user chose. See [Exporters](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#exporters).
 
 A plugin has no network access, ever. It reads and writes files only in folders the user approved,
-and it runs within fuel, memory and time limits. It ships no UI code: SolidCraft draws its dialog
+and it runs within fuel, memory and time limits. It ships no UI code: PencilCAD draws its dialog
 from the input schema in the manifest.
 
 Plugins can be written in any language that compiles to a WebAssembly component. This guide uses
 Rust.
 
-Both examples are in SolidCraft's source, in `docs/book/plugin-examples`, and are built against
+Both examples are in PencilCAD's source, in `docs/book/plugin-examples`, and are built against
 the current WIT with every change to it (`cargo xtask plugin-examples`), so the code here
 compiles.
 
 ## Start from a template
 
-The community-maintained [SolidCraft plugin template](https://github.com/AlpDmr/solidcraft-plugin-template)
+The community-maintained [plugin template](https://github.com/AlpDmr/solidcraft-plugin-template)
 provides a working Rust command plugin, test cases, build scripts for Linux, macOS and Windows,
 and a GitHub Actions release workflow. Choose **Use this template**, set your plugin's id, name,
 description and `updates.github` repository in `plugin.json`, then follow its build instructions.
-Check the SolidCraft and WIT versions against the version you target. The steps below explain
+Check the PencilCAD and WIT versions against the version you target. The steps below explain
 the same package structure if you prefer to start from an empty folder.
 
 ## What you need
 
 1. Rust, with the WebAssembly target: `rustup target add wasm32-unknown-unknown`.
 2. `wasm-tools`, which wraps a WebAssembly module as a component: `cargo install wasm-tools`.
-3. `solidcraft-cli`, which comes with SolidCraft. It checks and tests plugins.
+3. `solidcraft-cli`, which comes with PencilCAD. It checks and tests plugins.
 
 ## Lay out the folders
 
@@ -62,7 +62,7 @@ plate-maker/            the package: what the .zip holds
 plate-maker-src/        the Rust crate that builds the component
   Cargo.toml
   src/lib.rs
-  wit/plugin.wit        copied from SolidCraft
+  wit/plugin.wit        copied from PencilCAD
 ```
 
 The package folder is named after the plugin's `id`.
@@ -101,15 +101,15 @@ Create `plate-maker/plugin.json`:
 | `name`, `version`, `description` | What the user sees: at most 80, 32 and 240 characters. |
 | `capabilities` | The host interfaces the plugin uses: `commands@0.2` for a command plugin, `formats@0.2` for an importer or exporter, plus `evaluate@0.2` for an importer that checks its result. Plugins built for 0.1 still run. |
 | `runtime.module` | The component's file name, beside `plugin.json`. |
-| `runtime.commands` | Every SolidCraft command the plugin calls, by exact id. Anything else is refused. |
+| `runtime.commands` | Every PencilCAD command the plugin calls, by exact id. Anything else is refused. |
 | `runtime.entries` | What the plugin offers. Each entry has a `name`, an `effect` (`edit`, or `read` for one that only reads), an `input_schema` (a JSON schema of an object) and optional `slots`. |
 | `runtime.limits` | The fuel, memory, command host calls and guest compute time one run may use (see [Limits](#limits)). |
 | `runtime.permissions` | What else it needs (see [Permissions](#permissions)). Leave it out to ask for nothing. |
 
-The input schema is the entry's dialog: SolidCraft draws a field per property, with the `title`,
+The input schema is the entry's dialog: PencilCAD draws a field per property, with the `title`,
 `default`, limits and `unit`, and passes the values to the plugin as JSON. A field can also take
 geometry picked in the viewport, a dropdown, or a picture per option: see
-[Plugins](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#integration-apis). `slots` place the entry in a ribbon tab or the
+[Plugins](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#integration-apis). `slots` place the entry in a ribbon tab or the
 File or Help menu; every entry is in the Plugins menu anyway.
 
 ## Step 2: the crate
@@ -136,20 +136,20 @@ strip = true
 
 ## Step 3: the interface
 
-The WIT file is the contract between SolidCraft and the plugin: what the plugin may call, and what
-it must export. Copy it from SolidCraft's source, `crates/craft-plugin/wit/plugin.wit`, into the
+The WIT file is the contract between PencilCAD and the plugin: what the plugin may call, and what
+it must export. Copy it from PencilCAD's source, `crates/craft-plugin/wit/plugin.wit`, into the
 crate's `wit` folder:
 
 ```sh
 mkdir wit
-cp <SolidCraft source>/crates/craft-plugin/wit/plugin.wit wit/plugin.wit
+cp <PencilCAD source>/crates/craft-plugin/wit/plugin.wit wit/plugin.wit
 ```
 
 Its package is `craft:plugin@0.2.0`, and it has three worlds:
 
-- `command-plugin` imports `commands` (run a SolidCraft command), `log`, `control` (progress and
+- `command-plugin` imports `commands` (run a PencilCAD command), `log`, `control` (progress and
   cancel), `files` (granted folders) and `clock`, and exports `entry`, whose `execute(entry, params)`
-  SolidCraft calls with the entry's name and its parameters as JSON.
+  PencilCAD calls with the entry's name and its parameters as JSON.
 - `importer-plugin` imports `source` (the file being opened), `design` (where the new design
   goes), `evaluate`, `log`, `control` and `clock`, and exports `importer`.
 - `exporter-plugin` imports `commands` (only the read-only commands its manifest lists), `log`,
@@ -204,7 +204,7 @@ export!(Plugin);
 '{...}'` tries one on an empty design. When a command refuses its input (a body that is not there,
 a wall too thick for its part), `commands::run` returns the error and the design stays as it was
 before that command: the plugin can try something else. Returning an error from the entry (or `?`
-on it) ends the run, and SolidCraft undoes everything the run did. So does a missing permission,
+on it) ends the run, and PencilCAD undoes everything the run did. So does a missing permission,
 a limit or a cancel, even when the plugin handles the error.
 
 ## Step 5: build it
@@ -217,7 +217,7 @@ wasm-tools component new target/wasm32-unknown-unknown/release/plate_maker_src.w
 cd ..
 ```
 
-Build for `wasm32-unknown-unknown`, not a WASI target: SolidCraft links no WASI, so a component
+Build for `wasm32-unknown-unknown`, not a WASI target: PencilCAD links no WASI, so a component
 that imports any is refused. `wasm-tools component new` turns the module into a component. The
 steps after this one run in the folder that holds `plate-maker` and `plate-maker-src`.
 
@@ -232,15 +232,15 @@ plate-maker 0.1.0 (command plugin): no problems
 entry   plate-maker.plate (command; fields: size, thickness)
 ```
 
-`plugin check` runs the checks SolidCraft runs when it installs and runs a plugin, without running
+`plugin check` runs the checks PencilCAD runs when it installs and runs a plugin, without running
 the plugin: the manifest and its size, the permissions, the limits against the app's ceilings, and
-that the component is one SolidCraft can link (its world, and the version of the WIT it was built
+that the component is one PencilCAD can link (its world, and the version of the WIT it was built
 from). Each problem comes with how to fix it, and the command exits with an error when there is one:
 
 ```text
 plate-maker 0.1.0 (command plugin): 1 error(s), 0 warning(s)
 error   runtime.permissions.net: asks for network access (net)
-        fix: Remove "net": SolidCraft gives plugins no network access. Read and write files through named folder grants instead.
+        fix: Remove "net": PencilCAD gives plugins no network access. Read and write files through named folder grants instead.
 ```
 
 It takes the package folder or the `.zip`, and `--json` prints the same as data, the reply of the
@@ -275,7 +275,7 @@ plate-maker 0.1.0: 1 passed, 0 failed, 0 skipped
 ```
 
 `plugin test` checks the package first, as `plugin check` does, and installs it into a scratch
-folder with SolidCraft's own installer. Each case then runs on a new session, through the same
+folder with PencilCAD's own installer. Each case then runs on a new session, through the same
 `plugin.run` (or, for an importer, `file.import`) the app uses, with its real limits. Nothing is
 installed for you, and your files are not touched. A case is:
 
@@ -309,15 +309,15 @@ Zip the package, without its tests:
 cd plate-maker && zip -r ../plate-maker.zip plugin.json plate-maker.wasm && cd ..
 ```
 
-In SolidCraft, open **Preferences › Plugins**, choose **Install plugin…** and pick the `.zip`.
+In PencilCAD, open **Preferences › Plugins**, choose **Install plugin…** and pick the `.zip`.
 The confirmation screen shows what the plugin asks for; **Install** approves it. The entry appears
 in the Plugins menu and the Model tab at once. A program installs it with `plugin.install`, which
 never opens a dialog: send `"dry_run": true` first to review what it asks for (see
-[Installing](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#installing)).
+[Installing](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#installing)).
 
 ## Check every push and publish releases
 
-In your repository's CI, build the component against the WIT from the SolidCraft version you
+In your repository's CI, build the component against the WIT from the PencilCAD version you
 support. Run these checks on the built package folder before making its installation archive:
 
 ```sh
@@ -338,10 +338,10 @@ repository. For release automation:
 3. Run the build and checks above, then publish a stable GitHub release with the checked
    archive attached as `<id>.zip` or `<id>-<version>.zip`. Check the archive with
    `solidcraft-cli plugin check` before publication.
-4. Verify the release asset has a SHA-256 digest listed by GitHub. SolidCraft uses this digest
+4. Verify the release asset has a SHA-256 digest listed by GitHub. PencilCAD uses this digest
    to verify downloads.
 
-See [Updates](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#updates) for version and archive requirements.
+See [Updates](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#updates) for version and archive requirements.
 
 ## Permissions
 
@@ -369,7 +369,7 @@ it at install:
 - `clock`: the `clock` interface tells the time; without it, it says 0.
 - `input_folder` (importers only): read the other files in the folder of the file being opened,
   such as an assembly's parts.
-- `net` is refused. SolidCraft gives plugins no network access, and a component that imports a
+- `net` is refused. PencilCAD gives plugins no network access, and a component that imports a
   socket or HTTP interface is refused too.
 
 Test a refusal by narrowing a case's `grants`: with `"grants": {}`, a call that needs a group or
@@ -433,11 +433,11 @@ An importer's entries have `"kind": "importer"` and the extensions they open, lo
 the dot. It calls no commands; its `input_schema`, if any, is its options.
 
 The component implements the `importer-plugin` world. It reads the file through `source`, in
-chunks of at most 1 MiB, and writes a SolidCraft design through `design`. A design file is what
-SolidCraft saves: a `.sc` file, or the same design as plain JSON. To see the JSON for a design,
+chunks of at most 1 MiB, and writes a PencilCAD design through `design`. A design file is what
+PencilCAD saves: a `.sc` file, or the same design as plain JSON. To see the JSON for a design,
 build it with a script and save it as `.json`: `solidcraft-cli run box.json --save design.json`,
 where `box.json` is `{"commands": [{"command": "solid.box", "params": {"length": 20, "width": 10,
-"height": 3}}]}`. Copy its `format` from a design your SolidCraft saves.
+"height": 3}}]}`. Copy its `format` from a design your PencilCAD saves.
 
 ```rust
 wit_bindgen::generate!({ path: "wit", world: "importer-plugin" });
@@ -491,7 +491,7 @@ export!(Importer);
 A design with no name is named after the file. The loss report lists each thing the importer could
 not carry over as it was: `{"severity": "info|degraded|dropped", "title": "...", "subject": "...",
 "message": "...", "code": "..."}`, where `title` names the kind of loss in the user's words and
-`code` is your stable code for it. SolidCraft shows one line per title, worst first.
+`code` is your stable code for it. PencilCAD shows one line per title, worst first.
 
 Build and check it as before. Its test opens a file in `tests`: `box-importer/tests/small.box`
 holds `20 10 3`, and `box-importer/tests/small.json` is
@@ -508,19 +508,19 @@ holds `20 10 3`, and `box-importer/tests/small.json` is
 ```
 
 A broken file is a case too: a file holding `20 10` with `"expect": {"error": "invalid_input"}`. A
-valid file the importer does not convert answers `unsupported`, which SolidCraft shows as
+valid file the importer does not convert answers `unsupported`, which PencilCAD shows as
 "Box Importer does not support part.box: ...".
 
 Once installed, **File › Open** offers `.box` files, and `doc.open` and `file.import` open them.
 An importer that converts a large file can ask for more guest compute time (`deadline_ms` up to
 600,000 under the default host policy, or more with a raised `max_deadline_ms`), stack
-(`stack_kib`) and memory; see [Importers](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#importers), which also covers reading
+(`stack_kib`) and memory; see [Importers](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#importers), which also covers reading
 an assembly's other files and checking the result with `evaluate`.
 
 ## A plugin with a panel
 
 A command plugin can also show a docked panel: a table, a list, a form, buttons and text that
-SolidCraft draws with its own controls and theme. The plugin sends data, never pixels or UI code.
+PencilCAD draws with its own controls and theme. The plugin sends data, never pixels or UI code.
 A click in the panel runs one of the plugin's entries as an ordinary command, so an agent can do
 over MCP everything a person does in the panel.
 
@@ -600,9 +600,9 @@ What is new beside a command plugin:
   names is one of `runtime.entries`.
 - `"storage@0.1"` and `data_format`: the jobs live in the design, written with the `storage.set`
   command and read with `storage.get`, so each change is one undo step and a saved design keeps
-  them. See [Plugin data in a design](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#plugin-data-in-a-design).
+  them. See [Plugin data in a design](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#plugin-data-in-a-design).
 - `"forms@0.1"`: lets `edit` open the form of another of the plugin's entries, `update`, filled
-  with values. See [Edit a stored operation through its normal form](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#edit-a-stored-operation-through-its-normal-form).
+  with values. See [Edit a stored operation through its normal form](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#edit-a-stored-operation-through-its-normal-form).
 - `update`'s schema has `"additionalProperties": true`, so the job's `id`, which the form has no
   field for, comes back with the values the person applied.
 
@@ -779,7 +779,7 @@ default values, which `edit` and `update` refuse, so they need tests of their ow
 
 The panel docks on the right the first time a job is added, with its title, the plugin's name and
 a plugin badge. The other widgets, the events each one sends and the limits (eight panels per
-plugin, 512 widgets per layout) are in [Docked panels](https://github.com/tangency-labs/solidcraft/blob/main/docs/plugins.md#docked-panels).
+plugin, 512 widgets per layout) are in [Docked panels](https://github.com/frinaldi69/PencilCAD/blob/main/docs/plugins.md#docked-panels).
 
 ## When something goes wrong
 
@@ -787,7 +787,7 @@ plugin, 512 widgets per layout) are in [Docked panels](https://github.com/tangen
 |---|---|
 | `plugin check`: "this is a core WebAssembly module, not a component" | The `wasm-tools component new` step is missing. |
 | `plugin check`: "component imports instance `wasi:...`" | The crate was built for a WASI target, or uses something in `std` that needs it. Build for `wasm32-unknown-unknown`. |
-| `plugin check`: "built against craft:plugin@..." | The WIT came from another SolidCraft version. Copy this version's `plugin.wit` and rebuild. |
+| `plugin check`: "built against craft:plugin@..." | The WIT came from another PencilCAD version. Copy this version's `plugin.wit` and rebuild. |
 | A run fails with `permission_denied: command ... is not granted` | The command is not in `runtime.commands`. |
 | A run fails with `exhausted`: "it used all ... fuel" or "ran longer than its time limit" | The run did more work than its `limits` allow: raise them, or do less per run. |
 | A run fails with `trap` | The plugin panicked or reached `unreachable`; the message says where, and ends with the last lines the plugin logged. Nothing the run did is kept. To see the panic's own message, log it (below). |
@@ -795,7 +795,7 @@ plugin, 512 widgets per layout) are in [Docked panels](https://github.com/tangen
 ### Show a panic's message
 
 A panic stops the plugin before it can return an error, so the failure says only that it trapped.
-When a run fails, SolidCraft shows the last three lines the plugin logged (the first 200 characters
+When a run fails, PencilCAD shows the last three lines the plugin logged (the first 200 characters
 of each), so log the panic from a panic hook:
 
 ```rust
@@ -806,5 +806,5 @@ fn log_panics() {
 }
 ```
 
-Call `log_panics()` first in `execute` (in an importer or exporter, first in the function SolidCraft
+Call `log_panics()` first in `execute` (in an importer or exporter, first in the function PencilCAD
 calls). The failure then ends with the file, the line and the message of the panic.

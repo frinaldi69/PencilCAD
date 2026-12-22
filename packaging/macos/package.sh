@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build and package SolidCraft for macOS:
+# Build and package PencilCAD for macOS:
 #
-#   $DIST/solidcraft-<version>-macos-<arch>.dmg        SolidCraft.app (with solidcraft-cli and the
+#   $DIST/solidcraft-<version>-macos-<arch>.dmg        PencilCAD.app (with solidcraft-cli and the
 #                                                      Quick Look extensions inside) on a
 #                                                      drag-to-Applications DMG with a drawn window
 #                                                      (assets/platforms/macos/dmg)
@@ -155,7 +155,7 @@ export CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER="${CARGO_TARGET_AARCH64_APPLE_DA
 export CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER="${CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER:-$MACOS_CLANG}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/SolidCraft.app"
+APP="$WORK/PencilCAD.app"
 DMG="$DIST/solidcraft-$VERSION-macos-$ARCH.dmg"
 CLI_ZIP="$DIST/solidcraft-cli-$VERSION-macos-$ARCH.zip"
 
@@ -186,13 +186,13 @@ if [ -n "$BUILD_ONLY" ]; then
     aarch64-apple-darwin | x86_64-apple-darwin) ;;
     *) echo "unknown --build-only target $BUILD_ONLY" >&2; exit 2 ;;
   esac
-  echo "==> SolidCraft $VERSION for macOS ($BUILD_ONLY, build only)"
+  echo "==> PencilCAD $VERSION for macOS ($BUILD_ONLY, build only)"
   (cd "$ROOT" && cargo build --release --locked -p solidcraft -p solidcraft-cli -p solidcraft-quicklook --target "$BUILD_ONLY")
   write_symbols "$BUILD_ONLY"
   exit 0
 fi
 
-echo "==> SolidCraft $VERSION for macOS ($ARCH)"
+echo "==> PencilCAD $VERSION for macOS ($ARCH)"
 if [ "$SKIP_BUILD" = 0 ]; then
   args=()
   for t in "${TARGETS[@]}"; do args+=(--target "$t"); done
@@ -269,7 +269,7 @@ done
 strip "$WORK/bin/solidcraft" "$WORK/bin/solidcraft-cli"
 codesign --force --sign - --timestamp=none "$WORK/bin/solidcraft-cli" # runnable here (Apple silicon) until signed for good below
 
-# ---- SolidCraft.app ----------------------------------------------------------------------------
+# ---- PencilCAD.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
@@ -279,9 +279,7 @@ cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
 # starts this app's own executable as the CLI (`SolidCraft --cli …`), so the app holds one copy of
 # the engine (about 0.86 GB) instead of two (about 1.36 GB).
 cp "$WORK/bin/solidcraft-cli-bundle" "$APP/Contents/MacOS/solidcraft-cli"
-# Apple-compiled layered icon and older-macOS fallback (regeneration: assets/README.md).
-# Keep compiled resources so packaging also works on runners with older Xcode versions.
-cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
+# The app icon (regeneration: assets/README.md).
 cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/SolidCraft.icns"
 # The file types' document icons (CFBundleTypeIconFile and UTTypeIconFile in Info.plist).
 for kind in part:Part assembly:Assembly drawing:Drawing drawing-template:DrawingTemplate; do
@@ -353,38 +351,40 @@ rm -f "$DMG"
 "$VENV/bin/dmgbuild" -s "$DMG_ART/settings.py" \
   -D "here=$DMG_ART" -D "app=$APP" -D "readme=$ROOT/assets/platforms/macos/README.txt" \
   -D "icns=$ROOT/assets/icons/app/macos/exports/icon.icns" \
-  SolidCraft "$DMG"
+  PencilCAD "$DMG"
 
 # Check the image as a user gets it: mount it and look inside.
 MNT="$(mktemp -d)"
 hdiutil attach -readonly -nobrowse -mountpoint "$MNT" "$DMG"
 MOUNTED_MNT="$MNT"
-ls -la "$MNT" "$MNT/SolidCraft.app/Contents" "$MNT/SolidCraft.app/Contents/MacOS" "$MNT/SolidCraft.app/Contents/Resources"
+ls -la "$MNT" "$MNT/PencilCAD.app/Contents" "$MNT/PencilCAD.app/Contents/MacOS" "$MNT/PencilCAD.app/Contents/Resources"
 test -L "$MNT/Applications" && test "$(readlink "$MNT/Applications")" = /Applications
 # The window's look: Finder layout, background art and the volume icon.
 test -s "$MNT/.DS_Store" && test -s "$MNT/.VolumeIcon.icns"
 test -s "$MNT/.background.tiff"
-plutil -lint "$MNT/SolidCraft.app/Contents/Info.plist"
+plutil -lint "$MNT/PencilCAD.app/Contents/Info.plist"
 # Check the names Finder/LaunchServices actually use, and the bundle identity.
-for key in CFBundleName CFBundleDisplayName CFBundleExecutable CFBundleIconFile CFBundleIconName; do
-  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/SolidCraft.app/Contents/Info.plist")" = SolidCraft
+for key in CFBundleName CFBundleDisplayName; do
+  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/PencilCAD.app/Contents/Info.plist")" = PencilCAD
 done
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MNT/SolidCraft.app/Contents/Info.plist")" = "$MACOS_BUNDLE_ID"
-test -s "$MNT/SolidCraft.app/Contents/Resources/SolidCraft.icns"
-cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/SolidCraft.app/Contents/Resources/SolidCraft.icns"
-cmp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$MNT/SolidCraft.app/Contents/Resources/Assets.car"
+for key in CFBundleExecutable CFBundleIconFile; do
+  test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$MNT/PencilCAD.app/Contents/Info.plist")" = SolidCraft
+done
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$MNT/PencilCAD.app/Contents/Info.plist")" = "$MACOS_BUNDLE_ID"
+test -s "$MNT/PencilCAD.app/Contents/Resources/SolidCraft.icns"
+cmp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$MNT/PencilCAD.app/Contents/Resources/SolidCraft.icns"
 cmp "$ROOT/assets/platforms/macos/README.txt" "$MNT/README.txt"
 for app_bin in \
-  "$MNT/SolidCraft.app/Contents/MacOS/SolidCraft" \
-  "$MNT/SolidCraft.app/Contents/MacOS/solidcraft-cli" \
-  "$MNT/SolidCraft.app/Contents/PlugIns/SolidCraftThumbnail.appex/Contents/MacOS/solidcraft-thumbnail-extension" \
-  "$MNT/SolidCraft.app/Contents/PlugIns/SolidCraftPreview.appex/Contents/MacOS/solidcraft-preview-extension"; do
+  "$MNT/PencilCAD.app/Contents/MacOS/SolidCraft" \
+  "$MNT/PencilCAD.app/Contents/MacOS/solidcraft-cli" \
+  "$MNT/PencilCAD.app/Contents/PlugIns/SolidCraftThumbnail.appex/Contents/MacOS/solidcraft-thumbnail-extension" \
+  "$MNT/PencilCAD.app/Contents/PlugIns/SolidCraftPreview.appex/Contents/MacOS/solidcraft-preview-extension"; do
   assert_macho_archs "$app_bin" "$ARCH"
 done
-test -s "$MNT/SolidCraft.app/Contents/Resources/Licenses/THIRD-PARTY-LICENSES.txt"
+test -s "$MNT/PencilCAD.app/Contents/Resources/Licenses/THIRD-PARTY-LICENSES.txt"
 # Not --strict: the mounted HFS volume adds Finder info, which strict verification rejects.
-codesign --verify --deep --verbose=2 "$MNT/SolidCraft.app"
-smoke_version "$MNT/SolidCraft.app/Contents/MacOS/SolidCraft"
+codesign --verify --deep --verbose=2 "$MNT/PencilCAD.app"
+smoke_version "$MNT/PencilCAD.app/Contents/MacOS/SolidCraft"
 hdiutil detach "$MNT"
 rmdir "$MNT" 2>/dev/null || true
 MOUNTED_MNT=""
@@ -403,7 +403,7 @@ if [ "$NOTARIZE" = 1 ]; then
   MNT="$(mktemp -d)"
   hdiutil attach -readonly -nobrowse -mountpoint "$MNT" "$DMG"
   MOUNTED_MNT="$MNT"
-  spctl --assess --type execute --verbose=4 "$MNT/SolidCraft.app"
+  spctl --assess --type execute --verbose=4 "$MNT/PencilCAD.app"
   hdiutil detach "$MNT"
   rmdir "$MNT" 2>/dev/null || true
   MOUNTED_MNT=""

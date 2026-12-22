@@ -15,7 +15,7 @@ CARGO_PROFILE_FLAG="--release"
 
 show_usage() {
     cat << EOF
-SolidCraft Linux Build & Update Script
+PencilCAD Linux Build & Update Script
 
 Usage: $0 [options]
 
@@ -146,7 +146,7 @@ clean_build_artifacts_preserving_backups() {
 }
 
 echo "=================================================="
-echo "Starting SolidCraft update: $(date)"
+echo "Starting PencilCAD update: $(date)"
 echo "Log file: $LOG_FILE"
 echo "Selected build profile: $PROFILE"
 

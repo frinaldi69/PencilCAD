@@ -29,7 +29,7 @@ and file checksums before starting. This guide does not supply that distribution
 ## Run the Windows test distribution
 
 1. Extract the ZIP. In File Explorer, open the extracted folder that contains
-   `Run-Plugin-Test.cmd` and `Start-SolidCraft-Test.cmd`.
+   `Run-Plugin-Test.cmd` and `Start-PencilCAD-Test.cmd`.
 2. Open `plugins/example-box/plugin.json` in a text editor. It needs the capability
    `commands@0.1`, and its only command is `solid.box`; this example cannot read the existing
    design's mesh. Close the editor
@@ -60,14 +60,14 @@ and file checksums before starting. This guide does not supply that distribution
    path from `Results:` into File Explorer's address bar, press **Enter**, right-click
    `test.log`, choose **Open with**, and select Notepad.
 
-5. In the extracted folder, double-click `Start-SolidCraft-Test.cmd`. In the test GUI,
+5. In the extracted folder, double-click `Start-PencilCAD-Test.cmd`. In the test GUI,
    press **Ctrl+O**, enter the full path to `plugin-box.sc` in the results folder you
    recorded, and open it. The box should appear as an ordinary editable native feature.
 
 The command-line test creates a fresh results folder each time. The GUI launcher uses an
 isolated application data and recovery profile under `results/gui-profile` and places the
 sample in its isolated plugin folder.
-Neither launcher replaces your normal SolidCraft settings or installed plugins.
+Neither launcher replaces your normal PencilCAD settings or installed plugins.
 
 The test GUI retains its settings under `results/gui-profile` between launches.
 The English starter profile is copied only on first launch, so changes to plugin ceilings persist.
@@ -142,7 +142,7 @@ box sample does not request that grant.
 
 The API identifier is the package declaration in the
 [shared WIT](../crates/craft-plugin/wit/plugin.wit). `craft-plugin` defines the app-independent
-manifest and `PluginHost` trait; `craft-plugin-wasm` supplies the native runtime. The SolidCraft
+manifest and `PluginHost` trait; `craft-plugin-wasm` supplies the native runtime. The PencilCAD
 engine supplies its command schemas and transaction implementation. Defaults are 10 million fuel,
 64 MiB guest memory and a 5000 ms execution deadline. Component compilation and native
 CAD work are outside the guest execution budget. Browser execution, automatic
@@ -213,7 +213,7 @@ For a standalone CLI:
 Fuel, host calls and deadline milliseconds accept positive integers through 18446744073709551615.
 Memory accepts 1..4096 MiB because
 this runtime uses Wasm32. These are guest limits; component compilation, native CAD work and
-other SolidCraft memory are separate. Choose values suitable for available machine resources.
+other PencilCAD memory are separate. Choose values suitable for available machine resources.
 The guest compute deadline pauses during native host work. Command plugins still request
 256 calls and 5000 ms when the manifest omits limits; larger host ceilings do not increase
 those requests. Importers retain their 600000 ms default ceiling, or a raised
@@ -248,7 +248,7 @@ paths depend on Cargo's target configuration.
 - **Command needs the `file` (or `doc`, `app`, `plugin`) permission:** that command reaches past
   the open design. The manifest must request the group in `runtime.permissions.command_groups`,
   and the user must grant it. This test build has no grant UI, so such commands are refused.
-- **"needs commands 0.2; update SolidCraft or the plugin":** the plugin was built for a newer
+- **"needs commands 0.2; update PencilCAD or the plugin":** the plugin was built for a newer
   capability than this build has. Use a matching build. "was built for solidcraft:plugin@1.0.0"
   means a kit from the earlier preview: rebuild it against `craft:plugin@0.1.0`.
 - **Desktop asks for a standalone request:** send one `engine.execute` containing

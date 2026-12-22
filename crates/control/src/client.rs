@@ -435,7 +435,7 @@ impl Connection {
     /// went away during the call.
     pub fn explain(&self, e: &std::io::Error) -> CallError {
         let (addr, port, name, document) = (&self.addr, self.port, self.app.name, self.document);
-        let start = format!("{} --control {port}", name.to_lowercase());
+        let start = format!("{} --control {port}", self.app.program);
         if e.kind() == std::io::ErrorKind::NotConnected {
             CallError::NotRunning(format!(
                 "no {name} app is listening at {addr} ({e}): it is not running, or it quit. Start it with `{start}` (or ask the user to); the \

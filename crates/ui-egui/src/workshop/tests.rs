@@ -31,7 +31,7 @@ fn file(role: &str, url: &str) -> Value {
 fn index_json(key_id: &str) -> Value {
     json!({
         "format": "solidcraft-workshop-index/1",
-        "issuer": "https://workshop.solidcraft.io",
+        "issuer": "https://workshop.pencilcad.invalid",
         "key_id": key_id,
         "sequence": 42,
         "issued_at": "2026-11-16T03:00:00.000Z",
@@ -43,17 +43,17 @@ fn index_json(key_id: &str) -> Value {
                 "author": {"handle": "maker", "name": "A Maker"}, "licence": "MIT",
                 "versions": [
                     {"version": "2.0.0", "min_app_version": "99.0.0", "permissions": ["commands:sketch"],
-                     "files": [file("package", "https://workshop.solidcraft.io/api/files/2/download")]},
+                     "files": [file("package", "https://workshop.pencilcad.invalid/api/files/2/download")]},
                     {"version": "1.2.0", "min_app_version": "0.40.0", "permissions": ["commands:sketch", "files:read"],
-                     "files": [file("package", "https://workshop.solidcraft.io/api/files/1/download"), file("image", "https://workshop.solidcraft.io/api/files/9")]}
+                     "files": [file("package", "https://workshop.pencilcad.invalid/api/files/1/download"), file("image", "https://workshop.pencilcad.invalid/api/files/9")]}
                 ]
             },
             {
                 "id": "k3x9", "kind": "model", "owner": "bherbruck", "slug": "wall-mount-shelf-bracket", "name": "Wall mount shelf bracket",
                 "tier": "unverified", "author": {"handle": "bherbruck"}, "licence": "CC-BY-4.0",
                 "versions": [
-                    {"version": "1.2.0", "files": [file("design", "https://workshop.solidcraft.io/api/files/3/download")]},
-                    {"version": "1.1.0", "files": [file("design", "https://workshop.solidcraft.io/api/files/4/download")]}
+                    {"version": "1.2.0", "files": [file("design", "https://workshop.pencilcad.invalid/api/files/3/download")]},
+                    {"version": "1.1.0", "files": [file("design", "https://workshop.pencilcad.invalid/api/files/4/download")]}
                 ]
             },
             {
@@ -135,7 +135,7 @@ fn bad_links_are_refused() {
         "solidcraft://workshop/model",
         "solidcraft://workshop/theme/maker/gears",
         "solidcraft://other/model/maker/gears",
-        "https://workshop.solidcraft.io/model/maker/gears",
+        "https://workshop.pencilcad.invalid/model/maker/gears",
         "file:///etc/passwd",
         "solidcraft://workshop/model/maker/gears/extra",
         "solidcraft://workshop/model/maker//gears",
@@ -188,7 +188,7 @@ fn a_good_index_resolves_the_newest_version_that_runs() {
     assert_eq!(item.tier, Tier::Community);
     assert_eq!(item.author, "A Maker (@maker)");
     assert_eq!(item.permissions, ["commands:sketch", "files:read"]);
-    assert_eq!(item.file.url, "https://workshop.solidcraft.io/api/files/1/download");
+    assert_eq!(item.file.url, "https://workshop.pencilcad.invalid/api/files/1/download");
     assert_eq!(item.warning.as_deref(), Some("Slow on big sketches"));
     // The old id link finds the same item.
     let by_id = run(signed(&index_json(&test_key().0)), "solidcraft://workshop/plugin/gears@1.2.0", None).unwrap();

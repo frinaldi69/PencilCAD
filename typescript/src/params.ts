@@ -1,6 +1,6 @@
 // Parameters: `defineParams` declares them, the component gets plain numbers, and the compiler
 // finds which numbers in the tree follow which parameter (see `link`), so each becomes a
-// SolidCraft user parameter that the features' expressions name.
+// PencilCAD user parameter that the features' expressions name.
 import { render, type Child, type Component, type Node } from "./element.ts";
 
 export type ParamSpec =
@@ -18,7 +18,7 @@ const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 export function defineParams<const S extends ParamSchema>(schema: S): S {
   for (const [k, spec] of Object.entries(schema)) {
-    if (!NAME.test(k)) throw new TypeError(`param "${k}": a SolidCraft parameter name is a letter or _, then letters, digits or _`);
+    if (!NAME.test(k)) throw new TypeError(`param "${k}": a PencilCAD parameter name is a letter or _, then letters, digits or _`);
     if ((spec.type === "number" || spec.type === "int") && !Number.isFinite(spec.default)) throw new TypeError(`param "${k}": default must be a finite number`);
     if (spec.type === "choice" && !spec.options.includes(spec.default)) throw new TypeError(`param "${k}": default is not one of the options`);
   }

@@ -42,7 +42,7 @@ fn serve() {
         // A top-level window, never shown: Restart Manager doesn't see message-only windows.
         let style = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
         let none = std::ptr::null_mut();
-        if CreateWindowExW(style, CLASS, w!("SolidCraft"), WS_OVERLAPPED, 0, 0, 0, 0, none, none, instance, std::ptr::null()).is_null() {
+        if CreateWindowExW(style, CLASS, w!("PencilCAD"), WS_OVERLAPPED, 0, 0, 0, 0, none, none, instance, std::ptr::null()).is_null() {
             return;
         }
         let mut message: MSG = std::mem::zeroed();

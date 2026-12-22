@@ -1,6 +1,6 @@
 # solidcraft (TypeScript)
 
-Parametric parts written as TSX that build real [SolidCraft](https://solidcraft.io) designs: a `.sc`
+Parametric parts written as TSX that build real [PencilCAD](https://github.com/frinaldi69/PencilCAD) designs: a `.sc`
 file with the whole history (sketches, extrudes, fillets, holes, patterns) and the parameters, so
 the part stays editable in the app. It drives `solidcraft-cli mcp` the way the Python client does
 (`python/`), and every engine command is also there, typed, through `Session`.
@@ -37,16 +37,16 @@ bunx solidcraft-ts build mount.tsx -o mount.sc     # build, save, reopen and che
 bunx solidcraft-ts build mount.tsx -o mount.sc --param size=80 --script replay.json
 ```
 
-`mount.sc` opens in SolidCraft with parameters `thickness` and `size`, a box whose size is
+`mount.sc` opens in PencilCAD with parameters `thickness` and `size`, a box whose size is
 `size` × `size` × `thickness`, a fillet on its four upright edges, a cut, a counterbored hole and
 one 2 × 2 pattern. Change `size` in the app and the plate, the fillet and the holes follow.
 
 Set `"jsx": "react-jsx"` and `"jsxImportSource": "solidcraft"` in `tsconfig.json`. Bun runs the
 files as they are.
 
-## How it maps to SolidCraft
+## How it maps to PencilCAD
 
-| TSX | SolidCraft |
+| TSX | PencilCAD |
 |---|---|
 | `defineParams` (number, int) | user parameters (`parameters.add`); every number in the tree that moves in proportion with one is written as an expression naming it (`size / 2 - 3`) |
 | `<part name material>` | the body's name, its material (`material.assign`; PETG, ASA and TPU are made with `material.create`) |
@@ -70,10 +70,10 @@ used in `.map()`, a boolean).
 `edges.vertical()`, `edges.top()`, `edges.bottom()`, `edges.parallel("x")`,
 `edges.perpendicular("z")`, `edges.circles()`, `edges.radius(r)`, `edges.max("x")`,
 `edges.min("y")`, `edges.within(min, max)`, `edges.index(...)`, and `.and()`, `.or()`, `.not()`.
-Each is resolved against the body SolidCraft built at that step (`model.edges`), and the chosen
-edges are passed as their midpoints, the pick SolidCraft's own tools record. SolidCraft then keeps
+Each is resolved against the body PencilCAD built at that step (`model.edges`), and the chosen
+edges are passed as their midpoints, the pick PencilCAD's own tools record. PencilCAD then keeps
 the fillet on those edges when the design rebuilds or a parameter changes. `edges.index` follows
-SolidCraft's edge order, which changes when the body is built differently.
+PencilCAD's edge order, which changes when the body is built differently.
 
 ## Commands directly
 

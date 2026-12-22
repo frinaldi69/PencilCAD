@@ -1,6 +1,6 @@
 # Plugin themes (`themes@0.1`)
 
-A plugin can add colour themes to SolidCraft's theme picker. A theme is a
+A plugin can add colour themes to PencilCAD's theme picker. A theme is a
 `solidcraft-theme/1` file in the plugin's folder, the same format as an imported theme. The host
 reads it with its own theme reader and lists it after the built-in themes, labelled with the
 theme's `name`. A plugin with themes needs no runtime.
@@ -53,4 +53,4 @@ chooses the plugin theme again.
 ## Versions
 
 `themes@0.1` is additive: a plugin with themes is refused by a host that lacks the capability, with
-the usual "update SolidCraft or the plugin" message. The manifest fields are optional, so existing plugins are unchanged.
+the usual "update PencilCAD or the plugin" message. The manifest fields are optional, so existing plugins are unchanged.

@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft, open for comment |
 | Started | 2026-11-12 |
-| Apps | SolidCraft |
+| Apps | PencilCAD |
 | Extends | [RFC 0002](0002-plugins.md) (plugins) |
 | Related | [#15100](https://github.com/tangency-labs/solidcraft/issues/15100) (design forms), [#15184](https://github.com/tangency-labs/solidcraft/pull/15184) (shared panel host), [#15112](https://github.com/tangency-labs/solidcraft/pull/15112) (plugin runtime, phase 1), [#4980](https://github.com/tangency-labs/solidcraft/pull/4980) (streaming) |
 
@@ -25,7 +25,7 @@ Plugins should be able to add declarative panels, whole workspaces, and enough v
 - **The host draws everything.** Theme tokens only (a background shader, amendment 1, reads the theme's colours as uniforms and draws only behind the model). Plugins pick colour roles (`accent`, `ok`, `warn`, `series-1..8`, a scalar ramp), never RGB. Every widget must exist in the web build before it can be declared.
 - **The widget set is what gets reviewed.** Each widget kind, slot and overlay type the host adds goes to the owner or Nate with 1280x720 pictures, once. Third-party plugins can only combine reviewed parts.
 - **Plugin UI stays in plugin places.** It lives in its own panels, its own workspace, its own ribbon group or a menu slot. It never adds rows to built-in dialogs or toolbars. Each panel header carries the plugin's name and a plugin badge, so it can't pass as host UI. It can't open approval or permission dialogs, and text in it is never a clickable link.
-- **Declarations are versioned WIT records** (`declarations.ui-version`). If a declaration names a widget kind this build doesn't know, the host shows a "needs a newer SolidCraft" placeholder. It never refuses to load the plugin.
+- **Declarations are versioned WIT records** (`declarations.ui-version`). If a declaration names a widget kind this build doesn't know, the host shows a "needs a newer PencilCAD" placeholder. It never refuses to load the plugin.
 - **Bulk data uses buffers, not JSON.** Millions of toolpath points are too much for JSON. The `buffers` interface has a `buffer` resource the plugin fills once and hands to `viewport`, `formats` or `storage` calls. Over MCP the same field takes base64 or a granted file.
 
 ## The WIT package
@@ -319,7 +319,7 @@ interface ui {
 | Rate | Changes are sent when something changes, never per frame. At most 10 layout updates per second per panel are applied. An update over that rate is not refused: it waits, merged with any later updates and with the `set-data` sent after it, until the panel may take one again, so the order in which layout and data were sent is kept and the panel always ends on the latest of both. No plugin code runs while the host draws. |
 | Limits | The section 1 limits apply to the layout after each update: 512 widgets per layout, counting every repeated row as drawn (virtual scrolling still applies to tables and trees), and a nesting depth of 16. At most 64 operations per call. A `set-data` that would make a `repeat` draw more than the widget limit is refused with the same typed error as an oversized layout, and the panel keeps its earlier data and layout; it is checked when the data is merged, so a list that grows past the limit fails there, not later while drawing. |
 | Review | Only widget kinds already reviewed can appear, in a static layout, a template or an inserted subtree. `repeat` and keyed updates are host behaviour, reviewed once with 1280x720 pictures like any other widget. |
-| Versions | `ui-version` goes to 2. A plugin that uses neither addition keeps working unchanged, and a host that predates them refuses the plugin with "update SolidCraft" when it declares `ui@0.2`. |
+| Versions | `ui-version` goes to 2. A plugin that uses neither addition keeps working unchanged, and a host that predates them refuses the plugin with "update PencilCAD" when it declares `ui@0.2`. |
 | Web | The same declarations and updates draw in the web build, like the rest of section 1. |
 
 ## 2. Workspaces
@@ -620,7 +620,7 @@ that turns with the camera, a pattern that moves). This amendment adds them as a
 capability, `shaders@0.1`. **Nothing that loads today changes.** A plugin built for `commands@0.1`
 with today's manifest installs and runs exactly as before. The new manifest fields are optional.
 A host that does not know a capability refuses it with the existing plain message ("needs shaders
-0.1, which this version of SolidCraft does not have; update SolidCraft or the plugin").
+0.1, which this version of PencilCAD does not have; update PencilCAD or the plugin").
 
 ### Shaders (`shaders@0.1`)
 

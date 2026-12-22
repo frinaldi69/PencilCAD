@@ -37,7 +37,7 @@ Callers never build an `Engine`. They describe a `Profile`: the limits, the comm
 and any functions of their own. The crate turns that into a `Runtime` and runs code on it.
 
 - It is app-agnostic, like `craft-plugin` ([RFC 0002](../rfcs/0002-plugins.md) §6b): no
-  SolidCraft crate below it. The app hands it its command catalog as the same `CommandSchema`
+  PencilCAD crate below it. The app hands it its command catalog as the same `CommandSchema`
   list the plugin host takes (name, input and output schema, effect, group), plus a function
   that runs one command. This is the `craft-plugin-script` crate that §6b.3 left room for,
   renamed because it serves more than plugins. `xtask/src/layers.rs` lists it as shared next to
@@ -109,7 +109,7 @@ Anything else a script does goes through host commands, under the caller's exist
 by one.
 
 **Deterministic maths.** The transcendental functions a script sees (`sin`, `cos`, `exp`, `ln`,
-the `**` operator and the rest) are SolidCraft's own `math::det` versions, not the platform
+the `**` operator and the rest) are PencilCAD's own `math::det` versions, not the platform
 libm's. That way, a generator or an scx calculation gives the same bits on every machine, the
 same as the kernel ([#13866](https://github.com/tangency-labs/solidcraft/issues/13866)).
 
@@ -289,7 +289,7 @@ command. Otherwise the chat asks once, showing the script, at the confirmation l
 ## 5. Agents and Python
 
 Agents write Python better than Rhai. A sandboxed Python inside the app means one more large
-interpreter in our process, and every bug in it is a crash in SolidCraft. So rather than run
+interpreter in our process, and every bug in it is a crash in PencilCAD. So rather than run
 Python, we make Rhai easy for agents to write.
 
 **A bundled agent skill** (`skills/solidcraft-scripting`, served over MCP through
@@ -322,7 +322,7 @@ crate.
 
 The out-of-process Python client
 ([#23024](https://github.com/tangency-labs/solidcraft/pull/23024)) stays the Python path. It
-runs in the agent's own Python, outside SolidCraft, so it can't crash the app. An agent that
+runs in the agent's own Python, outside PencilCAD, so it can't crash the app. An agent that
 wants Python uses it. An agent that wants one round trip uses `script.run`.
 
 ## 6. Migration

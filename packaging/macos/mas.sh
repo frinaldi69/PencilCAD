@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and package SolidCraft for the Mac App Store (issue #26091; .github/workflows/mas-build.yml):
 #
-#   $DIST/solidcraft-<version>-mas.pkg    SolidCraft.app built with the `mas` feature (no updater),
+#   $DIST/solidcraft-<version>-mas.pkg    PencilCAD.app built with the `mas` feature (no updater),
 #                                         sandboxed, signed for the store, in an installer package
 #                                         signed for the store
 #
@@ -63,7 +63,7 @@ if [ -n "$BUILD_ONLY" ]; then
     aarch64-apple-darwin | x86_64-apple-darwin) ;;
     *) echo "unknown --build-only target $BUILD_ONLY" >&2; exit 2 ;;
   esac
-  echo "==> SolidCraft $VERSION for the Mac App Store ($BUILD_ONLY, build only)"
+  echo "==> PencilCAD $VERSION for the Mac App Store ($BUILD_ONLY, build only)"
   build "$BUILD_ONLY"
   exit 0
 fi
@@ -85,11 +85,11 @@ TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
 SHORT_VERSION="${VERSION%%-*}"
 BUILD_NUMBER="${MAS_BUILD_NUMBER:-1}"
 WORK="$CARGO_TARGET_DIR/mas-package"
-APP="$WORK/SolidCraft.app"
+APP="$WORK/PencilCAD.app"
 PKG="$DIST/solidcraft-$VERSION-mas.pkg"
 ADHOC_ZIP="$DIST/solidcraft-$VERSION-mas-adhoc.zip"
 
-echo "==> SolidCraft $VERSION for the Mac App Store (build $BUILD_NUMBER)"
+echo "==> PencilCAD $VERSION for the Mac App Store (build $BUILD_NUMBER)"
 if [ "$SKIP_BUILD" = 0 ]; then build "${TARGETS[@]}"; fi
 
 rm -rf "$WORK"
@@ -104,12 +104,11 @@ for bin in solidcraft solidcraft-cli-bundle solidcraft-thumbnail-extension solid
 done
 strip "$WORK/bin/solidcraft"
 
-# ---- SolidCraft.app, laid out as package.sh lays out the DMG's ---------------------------------
+# ---- PencilCAD.app, laid out as package.sh lays out the DMG's ---------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Licenses"
 cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
 cp "$WORK/bin/solidcraft-cli-bundle" "$APP/Contents/MacOS/solidcraft-cli"
-cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
 cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/SolidCraft.icns"
 # The file types' document icons (CFBundleTypeIconFile and UTTypeIconFile in Info.plist).
 for kind in part:Part assembly:Assembly drawing:Drawing drawing-template:DrawingTemplate; do

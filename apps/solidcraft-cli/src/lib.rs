@@ -156,7 +156,7 @@ const USAGE_BENCH_EDIT: &str = "  solidcraft-cli bench-edit <script.json|recipe.
 /// `save-stress`'s lines in the usage: the file saved over and over.
 const USAGE_SAVE_STRESS: &str = "  solidcraft-cli save-stress <path> <rounds>\n";
 /// The flags every command takes, at the end of the top-level usage.
-const USAGE_DEBUG: &str = "  --debug, with any command: what SolidCraft logs (why a body has no display plan, why a save left its\n      model cache out), on stderr; RUST_LOG=error|warn|info|debug|trace sets one level for every crate\n  --max-file-size SIZE, with any command: read STEP and import files and design files up to SIZE for this run\n      (for example 2GB or 1500MB; at most 16GB; the defaults are 512 MB and 256 MB, and a smaller SIZE keeps them)\n";
+const USAGE_DEBUG: &str = "  --debug, with any command: what PencilCAD logs (why a body has no display plan, why a save left its\n      model cache out), on stderr; RUST_LOG=error|warn|info|debug|trace sets one level for every crate\n  --max-file-size SIZE, with any command: read STEP and import files and design files up to SIZE for this run\n      (for example 2GB or 1500MB; at most 16GB; the defaults are 512 MB and 256 MB, and a smaller SIZE keeps them)\n";
 
 const USAGE_PLUGIN_LIMITS: &str = "  --plugin-limits FILE.json, with local commands: user ceilings {max_fuel, max_memory_mib, max_host_calls, max_deadline_ms}; defaults 100000000000 / 128 MiB / 256 calls / 30000 ms, invocation defaults remain 10000000 / 64 MiB / 256 calls / 5000 ms of guest time. With mcp use --headless; connected desktops keep their own preferences.\n";
 
@@ -778,7 +778,7 @@ fn script_path(path: &str) -> Result<(), String> {
     if ext.eq_ignore_ascii_case("json") {
         Ok(())
     } else if ext.eq_ignore_ascii_case("sc") || ext.eq_ignore_ascii_case("solidcraft") {
-        Err(format!("{path}: not a SolidCraft design (a command script or recipe runs only from a .json file)"))
+        Err(format!("{path}: not a PencilCAD design (a command script or recipe runs only from a .json file)"))
     } else {
         Err(format!("{path}: neither a design nor a .json command script or recipe"))
     }
@@ -946,7 +946,7 @@ fn warn_if_open_elsewhere(path: &str) {
     use solidcraft_engine::io::design_lock;
     if let Some(lock) = design_lock::held_elsewhere(std::path::Path::new(path), design_lock::now_secs()) {
         solidcraft_engine::note!(
-            "{path}: warning: open in SolidCraft {} by {} on {}; saved all the same, and that window still shows the design it opened",
+            "{path}: warning: open in PencilCAD {} by {} on {}; saved all the same, and that window still shows the design it opened",
             lock.app,
             lock.user,
             lock.host
@@ -2207,7 +2207,7 @@ fn cmd_snapshot(args: &[String]) -> Result<(), String> {
     print_line(&pretty(&reply))
 }
 
-/// The app icon: the SolidCraft logo, drawn in code on a transparent background
+/// The app icon: PencilCAD's logo, drawn in code on a transparent background
 /// (so packages need no committed image). `.ico` holds the Windows sizes as PNGs.
 fn cmd_icon(args: &[String]) -> Result<(), String> {
     let out = flag(args, "--out").ok_or("icon needs --out FILE.png or FILE.ico")?;
@@ -2516,7 +2516,7 @@ fn cmd_mcp(args: &[String]) -> Result<(), String> {
             let mut remote = solidcraft_mcp::Remote::new(addr, flag(args, "--token")).with_param_check(param_check);
             if let Err(e) = remote.try_connect() {
                 solidcraft_engine::note!(
-                    "solidcraft mcp: no SolidCraft app at {addr} yet ({e}); start it with `solidcraft --control {port}` \
+                    "solidcraft mcp: no PencilCAD app at {addr} yet ({e}); start it with `solidcraft --control {port}` \
                      (or SOLIDCRAFT_CONTROL_PORT={port}), tool calls connect once it runs"
                 );
             }
@@ -3283,7 +3283,7 @@ mod dispatch_tests {
     #[test]
     fn the_window_is_not_the_cli() {
         assert!(!is_cli_name(OsStr::new("solidcraft")));
-        assert!(!is_cli_name(OsStr::new("SolidCraft")));
+        assert!(!is_cli_name(OsStr::new("PencilCAD")));
         assert!(!is_cli_name(OsStr::new("")));
     }
 

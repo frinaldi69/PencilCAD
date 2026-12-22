@@ -7,7 +7,7 @@ belong to another saved face selection. The current selection does not matter.
 
 The usual **STEP** command and its shortcut still go straight to Save. **STEP options** appears
 only for designs with at least one selection made entirely of faces. Its checkbox starts off
-for each export. Checking it uses SolidCraft's writer and flattens assemblies,
+for each export. Checking it uses PencilCAD's writer and flattens assemblies,
 keeping each body at its placed position. Mixed selections and groups of other items are ignored.
 Update a selection with missing faces or resolve conflicting names before exporting.
 
@@ -43,4 +43,4 @@ To name every face, add `"persistent_face_names": true`: each exported face that
 }
 ```
 
-A design with a single body, built in SolidCraft or imported, exports its named faces without `bodies`. For Netgen, list the placed bodies of an assembly in `bodies` to create a flat STEP file. Netgen 6.2.2607 preserved names in flat exports but dropped them in a hierarchical assembly. The names are supplied for this export. Save the command in a modeling script to reuse the same selection after changing dimensions.
+A design with a single body, built in PencilCAD or imported, exports its named faces without `bodies`. For Netgen, list the placed bodies of an assembly in `bodies` to create a flat STEP file. Netgen 6.2.2607 preserved names in flat exports but dropped them in a hierarchical assembly. The names are supplied for this export. Save the command in a modeling script to reuse the same selection after changing dimensions.

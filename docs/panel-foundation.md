@@ -494,7 +494,7 @@ active one into the command. The UI can hide an inactive field or disable it
 when leaving its value visible explains the relationship. Reopening an existing
 feature initializes the active draft from its saved operation.
 
-`crates/ui-egui/src/tool_form.rs` maps the vocabulary to SolidCraft's UI kit.
+`crates/ui-egui/src/tool_form.rs` maps the vocabulary to PencilCAD's UI kit.
 Domain code supplies field values and choices. Drawing coordinates, interaction
 regions and pointer handling belong to the renderer. Specialized graphics have
 named semantic inputs, such as a weld section and its editable dimensions. Another

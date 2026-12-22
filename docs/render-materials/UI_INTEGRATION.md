@@ -1,8 +1,8 @@
-# Render UI integration with the SolidCraft redesign
+# Render UI integration with the PencilCAD redesign
 
 ## Decision and design authority
 
-Render will use the implemented SolidCraft shell, tab language, approved icons and shared controls. The aim is a visually coherent workspace in which a useful image starts with a scene and quality choice, while precise optical and rendering controls remain available in context.
+Render will use the implemented PencilCAD shell, tab language, approved icons and shared controls. The aim is a visually coherent workspace in which a useful image starts with a scene and quality choice, while precise optical and rendering controls remain available in context.
 
 This document is an **implementation specification**. It adds no runtime UI, screenshots of new behavior, icon artwork or registered command. [ui-integration.json](ui-integration.json) records the source revisions, identifiers, layout roles and acceptance cases. [UX.md](UX.md) explains the broader product workflows; [ux.json](ux.json) retains the 56 stable requirement IDs.
 
@@ -15,7 +15,7 @@ Two revisions have different jobs:
 
 The source audit found the relevant workspace layout, shell, Render panel, theme, palettes, UI kit and icon rules unchanged between these revisions. `toolbar.rs` has unrelated Sketch preference and assistant-motion changes; shared navigation also changed upstream, so reuse the navigation implementation on the integration branch rather than copying a camera handler from either snapshot. The JSON source records retain exact Git blob identities for comparison.
 
-Use [the implemented workspace](https://github.com/tangency-labs/solidcraft/blob/728f753b8094e1a54c5cc8b7e453982afa028023/crates/ui-egui/src/workspace.rs), [toolbar](https://github.com/tangency-labs/solidcraft/blob/728f753b8094e1a54c5cc8b7e453982afa028023/crates/ui-egui/src/toolbar.rs), [UI kit](https://github.com/tangency-labs/solidcraft/blob/728f753b8094e1a54c5cc8b7e453982afa028023/docs/ui-kit.md) and [theme](https://github.com/tangency-labs/solidcraft/blob/728f753b8094e1a54c5cc8b7e453982afa028023/crates/ui-egui/src/theme.rs) as the authority. The older [redesign boards](https://github.com/tangency-labs/solidcraft/blob/728f753b8094e1a54c5cc8b7e453982afa028023/docs/design/ux-redesign/README.md) explicitly describe pictures of a proposal. They help explain the design direction, but do not override the actual code or establish current behavior.
+Use [the implemented workspace](https://github.com/frinaldi69/PencilCAD/blob/728f753b8094e1a54c5cc8b7e453982afa028023/crates/ui-egui/src/workspace.rs), [toolbar](https://github.com/frinaldi69/PencilCAD/blob/728f753b8094e1a54c5cc8b7e453982afa028023/crates/ui-egui/src/toolbar.rs), [UI kit](https://github.com/frinaldi69/PencilCAD/blob/728f753b8094e1a54c5cc8b7e453982afa028023/docs/ui-kit.md) and [theme](https://github.com/frinaldi69/PencilCAD/blob/728f753b8094e1a54c5cc8b7e453982afa028023/crates/ui-egui/src/theme.rs) as the authority. The older [redesign boards](https://github.com/frinaldi69/PencilCAD/blob/728f753b8094e1a54c5cc8b7e453982afa028023/docs/design/ux-redesign/README.md) explicitly describe pictures of a proposal. They help explain the design direction, but do not override the actual code or establish current behavior.
 
 ## 1. Preserve the shell hierarchy
 
@@ -202,4 +202,4 @@ For any new common control, extend `ui_kit`, its documented tokens, `gallery::EL
 
 Actual implementation acceptance needs repository gates, native/WASM checks where relevant, real application captures in both themes/layouts and the interaction cases above. Source inspection, the icon contact sheet and JSON validation establish preparation only. [VALIDATION.md](VALIDATION.md) records what has actually run.
 
-All content here is original planning based on SolidCraft's own public code and design rules. No commercial CAD interface, artwork, material library or GPL implementation was consulted. Existing assets remain in their original locations with their original acceptance records.
+All content here is original planning based on PencilCAD's own public code and design rules. No commercial CAD interface, artwork, material library or GPL implementation was consulted. Existing assets remain in their original locations with their original acceptance records.

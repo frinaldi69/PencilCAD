@@ -8015,7 +8015,7 @@ fn an_unknown_ap242_edition_is_read_with_a_warning() {
     let body = box_solid(Vec3::ZERO, Vec3::new(10.0, 20.0, 30.0)).unwrap();
     let ours = step_export(&[&body], "edition").unwrap();
     let edition_1 = "{ 1 0 10303 442 1 1 4 }";
-    assert!(ours.contains(edition_1), "SolidCraft writes an AP242 identifier");
+    assert!(ours.contains(edition_1), "PencilCAD writes an AP242 identifier");
     for (id, warned) in [(edition_1, false), ("{ 1 0 10303 442 7 1 4 }", false), ("{ 1 0 10303 442 9 1 4 }", true)] {
         let imp = step_import(&ours.replace(edition_1, id)).unwrap();
         assert_eq!(imp.bodies.len(), 1, "{id}: {:?}", imp.warnings);
@@ -12406,17 +12406,17 @@ fn step_import_header_metadata() {
     let text = product_with_metadata()
         .replace(
             "FILE_NAME('t','',(''),(''),'','hand','')",
-            "FILE_NAME('bracket.step','2026-12-03T10:00:00',('Jane Doe','Jan Kowalski'),('ACME','SolidCraft'),'2;1','hand','ACME-1')",
+            "FILE_NAME('bracket.step','2026-12-03T10:00:00',('Jane Doe','Jan Kowalski'),('ACME','PencilCAD'),'2;1','hand','ACME-1')",
         )
         .replace("FILE_DESCRIPTION((''),'2;1')", "FILE_DESCRIPTION(('A bracket','for a rig'),'2;1')");
     let imp = step_import(&text).unwrap();
     assert_eq!(imp.file_name, "bracket.step");
     assert_eq!(imp.time_stamp, "2026-12-03T10:00:00");
     assert_eq!(imp.authors, ["Jane Doe", "Jan Kowalski"]);
-    assert_eq!(imp.organizations, ["ACME", "SolidCraft"]);
+    assert_eq!(imp.organizations, ["ACME", "PencilCAD"]);
     assert_eq!(imp.authorization, "ACME-1");
     assert_eq!(imp.author, "Jane Doe; Jan Kowalski");
-    assert_eq!(imp.organization, "ACME; SolidCraft");
+    assert_eq!(imp.organization, "ACME; PencilCAD");
     assert_eq!(imp.description, "A bracket for a rig");
 }
 

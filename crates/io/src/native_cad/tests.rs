@@ -556,7 +556,7 @@ fn read_iges(bytes: &[u8], file: &str, reader: crate::StepReader) -> crate::Step
     match reader {
         crate::StepReader::SolidCraft => {
             assert!(step.starts_with("ISO-10303-21"), "{file}: the feature keeps the IGES file restated as STEP");
-            assert!(records.is_none(), "{file}: no records with SolidCraft's reader");
+            assert!(records.is_none(), "{file}: no records with PencilCAD's reader");
         }
         crate::StepReader::Cadmpeg => {
             assert!(step.is_empty(), "{file}: no STEP text in between");
@@ -740,7 +740,7 @@ fn the_cadmpeg_iges_reader_refuses_what_is_not_iges() {
 fn box_step(description: &str, preprocessor: &str, system: &str) -> String {
     let block = solidcraft_kernel::box_solid(cad_values::Vec3::ZERO, cad_values::Vec3::new(10.0, 20.0, 30.0)).unwrap();
     let text = solidcraft_kernel::step_export(&[&block], "").unwrap();
-    let (described, named) = ("FILE_DESCRIPTION(('SolidCraft model')", "'SolidCraft','SolidCraft'");
+    let (described, named) = ("FILE_DESCRIPTION(('PencilCAD model')", "'PencilCAD','PencilCAD'");
     assert!(text.contains(described) && text.contains(named), "{text}");
     text.replacen(described, &format!("FILE_DESCRIPTION(('{description}')"), 1).replacen(named, &format!("'{preprocessor}','{system}'"), 1)
 }
@@ -760,10 +760,10 @@ fn box_iges(native: &str) -> String {
     let section = |l: &str| l.get(72..73).unwrap_or("").to_string();
     let global: String = text.lines().filter(|l| section(l) == "G").map(|l| l[..72].trim_end()).collect();
     // Field 4 (the file name) then field 5 (the native system ID) then 6 (the preprocessor).
-    let field = "7Hbox.igs,10HSolidCraft,19H";
+    let field = "7Hbox.igs,9HPencilCAD,18H";
     assert!(global.contains(field), "{global}");
     let holl = if native.is_empty() { String::new() } else { format!("{}H{native}", native.len()) };
-    let global: Vec<char> = global.replacen(field, &format!("7Hbox.igs,{holl},19H"), 1).chars().collect();
+    let global: Vec<char> = global.replacen(field, &format!("7Hbox.igs,{holl},18H"), 1).chars().collect();
     let mut out = String::new();
     let mut lines = 0;
     for l in text.lines() {
@@ -789,7 +789,7 @@ fn box_iges(native: &str) -> String {
 #[test]
 fn both_readers_name_the_program_that_wrote_a_step_file() {
     let cases = [
-        (("SolidCraft model", "SolidCraft", "SolidCraft"), ("SolidCraft model", "SolidCraft", "SolidCraft")),
+        (("PencilCAD model", "PencilCAD", "PencilCAD"), ("PencilCAD model", "PencilCAD", "PencilCAD")),
         (("Part", "SwSTEP 2.0", "SolidWorks 2021"), ("Part", "SwSTEP 2.0", "SolidWorks 2021")),
         (("SolidWorks export", "Example CAD", "Example CAD"), ("SolidWorks export", "Example CAD", "Example CAD")),
         (("Part", "Example CAD", "Example CAD"), ("Part", "Example CAD", "Example CAD")),
@@ -1341,7 +1341,7 @@ fn cadmpeg_writes_step_and_iges_that_both_readers_read_back() {
             assert_eq!(unnamed, format == crate::Format::Step, "{label} {file}: {warnings:?}");
             assert_eq!(warnings.len(), usize::from(flattened) + usize::from(unnamed), "{label} {file}: {warnings:?}");
             let ours = crate::step_import_feature_read(&bytes, file, crate::StepNames::default(), crate::StepReader::SolidCraft).unwrap();
-            assert_eq!(solids(&ours), want, "{label} {file}: SolidCraft's reader");
+            assert_eq!(solids(&ours), want, "{label} {file}: PencilCAD's reader");
             let theirs = match format {
                 crate::Format::Step => {
                     crate::step_import_feature_read(&bytes, file, crate::StepNames::default(), crate::StepReader::Cadmpeg).unwrap()
@@ -1354,7 +1354,7 @@ fn cadmpeg_writes_step_and_iges_that_both_readers_read_back() {
                 assert!(ours.import.schema.contains("AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF"), "{}", ours.import.schema);
             }
             let ours: Vec<_> = ours.import.bodies.iter().map(|b| (colour_of(b), b.path.clone(), body_box(b))).collect();
-            for (reader, bodies) in [("SolidCraft", ours), ("cadmpeg", theirs)] {
+            for (reader, bodies) in [("PencilCAD", ours), ("cadmpeg", theirs)] {
                 if !assembly {
                     // Names need not survive a writer: the cylinder is the body with its box.
                     let cylinder = bodies

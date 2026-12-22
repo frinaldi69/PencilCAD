@@ -2,9 +2,9 @@
 
 Sheet metal hardware that is pressed into a punched hole (self-clinching nuts, flush nuts,
 studs and standoffs) needs a sheet of a minimum thickness, a mounting hole of a set size, and
-a minimum distance from the hole's centre to an edge. SolidCraft keeps a finite table of ISO
+a minimum distance from the hole's centre to an edge. PencilCAD keeps a finite table of ISO
 metric coarse sizes (`crates/doc/src/hardware_catalog.rs`); this page says where its numbers come
-from. Internal units are millimetres. The table is SolidCraft's own: its layout, kind names and
+from. Internal units are millimetres. The table is PencilCAD's own: its layout, kind names and
 part ids are ours, and it names no maker's products or part numbers.
 
 ## Kinds and sizes
@@ -87,7 +87,7 @@ table both say +0.08/-0.00, which the table uses.
 The makers' tables give a distance to an edge only. Handbooks of self-clinching fastener makers
 say to use the same centre-to-edge value near a bend, measured to where the bend starts (the
 outer end of the flat sheet), not to the bend line, for example NP Fasteners'
-"Self Clinching Fasteners - Do's and Don'ts". SolidCraft does the same: the check measures from
+"Self Clinching Fasteners - Do's and Don'ts". PencilCAD does the same: the check measures from
 the hole's centre to the edge of the flat panel the hole is in, whether that edge is a free edge
 or a bend. The sheet metal design rules' hole-to-bend distance, which depends on the press
 brake's die opening, is a different check for plain holes and is not part of this table.

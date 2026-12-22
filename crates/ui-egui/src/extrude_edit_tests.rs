@@ -2113,7 +2113,7 @@ fn extrude_cut_only_cuts_the_target_bodies_picked_in_the_dialog() {
 }
 
 /// A Cut sketched on one body's face goes through every body it meets: Target Bodies starts at
-/// All, not with the body the sketch is on ([T-6296](https://tickets.solidcraft.io/t/6296)). An
+/// All, not with the body the sketch is on (T-6296). An
 /// Intersect starts at All too. Only a Join starts with that body.
 #[test]
 fn extrude_cut_sketched_on_a_body_face_cuts_every_body_it_meets() {

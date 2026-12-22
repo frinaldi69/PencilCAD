@@ -1,15 +1,15 @@
 {
   "name": "solidcraft",
   "version": "0.0.0",
-  "description": "SolidCraft from TypeScript: parametric parts as TSX that build real SolidCraft designs (.sc) with editable history",
+  "description": "PencilCAD from TypeScript: parametric parts as TSX that build real PencilCAD designs (.sc) with editable history",
   "type": "module",
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tangency-labs/solidcraft.git",
+    "url": "git+https://github.com/frinaldi69/PencilCAD.git",
     "directory": "typescript"
   },
-  "homepage": "https://solidcraft.io",
+  "homepage": "https://github.com/frinaldi69/PencilCAD",
   "bin": {
     "solidcraft-ts": "./src/bin.ts"
   },

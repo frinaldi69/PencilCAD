@@ -557,7 +557,7 @@
     "ui.hole_far_cs_angle": "Angle de l'avellanat cònic del costat oposat",
     "ui.hole_far_cs_diameter": "Ø de l'avellanat cònic del costat oposat",
     "ui.hole_far_side": "Costat oposat",
-    "ui.hole_targets_tip": "Els cossos que el forat talla. Sense cap seleccionat, SolidCraft tria els cossos automàticament.",
+    "ui.hole_targets_tip": "Els cossos que el forat talla. Sense cap seleccionat, PencilCAD tria els cossos automàticament.",
     "ui.import_warning_status": "importat amb {count} avís(os): {warning}",
     "ui.insert_as_group": "Insereix com a grup",
     "ui.insert_as_group_tip": "Porta el dibuix com un sol grup que conserva la forma. El seu origen és el punt col·locat i el seu eix segueix l'angle: restringiu-los per col·locar i girar el dibuix. El text queda fora del grup.",
@@ -971,10 +971,10 @@
     "ui.workspace_options.preferences": "Preferències de disposició…",
     "ui.workspace_options.reset_done": "Restablir {workspace} a la seva disposició predeterminada",
     "ui.workspace_options.save_layout": "Desar la disposició com a…",
-    "update.dmg_ready": "La imatge de disc està verificada i a punt. El Finder l'obrirà quan SolidCraft es tanqui.",
-    "update.dmg_step_copy": "2. Al Finder, arrossegueu SolidCraft a Aplicacions, substituint la versió anterior.",
+    "update.dmg_ready": "La imatge de disc està verificada i a punt. El Finder l'obrirà quan PencilCAD es tanqui.",
+    "update.dmg_step_copy": "2. Al Finder, arrossegueu PencilCAD a Aplicacions, substituint la versió anterior.",
     "update.dmg_step_quit": "1. Trieu Surt i actualitza i deseu els dissenys sense desar quan us ho demani.",
-    "update.dmg_step_reopen": "3. Torneu a obrir SolidCraft des d'Aplicacions.",
+    "update.dmg_step_reopen": "3. Torneu a obrir PencilCAD des d'Aplicacions.",
     "update.prepare_dmg": "Descàrrega i verificació",
     "update.quit_and_update": "Surt i actualitza"
   }

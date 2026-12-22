@@ -313,7 +313,7 @@ pub fn app_bar(app: &mut SolveApp, ui: &mut egui::Ui) {
                 items: Some(&preview_layout),
                 quick_ids: &quick_ids,
                 mark: &|painter, at| solidcraft_look::glyphs::brand_mark(painter, at),
-                name: "SolidCraft",
+                name: "PencilCAD",
                 leading: crate::parts_library::available(app).then_some(vec2(app_bar::ITEM_HEIGHT, app_bar::ITEM_HEIGHT)),
                 home: app_bar::BarButton { id: "home", icon: "home", tip: tr!(app, "ui.start_page"), enabled: idle, narrow: false, wide_only: false },
                 file: tr!(app, "ui.file"),
@@ -5520,7 +5520,7 @@ mod header_report_tests {
         h.step(&json!({"click":{"handle":"appbar:help"}})).unwrap();
         assert!(h.app.help.menu);
         let version = tr!("help.version", version = crate::update::current_version());
-        assert!(h.widget("About SolidCraft").is_some());
+        assert!(h.widget("About PencilCAD").is_some());
         assert!(h.widget(&version).is_none(), "the Help menu has no version row");
     }
 
@@ -5563,7 +5563,7 @@ mod header_report_tests {
         h.step(&json!({"click":{"handle":"appbar:help"}})).unwrap();
         assert!(h.app.help.menu);
         let version = tr!("help.version", version = crate::update::current_version());
-        let [_, about] = h.widget("About SolidCraft").unwrap();
+        let [_, about] = h.widget("About PencilCAD").unwrap();
         let [_, row] = h.widget(&version).expect("the Help menu lists the version");
         let [_, shortcuts] = h.widget("Keyboard Shortcuts").unwrap();
         assert!(about < row && row < shortcuts, "between About and Keyboard Shortcuts");
@@ -7442,8 +7442,8 @@ mod app_bar_tests {
                 h.app.updater.release = Some(
                     crate::update::Release::parse(
                         &serde_json::to_vec(&json!({
-                            "tag_name": "v99.0.0", "name": "SolidCraft 99.0.0", "body": "", "assets": [],
-                            "html_url": "https://github.com/tangency-labs/solidcraft/releases/tag/v99.0.0"
+                            "tag_name": "v99.0.0", "name": "PencilCAD 99.0.0", "body": "", "assets": [],
+                            "html_url": "https://github.com/frinaldi69/PencilCAD/releases/tag/v99.0.0"
                         }))
                         .unwrap(),
                     )
@@ -7767,7 +7767,7 @@ mod app_bar_tests {
             let mut tiles = Vec::new();
             for (column, ids) in [
                 (0, &["documents", "home", "save", "undo", "redo", "assistant", "settings", "help"][..]),
-                (1, &["report", "donate", "discord", "version"][..]),
+                (1, &["report", "version"][..]),
                 (2, &["separator", "space"][..]),
             ] {
                 let bounds = rect_of(&format!("appbar:column:{column}")).unwrap();
@@ -8110,75 +8110,6 @@ mod app_bar_tests {
     }
 
     #[test]
-    fn a_pill_the_policy_shows_stays_on_the_bar_through_every_hide() {
-        let _language = solidcraft_ui_text::scope("en");
-        let mut h = crate::scenario::Harness::new();
-        h.app.home.open = false;
-        h.app.preferences.language = "en".into();
-        h.call("ui.resize", json!({"width":1920,"height":720}));
-        h.app.preferences.show_discord_button = true;
-        h.app.policy = crate::policy::Policy::from_json(r#"{"ShowDonateButton": 1}"#);
-        crate::policy::enforce(&mut h.app);
-        h.app.toolbar_custom.reset_app_bar();
-        h.frames(3);
-        assert!(crate::scenario::rect_of("titlebar:kofi").is_some(), "the policy shows the pill");
-        let refused = "Set by your organization";
-        let hide_row = |app: &crate::SolveApp, id: &str| {
-            crate::app_bar_custom::items(app, Some(id))
-                .into_iter()
-                .find(|row| row.params == Some(json!({"item":id,"action":"hide"})))
-                .unwrap()
-                .enabled
-        };
-        assert!(!hide_row(&h.app, "donate"), "the right-click Hide row is off");
-        assert!(hide_row(&h.app, "discord"));
-        // The pill's ×, the edit menu's Hide (also Delete and dragging it off) and a preset that
-        // leaves it out: each keeps the pill and says why.
-        h.step(&json!({"click":{"handle":"titlebar:kofi:hide"}})).unwrap();
-        h.frames(2);
-        assert!(crate::scenario::rect_of("titlebar:kofi").is_some());
-        assert!(h.app.status.as_ref().is_some_and(|s| s.0.contains(refused)), "{:?}", h.app.status);
-        h.app.status = None;
-        crate::app_bar_custom::run(&mut h.app, &json!({"item":"donate","action":"hide"}));
-        assert!(h.app.status.as_ref().is_some_and(|s| s.0.contains(refused)), "{:?}", h.app.status);
-        assert!(h.app.toolbar_custom.app_bar.items.iter().find(|p| p.id == "donate").unwrap().shown, "the saved layout is unchanged");
-        crate::app_bar_custom::preset(&mut h.app, ui_kit::app_bar_items::Preset::Minimal);
-        h.frames(3);
-        assert!(crate::scenario::rect_of("titlebar:kofi").is_some(), "a preset that hides it does not");
-        assert!(crate::scenario::rect_of("titlebar:discord").is_none(), "the preset still hides the unlocked pill");
-        // In customize mode, Delete on the focused pill and dragging it off the bar keep it too.
-        h.app.toolbar_custom.reset_app_bar();
-        h.app.start("ui.appBarCustomize");
-        h.frames(4);
-        let at = crate::scenario::handle_at("appbar:edit:donate").unwrap();
-        h.step(&json!({"click":[at.x,at.y]})).unwrap();
-        h.step(&json!({"key":"Delete"})).unwrap();
-        h.frames(3);
-        assert!(h.app.toolbar_custom.app_bar.items.iter().find(|p| p.id == "donate").unwrap().shown, "Delete keeps it");
-        let at = crate::scenario::rect_of("appbar:edit:donate").unwrap().center();
-        let press =
-            |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
-        h.frame_with(vec![press(at, true)]);
-        let away = pos2(at.x, 650.0);
-        h.frame_with(vec![egui::Event::PointerMoved(away)]);
-        h.frame_with(vec![press(away, false)]);
-        h.frames(30);
-        assert!(h.app.toolbar_custom.app_bar.items.iter().find(|p| p.id == "donate").unwrap().shown, "dragging it off keeps it");
-        assert!(crate::scenario::rect_of("appbar:edit:donate").is_some(), "it is back on the bar");
-        h.step(&json!({"click":{"handle":"appbar:done"}})).unwrap();
-        h.frames(3);
-        // A pill the policy does not lock hides as before.
-        h.app.toolbar_custom.reset_app_bar();
-        h.frames(3);
-        h.app.status = None;
-        h.step(&json!({"click":{"handle":"titlebar:discord:hide"}})).unwrap();
-        h.frames(2);
-        assert!(crate::scenario::rect_of("titlebar:discord").is_none());
-        assert!(h.app.status.as_ref().is_none_or(|s| !s.0.contains(refused)), "{:?}", h.app.status);
-        assert!(h.app.preferences.show_discord_button, "bar hiding edits the placement only");
-    }
-
-    #[test]
     fn app_bar_layout_and_legacy_visibility_switches_both_gate_drawing() {
         let mut h = crate::scenario::Harness::new();
         h.app.home.open = false;
@@ -8189,8 +8120,8 @@ mod app_bar_tests {
             h.app.preferences.ai_toolbar_button = flags & 4 != 0;
             h.app.toolbar_custom.load(&json!({"version":3,"quick_access":["solid.box"]}));
             h.frames(2);
-            assert_eq!(crate::scenario::rect_of("titlebar:kofi").is_some(), flags & 1 != 0);
-            assert_eq!(crate::scenario::rect_of("titlebar:discord").is_some(), flags & 2 != 0);
+            // PencilCAD has no link pages (crate::links), so the switches show no pill.
+            assert!(crate::scenario::rect_of("titlebar:kofi").is_none() && crate::scenario::rect_of("titlebar:discord").is_none());
             if flags & 4 == 0 {
                 assert!(crate::scenario::rect_of("titlebar:assistant").is_none());
             }
@@ -8215,14 +8146,6 @@ mod app_bar_tests {
         assert!(h.app.preferences.show_donate_button);
         h.app.toolbar_custom.reset_app_bar();
         h.frames(2);
-        for id in ["kofi", "discord"] {
-            let handle = format!("titlebar:{id}:hide");
-            h.step(&json!({"click":{"handle":handle}})).unwrap();
-            h.frames(2);
-            let item = if id == "kofi" { "donate" } else { id };
-            assert!(!h.app.toolbar_custom.app_bar.items.iter().find(|p| p.id == item).unwrap().shown);
-            assert!((crate::links::by_id(id).unwrap().shown)(&h.app.preferences), "bar hiding edits the placement only");
-        }
         let mut custom = h.app.toolbar_custom.app_bar.clone();
         for p in &mut custom.items {
             if p.id == "save" || p.id == "quick:solid.box" {

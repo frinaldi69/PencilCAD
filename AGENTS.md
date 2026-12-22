@@ -1,6 +1,6 @@
-# SolidCraft: instructions for agents
+# PencilCAD: instructions for agents
 
-SolidCraft: clean-room Rust parametric CAD. Hard rules and skill router. Humans: CONTRIBUTING.md.
+Clean-room Rust parametric CAD. Hard rules and skill router. Humans: CONTRIBUTING.md.
 
 ## Start here
 Work: ROADMAP.md, CONTRIBUTING.md ("Where help is wanted most"), `help wanted`, `good first issue`, `needs-triage`. Architecture: `docs/architecture.md`.
@@ -18,7 +18,7 @@ Work: ROADMAP.md, CONTRIBUTING.md ("Where help is wanted most"), `help wanted`, 
 - Only `crates/kernel` uses truck; solidcore only via the adapter, except `cad-values`, `cad-mesh` and its open maths crates: `cargo xtask layers`/`app-geometry`, `solidcore/docs/layers.md`.
 - One outer UI container, one camera path (`navigation::handle`), colours from theme tokens: `cargo xtask ui-containers`.
 - Rust-only app code; builds for wasm: `cargo xtask wasm`, `cargo xtask web-offline-test`.
-- Name: SolidCraft; old name: `docs/compatibility.md`.
+- Shown name: PencilCAD; `solidcraft` is internal: `docs/compatibility.md`.
 - Sort message catalogs, `mod` lines and languages: `cargo xtask lists`. No generated-file edits (`docs/features.md`, `THIRD-PARTY-LICENSES.txt`).
 - One new file per design-format change in `crates/doc/src/format/pending/`: `scripts/test-format-pending.sh`.
 - Commands need I/O schemas (soon required; `crates/engine/src/schema/unconverted.txt` only shrinks): `.agents/skills/solidcraft-commands/SKILL.md`.
@@ -42,7 +42,7 @@ Dev: `.agents/skills/` (`.claude/skills` symlink; Windows: Developer Mode, `git 
 | `.agents/skills/solidcraft-ground-rules/SKILL.md` | licences, assets, the name |
 | `.agents/skills/solidcraft-crash-safety/SKILL.md` | non-test Rust, crashes |
 | `.agents/skills/solidcraft-commands/SKILL.md` | a command, a crate boundary |
-| `.agents/skills/solidcraft-layers/SKILL.md` | SolidCraft or solidcore |
+| `.agents/skills/solidcraft-layers/SKILL.md` | PencilCAD or solidcore |
 | `.agents/skills/solidcraft-kernel-rules/SKILL.md` | geometry, test expectations |
 | `.agents/skills/solidcraft-ui/SKILL.md` | a dialog, panel, camera, icon, colour |
 | `.agents/skills/solidcraft-shared-controls/SKILL.md` | selection, keys, tool options |

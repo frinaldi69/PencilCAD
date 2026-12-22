@@ -1,7 +1,7 @@
 # craft-plugin
 
 App-independent contracts for one-shot plugins in Craft apps. Commands and schemas are
-JSON data supplied by the app. This crate has no SolidCraft or CAD dependency and runs
+JSON data supplied by the app. This crate has no PencilCAD or CAD dependency and runs
 no plugin code.
 
 ## Public API
@@ -90,4 +90,4 @@ that do not serve them.
 
 From the repository root, `cargo test -p craft-plugin` exercises manifests, permissions,
 entries and limits. `cargo xtask shared` checks extraction and tests an isolated workspace.
-See [the runtime reference](../../docs/plugin-runtime.md) for the SolidCraft adapter policy.
+See [the runtime reference](../../docs/plugin-runtime.md) for the PencilCAD adapter policy.

@@ -1,4 +1,13 @@
-# Compatibility with earlier names
+# Names that stay, and compatibility with earlier ones
+
+PencilCAD is a modified version of SolidCraft. What people see carries PencilCAD's name, mark and
+links. These keep the `solidcraft` name, so designs, settings, plugins and merges from SolidCraft
+keep working: the crates and programs (`solidcraft`, `solidcraft-cli`), the file names of the
+desktop packages, `SOLIDCRAFT_*` environment variables, settings and recovery folders, the design
+formats, the app ID `io.tangencylabs.solidcraft` of the desktop packages (the iPad app has its own)
+and the MCP server's name. `python3 scripts/pencilcad/rebrand.py` rewrites the rest after a merge.
+
+The sections below are SolidCraft's own history.
 
 SolidCraft was first called SolveCraft. That name is gone: there is no `solvecraft-cli`, no
 `SOLVECRAFT_*` variable, no `.solvecraft` file association and no pre-rename settings-folder
@@ -136,14 +145,6 @@ them strands any install that hasn't run `flatpak update` since. The read-only f
 and `legacy_flatpak_paths` can go at the same time. `<replaces>`, `<provides>` and `X-Flatpak-RenamedFrom` are harmless and can stay.
 Tests: `flatpak_twins_map_our_sandbox_data_to_the_old_app_ids`,
 `first_launch_adopts_the_previous_release_settings`.
-
-## Flatpak remotes added from the former website address
-
-The feed has moved twice: from the old address, then from `bherbruck.github.io/solidcraft`
-when the project moved to `docs.solidcraft.io` (#1920). A remote added from either address no
-longer finds updates. Point it at the current one:
-`flatpak remote-modify --user --url=https://docs.solidcraft.io/flatpak/repo/ solidcraft`
-(use your remote's name), then `flatpak update --user`.
 
 ## Split pieces in designs saved before format 14
 

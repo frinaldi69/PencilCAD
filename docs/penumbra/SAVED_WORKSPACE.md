@@ -1,6 +1,6 @@
 # Opt-in Penumbra rendering from a saved setup
 
-A typed saved SolidCraft `gpu_path` shot can now opt into the registered experimental Penumbra executor without clearing its job or recreating a looser transient approximation. The selector is request-only; it is not saved and it does not change the default.
+A typed saved PencilCAD `gpu_path` shot can now opt into the registered experimental Penumbra executor without clearing its job or recreating a looser transient approximation. The selector is request-only; it is not saved and it does not change the default.
 
 ```json
 {"setup":"Penumbra Material Library","experimental_executor":"wavefront_v2"}

@@ -1,6 +1,6 @@
-# SolidCraft and AI agents (MCP)
+# PencilCAD and AI agents (MCP)
 
-SolidCraft speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio
+PencilCAD speaks the [Model Context Protocol](https://modelcontextprotocol.io) over stdio
 (JSON-RPC 2.0, one message per line; protocol revisions 2025-06-18, 2025-03-26 and 2024-11-05).
 An agent models exactly like a person does: every tool runs engine commands, the same ones the
 toolbar, palette, scripts and control channel use, and never opens a dialog.
@@ -22,12 +22,12 @@ per-message undo, and built-in **Ask / Edits / All** approvals—use the in-app
 
 Use `solidcraft-cli mcp` (or `uvx solidcraft mcp`) directly when you want an external coding agent
 (Claude Code, Codex, Cursor, Claude Desktop, OpenCode, VS Code, Zed, etc.) or your own program to
-drive SolidCraft:
+drive PencilCAD:
 
 | Mode | Command | When to use |
 |---|---|---|
 | **Auto (default)** | `uvx solidcraft mcp` or `solidcraft-cli mcp` | Everyday use with an external coding agent. Bridges to the running desktop app if **Preferences → Assistant → Agents through MCP → Let AI agents connect** is on; otherwise starts a headless session and upgrades to the app on the next call as long as no design work has happened yet. |
-| **Bridged (explicit)** | `solidcraft-cli mcp --connect 127.0.0.1:7878` | Watch an agent model live in a specific desktop window (`solidcraft --control 7878`), or start the MCP server before launching SolidCraft without falling back to headless. Supports window screenshots, selection context, and desktop app management tools. |
+| **Bridged (explicit)** | `solidcraft-cli mcp --connect 127.0.0.1:7878` | Watch an agent model live in a specific desktop window (`solidcraft --control 7878`), or start the MCP server before launching PencilCAD without falling back to headless. Supports window screenshots, selection context, and desktop app management tools. |
 | **Headless** | `solidcraft-cli mcp --headless` (or `--in part.sc`) | Deterministic automation, CI, multi-part batch generation, or machines without a desktop window. Runs in-process with no GUI; add `--structured` for programmatic clients and `--render-gpu` when headless GPU render jobs are needed. |
 
 ## Start it
@@ -74,7 +74,7 @@ solidcraft-cli mcp --http 127.0.0.1:8765 --http-info-file ~/.cache/solidcraft-mc
 
 `solidcraft-cli mcp --http <addr>` serves the standard MCP Streamable HTTP transport on `/mcp` so
 multiple local MCP clients (Claude Code sessions, Codex, Python scripts) can share **one**
-persistent warm SolidCraft session in RAM without reloading a large `.sc` assembly per client:
+persistent warm PencilCAD session in RAM without reloading a large `.sc` assembly per client:
 
 ```sh
 # Fixed loopback port + generated bearer token written to an info file
@@ -125,7 +125,7 @@ Endpoints and multi-client serialization:
   Requests return `200 OK` (`application/json`, or `text/event-stream` when
   `Accept` requests SSE only); notifications return `202 Accepted`.
 - `DELETE /mcp` with `Mcp-Session-Id` closes that client's MCP session (`204 No Content`) without
-  shutting down the shared SolidCraft server or disrupting other connected clients.
+  shutting down the shared PencilCAD server or disrupting other connected clients.
 - `GET /mcp` returns `405 Method Not Allowed` (`Allow: POST, DELETE`) because this server does not
   push unsolicited server-initiated SSE streams.
 - With `--http-session-designs`, each successful `initialize` starts a blank headless design.
@@ -149,7 +149,7 @@ nothing; `all: true` lists every body it meets, nearest first). With `--headless
 automatic discovery starts a headless session, the engine answers; connected, the app does.
 `bodies: [names]` picks among those bodies only, headless and connected alike (a name that is no
 body is refused; `[]` meets none).
-Picking screenshot `pixels` requires a connection to the running SolidCraft app; `frame:
+Picking screenshot `pixels` requires a connection to the running PencilCAD app; `frame:
 "model"` chooses the pixels of a rendered model image and does not enable headless pixel picks.
 See `ui.pick` in the [control protocol](control-protocol.md) for pixel and ray parameters.
 
@@ -187,7 +187,7 @@ async def main():
     async with stdio_client(server) as (read, write):
         async with ClientSession(read, write) as session:
             info = await session.initialize()
-            print("SolidCraft version:", info.server_info.version)
+            print("PencilCAD version:", info.server_info.version)
 
             async def call(name, arguments):
                 result = await session.call_tool(name, arguments)
@@ -218,11 +218,11 @@ For sheet-metal jobs, call the flat-pattern and bend-table commands through
 `execute`, using `describe_command` to discover their inputs.
 
 The MCP protocol revision is negotiated at initialization. For production
-integrations, record the server version, pin the SolidCraft release used for
+integrations, record the server version, pin the PencilCAD release used for
 your jobs, and test your command inputs and result handling before upgrading.
 Use `tools/list`, `list_commands` and `describe_command` to discover the
 available tools and command contracts. Check tool errors before proceeding.
-A negotiated MCP revision does not pin SolidCraft's command schemas or CAD
+A negotiated MCP revision does not pin PencilCAD's command schemas or CAD
 results across releases. This example uses the process interface; it does not
 require Python bindings to the Rust engine.
 
@@ -245,7 +245,7 @@ variable: command-line arguments are visible to other users in the process list)
 A bridged server starts even when no app listens on that port yet, so an MCP client that
 launches it before the app (or after the app was closed) keeps its tools. The server's
 instructions then say the app was not running, and every tool call answers with an error that
-starts `no SolidCraft app is listening at HOST:PORT` and says how to start it
+starts `no PencilCAD app is listening at HOST:PORT` and says how to start it
 (`solidcraft --control PORT`). The first call after the app starts connects to it, reading that
 launch's token. When the app quits or crashes mid-session, the next call says the same; a call
 that was running when it went away says the app did not answer and may have quit or crashed,
@@ -300,7 +300,7 @@ Tool calls read, write and delete files only inside the server's folders:
   save-as elsewhere, the agent can still save beside the design it worked on. Such a call
   succeeded only because its folder was already one of the agent's, so no folder joins just
   because the agent names it;
-- SolidCraft's own recovery folder, so `doc.recovery_list`, `doc.recover` and
+- PencilCAD's own recovery folder, so `doc.recovery_list`, `doc.recover` and
   `doc.recovery_discard` work out of the box (discarding deletes only real recovery entries);
 - the server's own scratch folder (a new private `solidcraft-mcp-*` folder in the temporary
   folder), where `screenshot` without a `path` goes;
@@ -446,7 +446,7 @@ solidcraft-cli mcp --all-tools
 
 ### Code mode (`run_script`)
 
-`run_script {source}` runs one TypeScript program inside SolidCraft ([RFC #32260](https://github.com/tangency-labs/solidcraft/issues/32260)), so an agent with only this MCP connection can build or edit a model with many commands, its own maths and loops, and checks, in one call. The runtime is QuickJS-NG with oxc stripping the types in place (so every line and column is the author's own), in `craft-script`; the binding to the commands is `solidcraft_engine::script_api`.
+`run_script {source}` runs one TypeScript program inside PencilCAD ([RFC #32260](https://github.com/tangency-labs/solidcraft/issues/32260)), so an agent with only this MCP connection can build or edit a model with many commands, its own maths and loops, and checks, in one call. The runtime is QuickJS-NG with oxc stripping the types in place (so every line and column is the author's own), in `craft-script`; the binding to the commands is `solidcraft_engine::script_api`.
 
 - Every command a script can name is a function taking one object of parameters, with an optional second object of step options (`{expect: {volume_mm3?, tol?, bodies?, bbox?}}`). `cmd(id, params, options?)` reaches any command by id. A command error throws a `CommandError` (`command`, `error.message`) the script may catch.
 - Each command runs as a `batch` step runs: the same parameter check, the same refusals (no tab changes, layout changes or checkpoints inside a script), the same `engine.execute`. Each step that keeps an undo step gets a delta (`deltas: false` turns them off).
@@ -472,7 +472,7 @@ solidcraft-cli mcp --step-mode
 
 ### Conjure mode
 
-Call `conjure_mode {}` from any standard MCP session (or start with `--conjure`) to switch the session in memory into a closed visual + numeric agent loop built on SolidCraft's exact B-rep kernel, headless renderer, checkpoints, and step deltas. Calling `conjure_mode {}` replaces the active MCP toolset in memory and emits `notifications/tools/list_changed` and `notifications/prompts/list_changed` so the client drops the previous MCP tool list and loads Conjure mode:
+Call `conjure_mode {}` from any standard MCP session (or start with `--conjure`) to switch the session in memory into a closed visual + numeric agent loop built on PencilCAD's exact B-rep kernel, headless renderer, checkpoints, and step deltas. Calling `conjure_mode {}` replaces the active MCP toolset in memory and emits `notifications/tools/list_changed` and `notifications/prompts/list_changed` so the client drops the previous MCP tool list and loads Conjure mode:
 
 - **Automatic delta + screenshot on every mutation:** `call_command`, `execute`, `batch`, `set_parameter`, `undo`, `redo`, `open`, and `restore_checkpoint` automatically return kernel measurements (`delta` or `measurements`) and an isometric model render PNG (`source: "model"`, `grid: false`, `axes: true`). Pass `screenshot: false` on a call, call `conjure_mode {"text_only": true}`, or start with `--conjure --conjure-text-only`, to skip automatic images while keeping deltas, rollback, and Conjure tools.
 - **Automatic rollback + corrective hints:** if a mutating call or batch leaves a solid open/unmeasurable or introduces a newly failing feature, Conjure mode restores the pre-call checkpoint automatically and returns `rolled_back: true`, `failure_type`, `suggestion`, `current_measurements`, and a screenshot of the unchanged model. Silent no-op cuts/modifications that change zero bodies emit a `conjure_warning`.
@@ -620,19 +620,19 @@ not read-only, `destructiveHint` and `openWorldHint` are true.
 
 ### Client configuration
 
-`solidcraft-cli` is on `PATH` after every package install: the Windows installer adds its folder, the deb, rpm and FreeBSD packages install it in `/usr/bin`, the Homebrew cask links it, the AppImage writes a small `solidcraft-cli` launcher into `~/.local/bin` on its first run (also the command SolidCraft and `mcp setup` put into your AI apps when they run from the AppImage; without that launcher they change nothing there), and the macOS app links it into `/opt/homebrew/bin` or `/usr/local/bin` when it starts (Help > Install solidcraft-cli command does it with an administrator prompt when those are not writable). Two packages keep it out of `PATH` by design: Snap exposes it as `solidcraft.cli`, and Flatpak runs it as `flatpak run --command=solidcraft-cli io.tangencylabs.solidcraft`; use those as the client's `command` (with `mcp` as the arguments).
+`solidcraft-cli` is on `PATH` after every package install: the Windows installer adds its folder, the deb, rpm and FreeBSD packages install it in `/usr/bin`, the Homebrew cask links it, the AppImage writes a small `solidcraft-cli` launcher into `~/.local/bin` on its first run (also the command PencilCAD and `mcp setup` put into your AI apps when they run from the AppImage; without that launcher they change nothing there), and the macOS app links it into `/opt/homebrew/bin` or `/usr/local/bin` when it starts (Help > Install solidcraft-cli command does it with an administrator prompt when those are not writable). Two packages keep it out of `PATH` by design: Snap exposes it as `solidcraft.cli`, and Flatpak runs it as `flatpak run --command=solidcraft-cli io.tangencylabs.solidcraft`; use those as the client's `command` (with `mcp` as the arguments).
 
 #### The CLI in each package
 
-There is one program. The SolidCraft app is also the command-line tool: started with `--cli`
-first (`solidcraft --cli mcp`, `SolidCraft --cli run …` on macOS) it runs the CLI with no window and no
+There is one program. The PencilCAD app is also the command-line tool: started with `--cli`
+first (`solidcraft --cli mcp`, `PencilCAD --cli run …` on macOS) it runs the CLI with no window and no
 graphics. Each package ships `solidcraft-cli` beside the app as a small launcher that starts the app
 that way, with the same arguments, input, output and exit code, so `solidcraft-cli mcp` and every
 existing setup keep working:
 
 | Package | `solidcraft-cli` |
 | --- | --- |
-| macOS dmg | `SolidCraft.app/Contents/MacOS/solidcraft-cli` |
+| macOS dmg | `PencilCAD.app/Contents/MacOS/solidcraft-cli` |
 | Windows MSI and portable zip | `solidcraft-cli.exe` beside `solidcraft.exe` (the MSI also puts the folder on `PATH`) |
 | deb, rpm, Arch | `/usr/bin/solidcraft-cli` |
 | AppImage | `usr/bin/solidcraft-cli` inside it, and the `~/.local/bin/solidcraft-cli` wrapper it writes |
@@ -696,10 +696,10 @@ After an update moves the program, running setup again only refreshes the path o
 An entry you changed (extra arguments, another program) is left as you have it. `--live` also adds `solidcraft-live`, which bridges to the open app (port
 7878, see below). Restart the client afterwards.
 
-SolidCraft also does this by itself: when the app starts it adds the `solidcraft` entry to each
+PencilCAD also does this by itself: when the app starts it adds the `solidcraft` entry to each
 installed client (and refreshes its path after an update), and says once which clients it
 connected. It leaves alone an entry whose program or arguments you changed. Unticking
-**Preferences > Assistant > Add SolidCraft to AI apps** turns it off, which removes the entries
+**Preferences > Assistant > Add PencilCAD to AI apps** turns it off, which removes the entries
 that run `solidcraft-cli mcp`. Runs
 with `--control` or `SOLIDCRAFT_CONTROL_PORT` (automation) leave your clients alone.
 
@@ -714,7 +714,7 @@ To configure a client by hand instead, these are the entries. OpenCode (`opencod
 ```
 
 Claude Code (project `.mcp.json`, or `claude mcp add solidcraft -- solidcraft-cli mcp`; a setup
-added under the previous name keeps working, see the [compatibility notes](https://github.com/bherbruck/solidcraft/blob/main/docs/compatibility.md#mcp)):
+added under the previous name keeps working, see the [compatibility notes](https://github.com/frinaldi69/PencilCAD/blob/main/docs/compatibility.md#mcp)):
 
 ```json
 {
@@ -774,17 +774,17 @@ Quit Claude Desktop completely (from the notification area) and start it again t
 
 ### Agent skills
 
-[`skills/`](https://github.com/bherbruck/solidcraft/tree/main/skills) holds six [Agent Skills](https://agentskills.io) for agents that model through this server:
+[`skills/`](https://github.com/frinaldi69/PencilCAD/tree/main/skills) holds six [Agent Skills](https://agentskills.io) for agents that model through this server:
 - `solidcraft-modeling` covers building a new part.
 - `solidcraft-sheetmetal` covers sheet-metal parts: base, edge and contour flanges, segments, hems, fold/unfold, flat patterns, DXF export, and bend tables.
 - `solidcraft-editing` covers changing an existing design.
-- `solidcraft-checking` adds checks for errors SolidCraft does not report, regression tests and porting, next to the other two.
+- `solidcraft-checking` adds checks for errors PencilCAD does not report, regression tests and porting, next to the other two.
 - `solidcraft-mechanisms` covers assemblies: joints placed by world coordinates, motion links, closed loops such as actuators, contact sets and motion studies, checked against analytic values.
 - `solidcraft-reporting` turns a problem the user hit into a bug report: it reproduces it in a fresh design, shrinks it to a minimal command script, checks the numbers with `measure` and a screenshot, and searches existing issues first.
 
-They cover the workflow, the command shapes, how to verify with `measure`, and the known traps. With them an agent builds a part in a few `batch` calls and reads far less output. To install them for Claude Code, copy the folders into `~/.claude/skills/`; [skills/README.md](https://github.com/bherbruck/solidcraft/blob/main/skills/README.md) has the details.
+They cover the workflow, the command shapes, how to verify with `measure`, and the known traps. With them an agent builds a part in a few `batch` calls and reads far less output. To install them for Claude Code, copy the folders into `~/.claude/skills/`; [skills/README.md](https://github.com/frinaldi69/PencilCAD/blob/main/skills/README.md) has the details.
 
-The `skill_reference` tool returns all six skills from the copies built into SolidCraft, so an agent without file access can follow them: `{"skill": "solidcraft-modeling"}` returns its `reference.md` (or `SKILL.md` for skills without `reference.md`). `solidcraft-modeling`, `solidcraft-mechanisms`, and `solidcraft-sheetmetal` include `reference.md`, `solidcraft-checking` includes `reference/porting.md`, `solidcraft-reporting` includes `reference/report-template.md`, and every skill includes `SKILL.md` (editing uses modeling's reference). It never reads a path from disk, and an unknown skill or file is refused with the available choices. An agent that drives `solidcraft-cli` from a shell, with no MCP session, reads the same copies with `solidcraft-cli skill`: alone it lists the skills, and `solidcraft-cli skill solidcraft-modeling reference.md` prints one file. SolidCraft's own chat turns the agent's file tools off, so this is how its agent reads the skills there. The instructions the server sends at `initialize` point agents at `skill_reference` first, then say how to plan the numbers, build in a few `batch` calls and verify each stage with `measure`; the same pointer is in the system note SolidCraft's own chat gives its agent.
+The `skill_reference` tool returns all six skills from the copies built into PencilCAD, so an agent without file access can follow them: `{"skill": "solidcraft-modeling"}` returns its `reference.md` (or `SKILL.md` for skills without `reference.md`). `solidcraft-modeling`, `solidcraft-mechanisms`, and `solidcraft-sheetmetal` include `reference.md`, `solidcraft-checking` includes `reference/porting.md`, `solidcraft-reporting` includes `reference/report-template.md`, and every skill includes `SKILL.md` (editing uses modeling's reference). It never reads a path from disk, and an unknown skill or file is refused with the available choices. An agent that drives `solidcraft-cli` from a shell, with no MCP session, reads the same copies with `solidcraft-cli skill`: alone it lists the skills, and `solidcraft-cli skill solidcraft-modeling reference.md` prints one file. PencilCAD's own chat turns the agent's file tools off, so this is how its agent reads the skills there. The instructions the server sends at `initialize` point agents at `skill_reference` first, then say how to plan the numbers, build in a few `batch` calls and verify each stage with `measure`; the same pointer is in the system note PencilCAD's own chat gives its agent.
 
 ## Quoted booleans
 
@@ -794,7 +794,7 @@ Some models write a boolean as text. Every tool argument that takes `true` or `f
 
 | Tool | Arguments | What it does |
 |---|---|---|
-| `version` | none | The SolidCraft build answering the call: `{version, commit, mode}`. Connected sessions report the app's version and commit with `mode: "app"`; headless sessions report their own build with `mode: "headless"`. `commit` is `"unknown"` when unavailable, including builds without Git. This reads metadata without opening Help or returning diagnostics. Call it on its own, outside a batch. |
+| `version` | none | The PencilCAD build answering the call: `{version, commit, mode}`. Connected sessions report the app's version and commit with `mode: "app"`; headless sessions report their own build with `mode: "headless"`. `commit` is `"unknown"` when unavailable, including builds without Git. This reads metadata without opening Help or returning diagnostics. Call it on its own, outside a batch. |
 | `list_commands` | `filter?`, `prefix?`, `panel?`, `compact?`, `fields?`, `limit?`, `offset?` | The command catalog: id, label, tab/panel, shortcut, parameter docs, enabled now. `filter` matches id, label, tab and panel. `prefix` keeps the ids that start with it (`"sketch."`) and `panel` the commands of one whole toolbar panel or tab (`"Modify"`), both ignoring case. `compact: true` keeps only `id` and `label` of each entry; `fields` keeps the keys it lists instead. `limit` and `offset` page the matches, and the reply becomes `{commands, total, offset, next_offset}` (`next_offset` is null on the last page). With none of these the reply defaults to a compact id-only list (`[{id}, ...]`, about 37 KB); pass `compact: false` for the full unfiltered catalog (about 1 MB). |
 | `describe_command` | `id`, `schemas?` (default false) | One command's parameter docs (`params`) and, for commands with a typed contract, a compact typed `input` signature and `types` map by default. Pass `schemas: true` for the full JSON Schemas (2020-12) of `input` and `output` (the same as `execute` `engine.describe {command}`). |
 | `find_commands` | `query`, `limit?` (default 5, at most 25), `detail?` | The commands that best match the query's words, each with its parameters as a short signature (see [Core tools](#core-tools)). |
@@ -819,7 +819,7 @@ Ordinary tool calls do not query plugin tools. A bridge queries `plugin.tools` o
 app advertises `plugin_tools: true` in `control.capabilities`; older apps keep their built-in
 tools without a plugin query. Plugin listings and plugin calls read the entries afresh.
 
-**The selection** goes with every tool reply (but `running` and `pending`, which only report on an earlier request, and a reply that says a request is still running): when the user has something selected, the reply ends with one more text block, `[Selected in SolidCraft right now: N item(s). ...]`, in the format the chat's Attach selection sends (faces and edges with the names and indices the tools take, features and bodies by name, at most 64 items and the rest counted). Nothing is added when nothing is selected. The server reads it with the app's `document.selection`; an app from before it adds nothing.
+**The selection** goes with every tool reply (but `running` and `pending`, which only report on an earlier request, and a reply that says a request is still running): when the user has something selected, the reply ends with one more text block, `[Selected in PencilCAD right now: N item(s). ...]`, in the format the chat's Attach selection sends (faces and edges with the names and indices the tools take, features and bodies by name, at most 64 items and the rest counted). Nothing is added when nothing is selected. The server reads it with the app's `document.selection`; an app from before it adds nothing.
 
 **`expect`** on `batch` and `execute` turns the verify step into part of the build. An agent
 computes the volume, body count or bounding box a stage should produce before building it;
@@ -885,8 +885,8 @@ rollback still goes as one request and gets no per-step delta, which `delta_note
 | `check_parameters` | `set: {name: value}` (a number or an expression each, as `set_parameter`'s `value`), `report?` (`measure`, `cylinders`, `errors`; default all three), `bodies?` (a list of body names: only those are measured and their cylinders listed; default all), `summary?` (`measure` as the `measure` tool's `summary: true`; default false) | Try parameter values without keeping them: one `edit.checkpoint`, every value set in one `parameters.change {changes}` (one rebuild; an app without `changes` gets one change per name), the reports read, then `edit.restore_checkpoint`, so the design, its parameters and its undo history are exactly as before. The reply has `values` (each parameter's value with the tried expressions in), `recomputed`, `measure` (volume, bbox, bodies and faces per body, as the `measure` tool reports them), `errors` and `warnings` (the features that fail or warn: `{feature, name, error}`) with `parameter_errors` (the parameters that don't evaluate), `cylinders` (every cylindrical face of every body as `{body, radius, origin, axis, faces, name, area}`; the halves a kernel splits one cylinder into are one entry, `origin` is the axis point closest to the world origin and `axis` points so that its first non-zero component is positive) and `restored: true`. On a large design, `bodies` with the bodies a change touches and `summary: true` keep the reply small. A name the design has no parameter of, a value that is not a number or a string, an expression that does not evaluate, an unknown report item or a `bodies` that is not a list of names is an error, and nothing changes; a body name the design does not have after the change is an error after the design is put back. If the checkpoint cannot be restored the call is an error with `restored: false`, `restore_error` and a note that the tried values are still in the design: set them back before saving. Replaces the loop `set_parameter`, `measure`, `body_topology`, `set_parameter` back, which cost every agent session three to five calls and up to 16 s of rebuilds. Not a `batch` step. |
 | `screenshot` | `view?` (iso, top, front, back, bottom, left, right, home, fit, or a named view saved with `view.save`), `camera?` (`{target, yaw, pitch, distance, fov?}`, as `view.apply`), `fit?`, `path?`, `width?`, `height?`, `source?` (window, model), `grid?`, `axes?`, `labels?`, `isolate?`, `hide?`, `opacity?` | A PNG image content block. Headless: a render with the viewport's pipelines on a headless GPU device (see `solidcraft-cli gpu`; with no adapter, the CPU rasterizer, without analysis colours), fitted to the model, or from the named view or camera; the reply's `renderer` says which (`gpu`, `gpu-software`, `cpu`, with a `warning` for `cpu`). Bridged: the app window (default) or a model render with the app's camera; a named view or camera moves the app's viewport there first (`execute` `view.apply` does the same without a screenshot). `grid: false` and `axes: false` leave the ground grid (it lies on Z 0 and cuts through a part that straddles it) and the origin's axes out of a model render; axes hidden with `browser.visibility` stay out whatever `axes` says. Bridged, a screenshot that gives `grid` or `axes` is a model render, which follows the app's Grid and Origin switches for what it does not give; `source: "window"` with either is an error. A window that is minimised or on another macOS Space presents no frame: with no `source` the reply is a model render and says so (`fallback`); `source: "window"` is an error saying why, at once. Agents that don't need the app's chrome can ask for `source: "model"`. Use `labels: "bodies"` to identify the parts in a model render. This also selects the model source when connected. Giving `source: "window"` with labels is an error. `fit: true` frames the whole model from the direction the camera then looks (after `camera`, a saved named view or `home`), as `view: "fit"` does; a standard view already frames it, and a headless render with no camera starts framed. A model render shows what the design shows (`browser.visibility`, `browser.opacity`); `isolate`, `hide` and `opacity` change that for one picture only ([below](#showing-bodies-for-one-screenshot)). |
 | `compare_picture` | `reference`, `view?`, `camera?`, `bodies?`, `crop_px?`, `crop_fraction?`, `part_fills_crop?`, `fit?` (width, height, both; default width), `rows?` | Compare the model's outline with the part in a reference picture (a PNG or JPEG inside the server's folders, read through the same path rules as `screenshot`). A JPEG's EXIF orientation is applied, so a phone photo is measured as every viewer shows it (#19138). The compare is outline only: holes are not compared — both the picture's and the model's holes are filled. The model's outline is `inspect.silhouette` seen from `view` (default front) or `camera`; the picture's part is found by growing the background in from the border through small colour steps, filling holes and keeping the largest piece, so a backdrop's shading stays background and labels on a board drop out; a part touching the border, a white part on a light grey backdrop, and a part on a transparent background all separate. `crop_px` (`[x, y, w, h]` in pixels) or `crop_fraction` (the same as fractions 0..1) takes one view off a board; with `part_fills_crop: true` the crop box is the part itself and no background search runs, for a crop that tightly frames the part; `fit` names the dimension the one uniform scale comes from, never stretched per axis (`both` scales by width and reports `aspect_mismatch`). Returns an image content block (the overlay PNG: model red, picture blue) and text: `overlap` (0..1) and the model's top, bottom, left and right edges against the picture's in mm at nine stations, positive where the model reaches past the picture, null where a station misses one of the two. As a `batch` step it runs `inspect.compare_picture` without the overlay. |
-| `export` | `path`, `format?` (step, stp, iges, igs, 3mf, 3mf-tagged, stl, stla, obj, glb, usd, usda, usdc, usdz, 3dm, urdf, mjcf, sdf), `bodies?`, `quality?` (standard, fine, finest; default standard), `chord?` (mm, 0.001–1000; instead of quality), `writer?` (STEP and IGES: solidcraft, the default, or cadmpeg), `instance_suffix?` (STEP, default true; forwarded by batch export steps), `lay_on_print_faces?` (STL, ASCII STL and 3MF, default false), `mesh_prefix?`, `place_meshes?`, `effort?`, `velocity?`, `hierarchy?`, `mimic?`, `physics?` (OpenUSD, default false), `render_setup?` (OpenUSD, default none), `images?` (URDF and OpenUSD, default false), `purpose?` (OpenUSD: interchange, the default, or distribution), `exact_brep?` (OpenUSD, default from `purpose`) | STEP, IGES, 3MF or mesh export; STEP assembly occurrence names keep `:1`, `:2`, … suffixes by default (`instance_suffix: false` omits the trailing `:n` suffix for downstream tools); GLB writes binary glTF in metres with Y up, with each body's colours, metallic, roughness and opacity (alpha blended when not opaque) and the Glass a render setup gives it (glTF transmission, IOR and volume), and each occurrence a named node holding its part's bodies (`hierarchy: false`: every body flat in world coordinates, as 0.40 did); URDF writes the whole assembly with its meshes next to it, or where `mesh_prefix` points with `place_meshes` (`docs/urdf.md`), and MJCF (`format: mjcf`) the same assembly as a MuJoCo model (`docs/mjcf.md`); OpenUSD writes each body's exact shape beside its mesh, the assembly as prims; Rhino (`3dm`, Rhino 8) writes each body where the design shows it, as its exact shape when every face is planar and every edge straight, else as its mesh, with warnings for what the file leaves out. OpenUSD's `physics: true` also writes the joints, grounded parts and each component's mass as physics, for a simulator. `render_setup` names the saved render setup whose image textures a `.usdz` package holds. `images: true` also writes the pictures shown on the model (OpenUSD: in a `.usdz` package only). OpenUSD's `purpose: distribution` writes meshes only, with the pictures shown on the model (`images` then defaults to true and `exact_brep` to false); a given `images` or `exact_brep` overrides the purpose. `writer: cadmpeg` writes STEP and IGES through cadmpeg instead of SolidCraft's own writers. `lay_on_print_faces: true` writes each body that has a print face (`body.print_face`) laid on it, as a slicer export lays it, and the reply's `print_faces` names the bodies laid; other formats refuse it. |
-| `export` | `path`, `format?` (step, stp, iges, igs, 3mf, 3mf-tagged, stl, stla, obj, glb, usd, usda, usdc, usdz, 3dm, urdf, mjcf, sdf), `bodies?`, `quality?` (standard, fine, finest; default standard), `chord?` (mm, 0.001–1000; instead of quality), `writer?` (STEP and IGES: solidcraft, the default, or cadmpeg), `lay_on_print_faces?` (STL, ASCII STL and 3MF, default false), `mesh_prefix?`, `place_meshes?`, `effort?`, `velocity?`, `hierarchy?`, `mimic?`, `physics?` (OpenUSD, default false), `render_setup?` (OpenUSD, default none), `images?` (URDF and OpenUSD, default false), `purpose?` (OpenUSD: interchange, the default, or distribution), `exact_brep?` (OpenUSD, default from `purpose`), `tendons?` (MJCF: true, or route names: each route as a spatial tendon through sites at its anchors) | STEP, IGES, 3MF or mesh export; GLB writes binary glTF in metres with Y up, with each body's colours, metallic, roughness and opacity (alpha blended when not opaque) and the Glass a render setup gives it (glTF transmission, IOR and volume), and each occurrence a named node holding its part's bodies (`hierarchy: false`: every body flat in world coordinates, as 0.40 did); URDF writes the whole assembly with its meshes next to it, or where `mesh_prefix` points with `place_meshes` (`docs/urdf.md`), and MJCF (`format: mjcf`) the same assembly as a MuJoCo model (`docs/mjcf.md`); OpenUSD writes each body's exact shape beside its mesh, the assembly as prims; Rhino (`3dm`, Rhino 8) writes each body where the design shows it, as its exact shape when every face is planar and every edge straight, else as its mesh, with warnings for what the file leaves out. OpenUSD's `physics: true` also writes the joints, grounded parts and each component's mass as physics, for a simulator. `render_setup` names the saved render setup whose image textures a `.usdz` package holds. `images: true` also writes the pictures shown on the model (OpenUSD: in a `.usdz` package only). OpenUSD's `purpose: distribution` writes meshes only, with the pictures shown on the model (`images` then defaults to true and `exact_brep` to false); a given `images` or `exact_brep` overrides the purpose. `writer: cadmpeg` writes STEP and IGES through cadmpeg instead of SolidCraft's own writers. `lay_on_print_faces: true` writes each body that has a print face (`body.print_face`) laid on it, as a slicer export lays it, and the reply's `print_faces` names the bodies laid; other formats refuse it. |
+| `export` | `path`, `format?` (step, stp, iges, igs, 3mf, 3mf-tagged, stl, stla, obj, glb, usd, usda, usdc, usdz, 3dm, urdf, mjcf, sdf), `bodies?`, `quality?` (standard, fine, finest; default standard), `chord?` (mm, 0.001–1000; instead of quality), `writer?` (STEP and IGES: solidcraft, the default, or cadmpeg), `instance_suffix?` (STEP, default true; forwarded by batch export steps), `lay_on_print_faces?` (STL, ASCII STL and 3MF, default false), `mesh_prefix?`, `place_meshes?`, `effort?`, `velocity?`, `hierarchy?`, `mimic?`, `physics?` (OpenUSD, default false), `render_setup?` (OpenUSD, default none), `images?` (URDF and OpenUSD, default false), `purpose?` (OpenUSD: interchange, the default, or distribution), `exact_brep?` (OpenUSD, default from `purpose`) | STEP, IGES, 3MF or mesh export; STEP assembly occurrence names keep `:1`, `:2`, … suffixes by default (`instance_suffix: false` omits the trailing `:n` suffix for downstream tools); GLB writes binary glTF in metres with Y up, with each body's colours, metallic, roughness and opacity (alpha blended when not opaque) and the Glass a render setup gives it (glTF transmission, IOR and volume), and each occurrence a named node holding its part's bodies (`hierarchy: false`: every body flat in world coordinates, as 0.40 did); URDF writes the whole assembly with its meshes next to it, or where `mesh_prefix` points with `place_meshes` (`docs/urdf.md`), and MJCF (`format: mjcf`) the same assembly as a MuJoCo model (`docs/mjcf.md`); OpenUSD writes each body's exact shape beside its mesh, the assembly as prims; Rhino (`3dm`, Rhino 8) writes each body where the design shows it, as its exact shape when every face is planar and every edge straight, else as its mesh, with warnings for what the file leaves out. OpenUSD's `physics: true` also writes the joints, grounded parts and each component's mass as physics, for a simulator. `render_setup` names the saved render setup whose image textures a `.usdz` package holds. `images: true` also writes the pictures shown on the model (OpenUSD: in a `.usdz` package only). OpenUSD's `purpose: distribution` writes meshes only, with the pictures shown on the model (`images` then defaults to true and `exact_brep` to false); a given `images` or `exact_brep` overrides the purpose. `writer: cadmpeg` writes STEP and IGES through cadmpeg instead of PencilCAD's own writers. `lay_on_print_faces: true` writes each body that has a print face (`body.print_face`) laid on it, as a slicer export lays it, and the reply's `print_faces` names the bodies laid; other formats refuse it. |
+| `export` | `path`, `format?` (step, stp, iges, igs, 3mf, 3mf-tagged, stl, stla, obj, glb, usd, usda, usdc, usdz, 3dm, urdf, mjcf, sdf), `bodies?`, `quality?` (standard, fine, finest; default standard), `chord?` (mm, 0.001–1000; instead of quality), `writer?` (STEP and IGES: solidcraft, the default, or cadmpeg), `lay_on_print_faces?` (STL, ASCII STL and 3MF, default false), `mesh_prefix?`, `place_meshes?`, `effort?`, `velocity?`, `hierarchy?`, `mimic?`, `physics?` (OpenUSD, default false), `render_setup?` (OpenUSD, default none), `images?` (URDF and OpenUSD, default false), `purpose?` (OpenUSD: interchange, the default, or distribution), `exact_brep?` (OpenUSD, default from `purpose`), `tendons?` (MJCF: true, or route names: each route as a spatial tendon through sites at its anchors) | STEP, IGES, 3MF or mesh export; GLB writes binary glTF in metres with Y up, with each body's colours, metallic, roughness and opacity (alpha blended when not opaque) and the Glass a render setup gives it (glTF transmission, IOR and volume), and each occurrence a named node holding its part's bodies (`hierarchy: false`: every body flat in world coordinates, as 0.40 did); URDF writes the whole assembly with its meshes next to it, or where `mesh_prefix` points with `place_meshes` (`docs/urdf.md`), and MJCF (`format: mjcf`) the same assembly as a MuJoCo model (`docs/mjcf.md`); OpenUSD writes each body's exact shape beside its mesh, the assembly as prims; Rhino (`3dm`, Rhino 8) writes each body where the design shows it, as its exact shape when every face is planar and every edge straight, else as its mesh, with warnings for what the file leaves out. OpenUSD's `physics: true` also writes the joints, grounded parts and each component's mass as physics, for a simulator. `render_setup` names the saved render setup whose image textures a `.usdz` package holds. `images: true` also writes the pictures shown on the model (OpenUSD: in a `.usdz` package only). OpenUSD's `purpose: distribution` writes meshes only, with the pictures shown on the model (`images` then defaults to true and `exact_brep` to false); a given `images` or `exact_brep` overrides the purpose. `writer: cadmpeg` writes STEP and IGES through cadmpeg instead of PencilCAD's own writers. `lay_on_print_faces: true` writes each body that has a print face (`body.print_face`) laid on it, as a slicer export lays it, and the reply's `print_faces` names the bodies laid; other formats refuse it. |
 | `undo`, `redo` | — | Undo / redo one change. |
 | `pending` | — | Bridged: the result of a request that was still running when its call returned (an error starting `still running:`), waiting up to 60 s for it; `done: false` while it runs (call again), `pending: null` when nothing runs. See [Long-running requests](#long-running-requests). |
 | `crash_reports` | `id?`, `limit?` | The crash reports on this computer, newest first; with `id`, the whole report (backtrace, command, recent commands, `design_path`/`replay_path`). See [crash-reports.md](crash-reports.md). |
@@ -1073,7 +1073,7 @@ The server advertises `"resources": {"subscribe": true, "listChanged": true}` in
   revision unchanged and emit neither notification.
 - **Live desktop changes (`--connect`):** once initialized or subscribed, `solidcraft-cli mcp`
   also observes `document.revision` on the connected desktop app while idle, so edits made directly
-  in the SolidCraft window or by the built-in Assistant emit `notifications/resources/list_changed`
+  in the PencilCAD window or by the built-in Assistant emit `notifications/resources/list_changed`
   and `notifications/resources/updated` without waiting for the next MCP tool call.
 
 ```text
@@ -1177,7 +1177,7 @@ whose `requestId` does not match an active or queued request are ignored.
 Before committing a multi-step edit—such as fillets, shelling, or boolean cuts—test it in a single
 `batch` call with `dry_run: true`, `verbose: false`, and an `expect` check. Every step runs
 normally so `measure`, `inspect.clearance`, `inspect.interference`, and `expect` evaluate the
-simulated model, and SolidCraft then unconditionally restores its checkpoint, leaving the design
+simulated model, and PencilCAD then unconditionally restores its checkpoint, leaving the design
 and undo history untouched:
 
 ```json
@@ -1331,12 +1331,12 @@ or `config.table` without `reply: "short"` when the full records are needed.
 
 ## Troubleshooting
 
-- **`solidcraft-cli` is running although SolidCraft is closed.** Usually an AI app started it: each one
+- **`solidcraft-cli` is running although PencilCAD is closed.** Usually an AI app started it: each one
   with a `solidcraft` MCP server runs `solidcraft-cli mcp` itself, so the process can appear as
-  soon as that app starts, and closing SolidCraft doesn't end it. SolidCraft adds that entry to
+  soon as that app starts, and closing PencilCAD doesn't end it. PencilCAD adds that entry to
   the AI apps it finds ([client configuration](#client-configuration)). To end the process now,
   for example before an update, quit those AI apps completely. To stop it coming back, untick
-  **Preferences > Assistant > Add SolidCraft to AI apps**, then restart the AI apps. This removes
+  **Preferences > Assistant > Add PencilCAD to AI apps**, then restart the AI apps. This removes
   each `solidcraft` entry that runs `solidcraft-cli mcp`, including any other settings in it, such as
   `env`. An entry with another program or other arguments stays. If the process still starts (the
   configuration file could not be written, for instance), delete the entry in that app's
@@ -1346,8 +1346,8 @@ or `config.table` without `reply: "short"` when the full records are needed.
   it returns `{version, commit, mode}` where `mode` is `"app"` when bridged to the desktop window
   and `"headless"` when running in-process. Remember that `solidcraft-cli mcp` without `--connect`
   or `--headless` automatically bridges only while the headless session has no design work yet—if
-  you started creating features before opening SolidCraft (or before turning on **Preferences →
-  Assistant → Agents through MCP → Let AI agents connect**), it stays headless. Start SolidCraft
+  you started creating features before opening PencilCAD (or before turning on **Preferences →
+  Assistant → Agents through MCP → Let AI agents connect**), it stays headless. Start PencilCAD
   first with the setting enabled, or configure explicit `--connect 127.0.0.1:PORT`.
 - **Stale, busy, or timed-out sessions (`running`, `pending`, `cancel`).** Never blindly resend a
   mutating tool call after a client timeout or a `still running:` error:

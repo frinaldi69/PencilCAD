@@ -4,7 +4,7 @@ This report distinguishes evaluation of the complete saved rover, independent ch
 
 ## Native artifact and executors
 
-The saved derivative is [models/SELENE-functional.solidcraft](models/SELENE-functional.solidcraft), **439,883 bytes**, native format **`solidcraft/28`**. Its SHA-256 is:
+The saved derivative is `models/SELENE-functional.solidcraft`, **439,883 bytes**, native format **`solidcraft/28`**. Its SHA-256 is:
 
 ```text
 3bd2bfa1c6336394c4a4208d30b52c80d06658a3bd7ea57cc93b774411d1bd68

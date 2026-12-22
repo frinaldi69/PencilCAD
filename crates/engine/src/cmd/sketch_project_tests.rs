@@ -6591,7 +6591,7 @@ fn a_ray_through_a_hole_opening_projects_its_rim() {
 /// 60 x 80 x 15 block's top face and a spline whose ends lie on two of those projected lines,
 /// redefined onto the midplane between the block's top and bottom: today the spline keeps its
 /// sketch coordinates on the midplane's own origin (the face centre), so it shifts by (30, 40)
-/// and its ends slide along the lines ([T-181](https://tickets.solidcraft.io/t/181), #18260).
+/// and its ends slide along the lines (T-181, #18260).
 #[test]
 fn redefining_a_sketch_onto_a_parallel_plane_keeps_its_points_where_they_were() {
     let mut s = Session::default();

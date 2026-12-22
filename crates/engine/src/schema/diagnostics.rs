@@ -405,11 +405,12 @@ pub(crate) static PROFILE_TESTS: std::sync::Mutex<()> = std::sync::Mutex::new(()
 #[path = "diagnostics_tests.rs"]
 mod tests;
 
-/// File a problem report on tickets.solidcraft.io for the person using SolidCraft, as the report
-/// dialog would: the app gathers system info, the failed operation, the log and a screenshot,
-/// sends them as a draft and opens it in the person's browser to review and file. Ask the person
-/// first. Their design and crash dumps are never sent on an agent's word: asking for them shows
-/// the report dialog for the person to tick them.
+/// File a problem report on the ticket server for the person using the app, as the report dialog
+/// would. PencilCAD has no ticket server, so there it answers with an error. Elsewhere the app
+/// gathers system info, the failed operation, the log and a screenshot, sends them as a draft and
+/// opens it in the person's browser to review and file. Ask the person first. Their design and
+/// crash dumps are never sent on an agent's word: asking for them shows the report dialog for the
+/// person to tick them.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[schemars(deny_unknown_fields)]
 pub struct ReportIssueParams {

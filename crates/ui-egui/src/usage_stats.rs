@@ -29,10 +29,10 @@ use crate::SolveApp;
 use crate::agent_chat::backend::HttpRequest;
 
 /// Where reports go: the one address the app ever posts them to.
-pub const ENDPOINT: &str = "https://metrics.solidcraft.io/v1/report";
+pub const ENDPOINT: &str = "https://metrics.pencilcad.invalid/v1/report";
 
 /// Where Delete my data goes: this followed by the installation id, sent as `DELETE`.
-pub const INSTALL_ENDPOINT: &str = "https://metrics.solidcraft.io/v1/install/";
+pub const INSTALL_ENDPOINT: &str = "https://metrics.pencilcad.invalid/v1/install/";
 
 /// The most deletions waiting to be sent.
 pub const MAX_FORGET: usize = 10;

@@ -1,6 +1,6 @@
 {
-  "name": "SolidCraft",
-  "short_name": "SolidCraft",
+  "name": "PencilCAD",
+  "short_name": "PencilCAD",
   "description": "Open-source parametric CAD built in Rust.",
   "start_url": "./",
   "scope": "./",

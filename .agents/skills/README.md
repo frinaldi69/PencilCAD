@@ -1,10 +1,10 @@
-# Skills for working on SolidCraft
+# Skills for working on PencilCAD
 
 Skills for contributors and their coding assistants: claiming work, writing and watching a pull request, and the rules for each area of the code. Each folder is one skill in the [Agent Skills](https://agentskills.io) format. `AGENTS.md` routes to them.
 
 Coding assistants that read project skills from `.agents/skills/` find them here. `.claude/skills` is a symlink to this folder. On Windows, enable symlinks (Developer Mode, then `git config core.symlinks true`) or point the tool at this folder.
 
-These are not built into the app. The skills for agents that model through SolidCraft's MCP server are in [`skills/`](../../skills/README.md).
+These are not built into the app. The skills for agents that model through PencilCAD's MCP server are in [`skills/`](../../skills/README.md).
 
 | Skill | Loads when the agent |
 |---|---|
@@ -17,7 +17,7 @@ These are not built into the app. The skills for agents that model through Solid
 | [`solidcraft-ground-rules`](solidcraft-ground-rules/SKILL.md) | adds a dependency, asset or wording: independence, licences, attribution, the product name |
 | [`solidcraft-crash-safety`](solidcraft-crash-safety/SKILL.md) | writes non-test Rust, handles hostile input or investigates a crash report |
 | [`solidcraft-commands`](solidcraft-commands/SKILL.md) | adds a command or decides which crate code belongs in |
-| [`solidcraft-layers`](solidcraft-layers/SKILL.md) | decides whether code goes in SolidCraft or solidcore (kernel, ops), or works on kernel or geometry code |
+| [`solidcraft-layers`](solidcraft-layers/SKILL.md) | decides whether code goes in PencilCAD or solidcore (kernel, ops), or works on kernel or geometry code |
 | [`solidcraft-ui`](solidcraft-ui/SKILL.md) | adds a dialog, panel, camera input, icon or colour |
 | [`solidcraft-shared-controls`](solidcraft-shared-controls/SKILL.md) | changes selection, picking, keys or a tool's start and finish, or wants a new option: shared controls, and options in the tool's panel |
 | [`solidcraft-ui-text`](solidcraft-ui-text/SKILL.md) | adds a label, message or translation |

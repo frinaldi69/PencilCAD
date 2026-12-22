@@ -1,6 +1,6 @@
-# A swappable kernel layer in SolidCraft
+# A swappable kernel layer in PencilCAD
 
-Status: approved by the owner in full. He approved phase 1, the seam (§12), on 2026-11-24, and on 2026-11-26 every later phase of §12 as well: "I asked for it". Phase 1 is the kernel interface in SolidCraft, the solidcore adapter behind it, and SolidCraft calling the kernel only through that interface. No second kernel is planned or being built. On 2026-11-28 he amended the body format: "basically if solidcore is deleted it should still work". A body now lives in its own kernel's form, and the record is an exchange format only (§3; the stages are in §12). On 2026-12-07 he amended where maths lives: solidcore is cut into as many crates as we can, the app may use solidcore's kernel-free maths crates directly, and SolidCraft keeps no maths library of its own (§3, "One maths library: solidcore's crates"). The later sections describe what the seam must allow, so that the interface is right the first time; they are not a plan to add another kernel.
+Status: approved by the owner in full. He approved phase 1, the seam (§12), on 2026-11-24, and on 2026-11-26 every later phase of §12 as well: "I asked for it". Phase 1 is the kernel interface in PencilCAD, the solidcore adapter behind it, and PencilCAD calling the kernel only through that interface. No second kernel is planned or being built. On 2026-11-28 he amended the body format: "basically if solidcore is deleted it should still work". A body now lives in its own kernel's form, and the record is an exchange format only (§3; the stages are in §12). On 2026-12-07 he amended where maths lives: solidcore is cut into as many crates as we can, the app may use solidcore's kernel-free maths crates directly, and PencilCAD keeps no maths library of its own (§3, "One maths library: solidcore's crates"). The later sections describe what the seam must allow, so that the interface is right the first time; they are not a plan to add another kernel.
 
 ## Why we're doing this
 
@@ -11,7 +11,7 @@ references across 14 crates. That has three costs:
 - A refactor inside the kernel breaks app code.
 - "Any kernel can plug in" isn't really true yet.
 
-**The goal.** If solidcore were deleted, SolidCraft should still build and run on another
+**The goal.** If solidcore were deleted, PencilCAD should still build and run on another
 kernel. I want high cohesion and low coupling:
 
 - each kernel owns its own bodies;
@@ -21,7 +21,7 @@ kernel. I want high cohesion and low coupling:
 
 - **A stable, versioned kernel contract.** That pushes solidcore to be stable too.
 - **solidcore stands on its own.** It can be tested and refactored without the app in the way.
-- **"Does it run on SolidCraft" becomes real.** A kernel plugs in through an adapter and is tested
+- **"Does it run on PencilCAD" becomes real.** A kernel plugs in through an adapter and is tested
   on the same cases as solidcore.
 - **No conversion on every operation.** A body stays in its own kernel's form.
 
@@ -60,30 +60,30 @@ Later the same day the owner added these requirements:
 
 - the kernel is chosen at compile time: build features decide which kernels are compiled in;
   choosing among them at run time comes later, not now;
-- SolidCraft must use `solidcore-ops` fully, and only through the solidcore adapter.
+- PencilCAD must use `solidcore-ops` fully, and only through the solidcore adapter.
 
 What follows from that:
 
 - **solidcore stays an independent, app-agnostic kernel.** `solidcore-ops` is solidcore's own
-  operations API. It gains no trait, no "backend" and no SolidCraft type. Work this design asks
+  operations API. It gains no trait, no "backend" and no PencilCAD type. Work this design asks
   of solidcore is new app-agnostic operations in `solidcore-ops`. Each one is documented and goes
   in its own `solidcore/` pull request (§10).
 - **Speed and features keep being fixed inside solidcore.** This layer is not a way around
   solidcore's slow cases or missing features. Those are solidcore's to fix, in solidcore, and that
   stays the kernel work's focus. Nothing here moves effort away from it.
-- **SolidCraft owns the interface.** One trait, in `crates/kernel-api`, says what SolidCraft needs
+- **PencilCAD owns the interface.** One trait, in `crates/kernel-api`, says what PencilCAD needs
   from a kernel. `crates/kernel` is the router behind it.
 - **We maintain exactly one adapter: solidcore's.** It adapts `solidcore-ops` to the interface. We
-  write it and keep it in SolidCraft, and it is the default.
-- **SolidCraft carries no compatibility layer for other kernels.** If anyone else wants their
-  kernel in SolidCraft, they write and maintain its adapter to our interface. To count, it must
+  write it and keep it in PencilCAD, and it is the default.
+- **PencilCAD carries no compatibility layer for other kernels.** If anyone else wants their
+  kernel in PencilCAD, they write and maintain its adapter to our interface. To count, it must
   pass our naming gate and an accuracy gate with a tolerance equal to or tighter than solidcore's
   (§8), and it is listed in the kernel support matrix (§8). None is planned.
-- **The solidcore adapter is the only SolidCraft code that depends on solidcore crates.** Since
-  2026-11-28 there is no exception for the record's data types either (§3, §10): SolidCraft must
+- **The solidcore adapter is the only PencilCAD code that depends on solidcore crates.** Since
+  2026-11-28 there is no exception for the record's data types either (§3, §10): PencilCAD must
   build and run with solidcore deleted. `cargo xtask layers` enforces this, as it once kept
   truck inside `crates/kernel`. This also helps solidcore:
-  every call SolidCraft makes goes through `solidcore-ops`, so its public API ends up complete and
+  every call PencilCAD makes goes through `solidcore-ops`, so its public API ends up complete and
   documented, which is what makes solidcore usable as a general kernel.
 - **Kernels are chosen at compile time.** Build features decide which kernels are compiled in.
   solidcore is in every build we ship, and is the only one in them. A build without it still
@@ -99,16 +99,16 @@ Decisions the owner has made. The rest of this document follows them; the open q
 
 | Date | Decision |
 |---|---|
-| 2026-11-24 | **The abstraction is SolidCraft's, not solidcore's.** `solidcore-ops` stays solidcore's own app-agnostic API, and the trait and the router live in SolidCraft (§1). |
-| 2026-11-24 | **SolidCraft uses `solidcore-ops` fully, and only through the solidcore adapter.** In the end state the adapter is the only SolidCraft code that depends on solidcore crates, and `cargo xtask layers` enforces it (§10). |
+| 2026-11-24 | **The abstraction is PencilCAD's, not solidcore's.** `solidcore-ops` stays solidcore's own app-agnostic API, and the trait and the router live in PencilCAD (§1). |
+| 2026-11-24 | **PencilCAD uses `solidcore-ops` fully, and only through the solidcore adapter.** In the end state the adapter is the only PencilCAD code that depends on solidcore crates, and `cargo xtask layers` enforces it (§10). |
 | 2026-11-24 | **Kernels are chosen at compile time, by build features.** Features decide which backends are compiled in. solidcore is always compiled in; every other backend is off by default. The launch-time switch (`SOLIDCRAFT_KERNEL`, `SOLIDCRAFT_KERNEL_ROUTE`, `--kernel`) picks only among the backends compiled in (§8). **Hot swap is not in v1:** changing kernels takes a restart (§11). |
 | 2026-11-24 | **solidcore is the default backend,** and the default path stays byte-identical (§4). |
-| 2026-11-24 | **Build it: phase 1 only.** Phase 1 is the seam: the `crates/kernel-api` trait, `crates/kernel` as the router, the solidcore adapter, and SolidCraft moved to call the kernel only through it, with a check that fails on new direct uses of solidcore outside the adapter. No second kernel (§12). |
-| 2026-11-24 | **We write and maintain the solidcore adapter, and only it.** It adapts `solidcore-ops`, solidcore's own API, and lives in SolidCraft. Anyone else writes and maintains their own kernel's adapter to our interface; it must pass our naming gate and an accuracy gate (tolerance equal to or tighter than solidcore's) and appear in the support matrix (§8). |
+| 2026-11-24 | **Build it: phase 1 only.** Phase 1 is the seam: the `crates/kernel-api` trait, `crates/kernel` as the router, the solidcore adapter, and PencilCAD moved to call the kernel only through it, with a check that fails on new direct uses of solidcore outside the adapter. No second kernel (§12). |
+| 2026-11-24 | **We write and maintain the solidcore adapter, and only it.** It adapts `solidcore-ops`, solidcore's own API, and lives in PencilCAD. Anyone else writes and maintains their own kernel's adapter to our interface; it must pass our naming gate and an accuracy gate (tolerance equal to or tighter than solidcore's) and appear in the support matrix (§8). |
 | 2026-11-24 | **Run-time selection comes later.** In phase 1, build features alone decide which kernels are compiled in, and solidcore is the only one. The launch-time switch, per-operation routes and hot swap described below are later work. This supersedes the launch-time switch in the compile-time decision above. |
 | 2026-11-24 | **STEP stays in solidcore** (§2, §10). |
 | 2026-11-28 | **A body lives in its own kernel's form; the record is an exchange format only.** "Basically if solidcore is deleted it should still work": high cohesion, low coupling. The app holds an opaque handle and talks to a body only through `kernel-api`. Only the composition root names a concrete kernel. Save files stay kernel-neutral. Kernel-specific geometry lives in its kernel, and generic maths in a kernel-neutral crate. This replaces "the record is the body format" in §3 and §10, and answers §13 question 1. The stages are in §12, and the acceptance test is in §3. |
-| 2026-12-07 | **One maths library, solidcore's, cut into crates.** "Create-itize everything we can... then sure have a facade, and let the adapter use whatever the heck it wants." solidcore is split into the planned crates (numerics, base, geom, nurbs, geometry, intersect, brep) behind the `solidcore` facade. App crates may depend directly on the kernel-free ones (numerics, geom, nurbs) for maths. Kernel operations still go through `kernel-api` and the router. The adapter may depend on any solidcore crate. `cad-geom`, `cad-nurbs` and `cad-refusals` fold into solidcore's crates; `cad-values` stays as solidcore's value crate. Geometry maths lives in solidcore, in every app crate, feature crates included, and SolidCraft's `crates/math` and the maths in `crates/geom` move there. This replaces "Generic maths goes in a kernel-neutral crate" and "A feature's maths is the app's" in §3, and narrows the 2026-11-24 rule that only the adapter depends on solidcore crates. |
+| 2026-12-07 | **One maths library, solidcore's, cut into crates.** "Create-itize everything we can... then sure have a facade, and let the adapter use whatever the heck it wants." solidcore is split into the planned crates (numerics, base, geom, nurbs, geometry, intersect, brep) behind the `solidcore` facade. App crates may depend directly on the kernel-free ones (numerics, geom, nurbs) for maths. Kernel operations still go through `kernel-api` and the router. The adapter may depend on any solidcore crate. `cad-geom`, `cad-nurbs` and `cad-refusals` fold into solidcore's crates; `cad-values` stays as solidcore's value crate. Geometry maths lives in solidcore, in every app crate, feature crates included, and PencilCAD's `crates/math` and the maths in `crates/geom` move there. This replaces "Generic maths goes in a kernel-neutral crate" and "A feature's maths is the app's" in §3, and narrows the 2026-11-24 rule that only the adapter depends on solidcore crates. |
 | 2026-11-26 | **Build all of it.** Every later phase of §12 is approved too (steps 6 to 16: smlib onto `solidcore-ops`, the adapter split, sweep and loft in the trait, exchange, measurement, run-time selection and designs recording their kernel). Each step still follows §12's rules. Still no second kernel. |
 
 Contents:
@@ -136,7 +136,7 @@ Contents:
 - **`crates/kernel` (`solidcraft-kernel`) is already the app's kernel boundary.** Its crate doc
   says no solidcore type appears in its public API, "so the kernel can be replaced without
   touching the rest of the workspace".
-- **But it isn't the only door.** Thirteen other SolidCraft crates depend on solidcore crates
+- **But it isn't the only door.** Thirteen other PencilCAD crates depend on solidcore crates
   directly (§10). Two of them, `crates/smlib` and `crates/geom`, reach the kernel crate itself
   through `xtask/solidcore-seam.txt`.
 - **Every operation already runs on the record and comes back as one.** A `Body` *is* its
@@ -158,7 +158,7 @@ Contents:
 |---|---|---|
 | `crates/kernel-api` (`solidcraft-kernel-api`, new) | the `Backend` trait, `OpKind`, `Route`, `Made`, `ExchangeLoss`, `BackendError`, and the neutral input types (profiles, path segments, extents) | the kernel-neutral value-type crate (§3), `solidcore-failure` (a failure's plain data: its code and class, which every kernel names alike, RFC 0024 §14.2) and `thiserror`, never a solidcore crate with a body or a kernel in it. Until stage 5 of §12 it still uses `solidcore-record`'s data types |
 | `crates/kernel` (`solidcraft-kernel`, as now) | the **router**: the same public functions as today, each picking its backend from the route; the `Body` type and its caches of backend forms; the record services' public face | `kernel-api`, and each adapter crate (solidcore's always; the others behind features) |
-| `crates/kernel-solidcore` (new; today's solidcore code in `crates/kernel` and `crates/smlib`, moved) | the solidcore adapter: `impl Backend for Solidcore`, plus every call SolidCraft makes into `solidcore-ops`, `-tess` and `-step` | `kernel-api`, the solidcore crates |
+| `crates/kernel-solidcore` (new; today's solidcore code in `crates/kernel` and `crates/smlib`, moved) | the solidcore adapter: `impl Backend for Solidcore`, plus every call PencilCAD makes into `solidcore-ops`, `-tess` and `-step` | `kernel-api`, the solidcore crates |
 | `crates/kernel-<name>` (only if someone brings another kernel; none is planned) | that kernel's adapter, written and maintained by whoever brings that kernel, not by us | `kernel-api`, that kernel |
 
 ### Why the trait doesn't go in `crates/kernel`
@@ -297,7 +297,7 @@ Each comes later as its own `OpKind`, once v1 is measured:
 What follows is the shape, not the final code; step 2 of §12 settles the details.
 
 ```rust
-/// One kernel, as SolidCraft uses it. Implemented by unit structs (`Solidcore`, and one per
+/// One kernel, as PencilCAD uses it. Implemented by unit structs (`Solidcore`, and one per
 /// other kernel if anyone brings one). The router holds them in a closed enum (§9).
 pub trait Backend: Sized + Send + Sync + 'static {
     /// The backend's own body: built from a record, cached on `Body` (§3), shared by clones.
@@ -374,7 +374,7 @@ Phase 1 has one kernel, so it builds the parts of this shape that the seam needs
 ## 3. Bodies and the exchange format
 
 The owner, 2026-11-28: "basically if solidcore is deleted it should still work". He wants high
-cohesion and low coupling. This section was first written with the record as SolidCraft's body
+cohesion and low coupling. This section was first written with the record as PencilCAD's body
 format. It now says where a body lives, and keeps the record as the exchange format.
 
 ### A body lives in its kernel's own form
@@ -451,7 +451,7 @@ maths in kernel-neutral `cad-*` crates and left a feature's maths in its feature
   implementation each.
 - **All other geometry maths lives in solidcore's crates too.** Vectors and their measures,
   frames, transforms, intervals, splines and their fits: one implementation each, in the solidcore
-  crate whose layer it belongs to ("One maths library" below). SolidCraft keeps no maths library of
+  crate whose layer it belongs to ("One maths library" below). PencilCAD keeps no maths library of
   its own. `crates/math` and the maths in `crates/geom` move into solidcore's crates, and no
   `cad-*` copy sits beside them.
 - **A feature decides; solidcore computes.** A feature crate (`crates/feature-*`) keeps what is
@@ -494,8 +494,8 @@ maths in kernel-neutral `cad-*` crates and left a feature's maths in its feature
 
 The neutral crate is `cad-values`, at `solidcore/crates/cad-values`. Why there, and what it holds:
 
-- **It sits in the solidcore subtree only so the mirror stays whole.** solidcore's own repository
-  builds on its own (`.github/workflows/solidcore-mirror.yml`), and solidcore-record must name the
+- **It sits in the solidcore subtree only so that tree stays whole.** solidcore's own repository
+  builds on its own, and solidcore-record must name the
   same types, so the crate lives where both trees see it. It belongs to no kernel: it depends on
   serde alone, names no solidcore crate, and its name says nothing about solidcore. A build with
   the solidcore crates removed keeps it, as it keeps serde.
@@ -517,7 +517,7 @@ What moves, one landable pull request each, with no path change for any caller:
 3. **Feature data leaves kernel-api; it does not come here.** Feature and product maths is not
    the kernel's (owner, 2026-12-01): sheet development and flat patterns, shaft splines, cams,
    dogbones, weld marks, embossing, hole stacks, tube copes and frame members move out of
-   kernel-api into SolidCraft's feature crates, with their data types. They are not moved into
+   kernel-api into PencilCAD's feature crates, with their data types. They are not moved into
    `cad-values`, which holds only values a kernel itself takes or gives (and the mesh shape),
    and `HeldKernel` gains no feature-level operation: only kernel operations (extrude, revolve,
    booleans, sweep, loft, blends, offsets, queries, tessellation, mass).
@@ -545,7 +545,7 @@ naming corpus on solidcore and through the loopback, the app tests of the crates
 
 The owner, 2026-12-07: "create-itize everything we can... then sure have a facade, and let the
 adapter use whatever the heck it wants." The `cad-*` crates had become a second set of maths
-libraries with SolidCraft's name on them, even though they sit in `solidcore/crates/` today and
+libraries with PencilCAD's name on them, even though they sit in `solidcore/crates/` today and
 solidcore calls them. From now on there is one maths library, solidcore's, cut into crates.
 
 **The cut.** `solidcore-kernel` is split into the crates `solidcore/layers.toml` already plans,
@@ -597,7 +597,7 @@ so `solidcore::<module>::...` paths keep working for anyone who wants one crate.
   `cad-refusals` touches 73 app references in 15 files, which one mechanical pull request
   per crate can carry. Renaming `cad-values` is the one move where the churn outweighs the
   benefit, so it stays.
-- **SolidCraft's own maths crates go.** `crates/math` (about 3,000 lines, "SolidCraft's shared
+- **PencilCAD's own maths crates go.** `crates/math` (about 3,000 lines, "PencilCAD's shared
   maths on plain values") and the maths in `crates/geom` (about 34,000 lines, vectors, planes,
   frames, meshes and their measures) move into the open maths crates where they are plain maths,
   and into the kernel where they read a body. Each move takes the solidcore copy where one exists
@@ -1101,7 +1101,7 @@ check whatever made the body: today's `validity()` and `check_kept`, meaning `Br
 `record_check::agreement`, and solidcore's own check of the record.
 
 - **One judge makes the comparison fair.** A body only its own kernel's checker passes isn't yet
-  a valid SolidCraft body. With one judge, "valid" means the same in every column of §8's table.
+  a valid PencilCAD body. With one judge, "valid" means the same in every column of §8's table.
 - **The default path doesn't change.** It runs the same check on the same record.
 - **A foreign body costs one conversion to check.** It is checked through its solidcore form,
   built once and then kept in the `Body`'s cache. That cost is part of what §8 measures.
@@ -1219,7 +1219,7 @@ results:
    they are already neutral.
 2. **brep-bench** (bmander/brep-bench, Apache-2.0) gets a runner, `solidcraft-kernel --kernel
    <name>`. The runner builds each case through the router, converts the result to the record,
-   and writes STEP with solidcore's STEP writer. That measures a backend as SolidCraft would use it, conversions included, graded by
+   and writes STEP with solidcore's STEP writer. That measures a backend as PencilCAD would use it, conversions included, graded by
    the bench's own closed-form answers.
 3. **The naming corpus** gains `NAMING_CORPUS_KERNEL=<name>`. It builds each design on solidcore
    and on that backend. For each design it reports one of:
@@ -1340,7 +1340,7 @@ On the default path there's no conversion beyond today's.
   and states it in its description. No number is guessed here.
 - **Dependencies.** An alternative kernel brings its own dependency tree (linear-algebra crates
   and the like). Builds with the feature run `cargo deny` and `cargo xtask licences`. A
-  dependency with a licence SolidCraft doesn't accept blocks the adapter.
+  dependency with a licence PencilCAD doesn't accept blocks the adapter.
 - **wasm.** The application builds for wasm (AGENTS.md), so a backend can be routed by default
   only once its feature builds for wasm and passes `cargo xtask web-offline-test`.
 - **Build time.** A feature that isn't selected costs nothing to build. The nightly comparison job
@@ -1350,13 +1350,13 @@ On the default path there's no conversion beyond today's.
 
 ## 10. solidcore only through ops, only through the adapter
 
-The owner's rule: SolidCraft uses `solidcore-ops` fully, and **only** through the solidcore
+The owner's rule: PencilCAD uses `solidcore-ops` fully, and **only** through the solidcore
 adapter. This section is the inventory of what reaches into solidcore today, the plan for each
 item, and how the rule is enforced.
 
 ### Dependency edges today (Cargo.toml, `origin/main`)
 
-| SolidCraft crate | solidcore crates |
+| PencilCAD crate | solidcore crates |
 |---|---|
 | `crates/kernel` | record, ops, tess, step |
 | `crates/smlib` | **solidcore** (the kernel crate, via `xtask/solidcore-seam.txt`), record, ops |
@@ -1371,7 +1371,7 @@ item, and how the rule is enforced.
 | `crates/dynamics`, `apps/solidcraft-cli` | record |
 | `tools/bench/tess` (path dependency) | record, ops, tess |
 
-`xtask/solidcore-public.txt` currently lets SolidCraft use `-ops`, `-tess`, `-record`, `-step`
+`xtask/solidcore-public.txt` currently lets PencilCAD use `-ops`, `-tess`, `-record`, `-step`
 (until RFC 0003 1.6) and `-cadir` (`crates/cadmpeg` only, the cadmpeg boundary of RFC 0021 §3.2) directly. The seam list has two lines:
 `crates/smlib -> solidcore` and `crates/geom -> solidcore`.
 
@@ -1431,7 +1431,7 @@ engine. They are all solidcore-adapter code or tests, so they move with it.
 | io `lib.rs` test | `Unshaped`, `ShapeLimit` | the same |
 | doc `eval.rs` (fields, `gpu_plan_at`, `refined_display`), `gpu_plan.rs:gpu_plan` | `TessPlan` type | take the type from `crates/kernel`'s re-export |
 | ui-egui `display_lod.rs`, `viewport.rs:drawn_plan`, `wireframe_highlight_plan` | `TessPlan` type | the same |
-| viewport `scene.rs`, `raster.rs` (test); viewport-gpu `lib.rs:face_surface`, `view.rs` (about 19 sites), `gpu_cull.rs`, `capture.rs`, tests; gpu tests | `Mesh`, `TessPlan`, `FacePlan`, `EvalCurve`, `EvalSurface`, `simplify::Level`, `PoleNode`, `PoleRule` | these are **shared crates**, used by other front ends and allowed solidcore by `docs/architecture.md`. They can't depend on SolidCraft's adapter. Proposal: they keep `solidcore-tess` as the **display-format exception** (display data, and the display-only plan evaluator that solidcore's layers.md §3 allows); see §13, question 2 |
+| viewport `scene.rs`, `raster.rs` (test); viewport-gpu `lib.rs:face_surface`, `view.rs` (about 19 sites), `gpu_cull.rs`, `capture.rs`, tests; gpu tests | `Mesh`, `TessPlan`, `FacePlan`, `EvalCurve`, `EvalSurface`, `simplify::Level`, `PoleNode`, `PoleRule` | these are **shared crates**, used by other front ends and allowed solidcore by `docs/architecture.md`. They can't depend on PencilCAD's adapter. Proposal: they keep `solidcore-tess` as the **display-format exception** (display data, and the display-only plan evaluator that solidcore's layers.md §3 allows); see §13, question 2 |
 | tools/bench `tess/src/main.rs:main` | `plan`, `MeshTolerance::{display_of, export_of}` | a tool, not app code: it goes through `crates/kernel`, or is listed as a tool exception |
 
 #### File formats (`solidcore-step`, `-cadir`, the record's STEP and native modules)
@@ -1502,7 +1502,7 @@ kernel-neutral crate (§3), and its body types (`brep::*`, `history::*`) are rea
     the exchange format only (§3).
   - `solidcore-record` forbids maths (its `lib.rs` bans sqrt, trig and solves), so using it
     computes nothing below ops.
-  - Moving about 2,700 lines to a SolidCraft copy would make a second implementation of one job.
+  - Moving about 2,700 lines to a PencilCAD copy would make a second implementation of one job.
   - Not allowed outside the adapter: the record's file-format modules, `solidcore_record::step`
     (the STEP parser) and `solidcore_record::native` (encode and decode). Those are import and
     export, so they belong in the adapter.
@@ -1611,7 +1611,7 @@ stage 5 is open-ended.
    glue, ui-egui, the MCP and CLI front ends, and so on). Each switches its `use` lines to
    `crates/kernel` and, once a crate has no direct use left, drops its `solidcore-ops` and
    `solidcore-tess` dependencies. Each is the same functions under new paths.
-5. **The check, last.** `cargo xtask layers` fails when a SolidCraft crate other than the adapter
+5. **The check, last.** `cargo xtask layers` fails when a PencilCAD crate other than the adapter
    (`crates/kernel`, `crates/smlib`) depends on a solidcore crate other than `solidcore-record`,
    apart from the listed exceptions of the later phases (geom, the shared display crates), each
    with its reason, in a list that only shrinks.
@@ -1706,7 +1706,7 @@ through ops", which makes `solidcore-ops` a complete, documented API.
 - **Kernels that move fast.** Each adapter pins a commit. The kernel's version and source digest
   go into cache keys and design files, so upgrading rebuilds rather than mixing results.
 - **wasm.** No backend is routed by default until its feature builds and runs for wasm.
-- **Cancellation.** solidcore honours SolidCraft's stop token inside a call; an alternative kernel
+- **Cancellation.** solidcore honours PencilCAD's stop token inside a call; an alternative kernel
   may not. Long operations stay on solidcore until a backend can be stopped.
 - **The size of §10.** Steps 4 to 9 touch many crates. Each pull request is mechanical and
   checked byte-identical, but together they are the bulk of the series.
@@ -1750,7 +1750,7 @@ others matter only if someone brings another kernel.
 
    **The record as the neutral format, allowed everywhere.** `solidcore-record` is solidcore's
    data crate, not its kernel. The recommendation is to use it as the exchange format and allow
-   its data types in every crate (§10): it computes nothing, and a SolidCraft copy would be a
+   its data types in every crate (§10): it computes nothing, and a PencilCAD copy would be a
    second implementation. Is that within "only the adapter depends on solidcore crates", or
    should every crate take the record types through `kernel-api` re-exports? That would be about
    2,700 mechanical line changes.
@@ -1762,7 +1762,7 @@ others matter only if someone brings another kernel.
 
    - **What CADIR carries.** It holds exact geometry on STEP's topology conventions: analytic and
      NURBS carriers, in millimetres and radians, with per-vertex and per-edge tolerances and a
-     document linear tolerance. Bodies carry a name, and entities carry ids. SolidCraft already
+     document linear tolerance. Bodies carry a name, and entities carry ids. PencilCAD already
      reads and writes it (`solidcore-cadir`, used by `crates/io`).
    - **What a record → CADIR → record round trip loses,** per `solidcore-cadir`'s own
      documentation:
@@ -1801,7 +1801,7 @@ others matter only if someone brings another kernel.
    for its `TessPlan`, so viewport and viewport-gpu name no solidcore crate. A registered kernel
    gives a plan through `HeldBody::display_plan`; one that gives none is drawn from its mesh.
 3. **Licence review for third-party kernels.** Each kernel gets a licence and provenance review
-   before its adapter, covering its test kits and generated test suites. SolidCraft takes no
+   before its adapter, covering its test kits and generated test suites. PencilCAD takes no
    GPL/LGPL code and doesn't read it, and a test kit derived from an LGPL kernel's suites
    disqualifies that kernel or that part of it. Who signs off on the review?
 4. **Per-operation routing and "one implementation per job".** solidcore's rule is one

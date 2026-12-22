@@ -1211,7 +1211,7 @@ impl Worker {
 
     /// One MCP request to the server; its `result`.
     fn mcp_call(&mut self, method: &str, params: Value) -> Result<Value, String> {
-        let Some(m) = self.mcp.as_ref() else { return Err("no SolidCraft tools in this session".into()) };
+        let Some(m) = self.mcp.as_ref() else { return Err("no PencilCAD tools in this session".into()) };
         self.next += 1;
         let id = self.next;
         m.send(&json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}));
@@ -1234,9 +1234,9 @@ impl Worker {
                     }
                     return Ok(v.get("result").cloned().unwrap_or(Value::Null));
                 }
-                Ok(FromAgent::Exited(_)) => return Err("the SolidCraft tools stopped".into()),
+                Ok(FromAgent::Exited(_)) => return Err("the PencilCAD tools stopped".into()),
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) if std::time::Instant::now() < deadline => {}
-                Err(_) => return Err("the SolidCraft tools did not answer".into()),
+                Err(_) => return Err("the PencilCAD tools did not answer".into()),
             }
         }
     }
@@ -4760,7 +4760,7 @@ mod tests {
         assert_eq!(bodies[1]["input"][3], call);
         assert_eq!(
             bodies[1]["input"][4],
-            json!({"type": "function_call_output", "call_id": "call_1", "output": "no SolidCraft tools in this session"})
+            json!({"type": "function_call_output", "call_id": "call_1", "output": "no PencilCAD tools in this session"})
         );
         let events: Vec<_> = rx.try_iter().collect();
         assert!(events.iter().any(|event| matches!(event, Event::Text { text, .. } if text == "Done")));

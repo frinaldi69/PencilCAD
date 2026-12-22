@@ -1,6 +1,6 @@
 ---
 name: solidcraft-modernize
-description: "Use when bringing an old SolidCraft pull request up to date: rebase it, check that its idea still fits current main, and decide honestly whether to keep it, rework it or close it."
+description: "Use when bringing an old PencilCAD pull request up to date: rebase it, check that its idea still fits current main, and decide honestly whether to keep it, rework it or close it."
 ---
 
 # Bringing an old pull request up to date

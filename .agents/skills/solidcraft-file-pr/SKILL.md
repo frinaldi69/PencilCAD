@@ -1,6 +1,6 @@
 ---
 name: solidcraft-file-pr
-description: "Use when opening or updating a SolidCraft pull request: the title, the body, the template lines the PR checks read, and the screenshots a UI change needs."
+description: "Use when opening or updating a PencilCAD pull request: the title, the body, the template lines the PR checks read, and the screenshots a UI change needs."
 ---
 
 # Filing a pull request
