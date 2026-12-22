@@ -106,7 +106,10 @@ jobs:
           apps/solidcraft-ios/xcode/build.sh "$SDK" app 2>&1 | tee build.log
       - name: Start it in an iPad simulator
         if: inputs.sdk == 'iphonesimulator'
-        run: apps/solidcraft-ios/xcode/try-simulator.sh shots
+        run: |
+          # So that iOS shows its own keyboard.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          apps/solidcraft-ios/xcode/try-simulator.sh shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.sdk == 'iphonesimulator' && !cancelled()
         with:
@@ -119,7 +122,7 @@ jobs:
         if: inputs.sdk == 'iphonesimulator' && !cancelled()
         run: |
           for picture in shots/*.png; do
-            sips -Z 1200 -s format jpeg -s formatOptions 50 "$picture" --out small.jpg >/dev/null
+            sips -Z 1210 -s format jpeg -s formatOptions 70 "$picture" --out small.jpg >/dev/null
             echo "picture $(basename "$picture" .png)"
             base64 -b 2000 -i small.jpg
             echo "end of picture"

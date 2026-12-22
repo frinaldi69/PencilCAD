@@ -1,0 +1,127 @@
+// Uses the app in the simulator as a person's fingers would, and takes a picture after each step for
+// someone to look at (try-simulator.sh). It checks only that the app stays up. The app draws its
+// whole interface itself, so UIKit knows none of its buttons: they are found by their places on an
+// 11-inch iPad held sideways, 1210 x 834 points.
+
+import UIKit
+import XCTest
+
+final class Fingers: XCTestCase {
+    @MainActor private lazy var app = XCUIApplication()
+    private let environment = ProcessInfo.processInfo.environment
+    private var pictures = 0
+
+    @MainActor private func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
+    }
+
+    @MainActor private func tap(_ x: CGFloat, _ y: CGFloat) {
+        at(x, y).tap()
+        Thread.sleep(forTimeInterval: 0.7)
+    }
+
+    @MainActor private func drag(_ x: CGFloat, _ y: CGFloat, _ toX: CGFloat, _ toY: CGFloat) {
+        at(x, y).press(forDuration: 0.02, thenDragTo: at(toX, toY))
+    }
+
+    /// Beside the design, where a tap closes a menu.
+    @MainActor private func tapNothing() {
+        tap(330, 700)
+    }
+
+    /// Where a simulator's program may write: in the Mac's own folders.
+    private func write(_ data: Data?, _ name: String) {
+        guard let folder = environment["PICTURES"] else { return }
+        try? data?.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name))
+    }
+
+    @MainActor private func picture(_ name: String) {
+        Thread.sleep(forTimeInterval: 1.5)
+        pictures += 1
+        // Drawn again, since the picture itself lies on its side.
+        let screen = XCUIScreen.main.screenshot().image
+        let upright = UIGraphicsImageRenderer(size: screen.size).pngData { _ in screen.draw(at: .zero) }
+        write(upright, String(format: "finger-%02d-%@.png", pictures, name))
+        XCTAssertEqual(app.state, .runningForeground, "the app is gone at \(name)")
+    }
+
+    /// Presses the first of these buttons that iOS shows, in its own dialogs and keyboard.
+    @MainActor private func press(_ names: [String], in place: XCUIElement) {
+        for name in names {
+            let button = place.buttons[name].firstMatch
+            if button.waitForExistence(timeout: 3) {
+                button.tap()
+                return
+            }
+        }
+        write(Data(app.debugDescription.utf8), String(format: "finger-%02d-has-no-%@.txt", pictures, names[0]))
+    }
+
+    @MainActor func testFingers() {
+        continueAfterFailure = true
+        app.launchArguments = [environment["PART"]].compactMap { $0 }
+        app.launch()
+        Thread.sleep(forTimeInterval: 10)
+        picture("upright")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        picture("sideways")
+
+        // A STEP file: the options, then the part, turned and picked.
+        tap(753, 529)
+        Thread.sleep(forTimeInterval: 10)
+        picture("part")
+        tap(737, 466)
+        picture("tap")
+        tapNothing()
+        app.pinch(withScale: 2, velocity: 1.5)
+        picture("pinch")
+        drag(330, 700, 480, 620)
+        picture("turn")
+        at(605, 440).press(forDuration: 1)
+        picture("hold")
+        tapNothing()
+        app.twoFingerTap()
+        picture("two-fingers")
+        tapNothing()
+        tap(281, 214)
+        picture("browser-folded")
+        tap(24, 214)
+
+        // A design of its own: File > New Design, a rectangle on the ground, extruded.
+        tap(155, 49)
+        picture("file-menu")
+        tap(239, 84)
+        tap(143, 128)
+        tap(680, 440)
+        picture("sketch")
+        tap(184, 122)
+        drag(520, 380, 700, 520)
+        picture("rectangle")
+        tap(1078, 128)
+        tap(216, 122)
+        picture("extrude")
+        tap(1110, 580)
+        picture("number-pad")
+        tap(1067, 343)
+        tap(1067, 295)
+        picture("25")
+        tap(1151, 487)
+        press(["Continue"], in: app)
+        picture("keyboard")
+        press(["Return", "return", "Done"], in: app.keyboards.firstMatch)
+        picture("body")
+
+        // iOS's own file dialogs.
+        tap(155, 49)
+        tap(239, 335)
+        picture("save-dialog")
+        press(["Move", "Save", "Export"], in: app)
+        picture("saved")
+        tap(155, 49)
+        tap(239, 234)
+        picture("open-dialog")
+        press(["Cancel", "Close"], in: app)
+        XCUIDevice.shared.orientation = .portrait
+        picture("upright-again")
+    }
+}

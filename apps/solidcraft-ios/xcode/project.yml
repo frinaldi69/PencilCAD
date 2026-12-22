@@ -48,4 +48,20 @@ targets:
         CODE_SIGN_IDENTITY: ""
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
-    scheme: {}
+    scheme:
+      testTargets: [Fingers]
+  # Uses the app in the simulator (try-simulator.sh). A simulator asks for no one's certificate.
+  Fingers:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Fingers.swift]
+    dependencies:
+      - target: PencilCAD
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.frinaldi69.pencilcad.fingers
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "2"
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: NO

@@ -102,8 +102,9 @@ impl App {
         let pipelines = cc.wgpu_render_state.as_ref().and_then(|rs| start_pipelines(&mut solve, rs, &ctx));
         prefs::apply_new_design(&mut solve);
         // Files named when the app starts, as on the desktop. Only a simulator can name them
-        // (`xcode/try-simulator.sh`): iOS starts an app without arguments.
-        let files: Vec<String> = std::env::args_os().skip(1).filter_map(|file| file.into_string().ok()).collect();
+        // (`xcode/try-simulator.sh`): iOS starts an app without arguments, and Xcode adds its own.
+        let files: Vec<String> =
+            std::env::args_os().skip(1).filter_map(|file| file.into_string().ok()).filter(|file| std::path::Path::new(file).is_file()).collect();
         if solve.preferences.home_on_launch(!files.is_empty(), false, false) {
             let revision = solve.session.revision;
             solve.home.show(revision);

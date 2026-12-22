@@ -1,38 +1,36 @@
 #!/bin/sh
-# Starts the simulator build on an 11-inch iPad, first as it comes and then with a STEP file to open,
-# and fails when it does not stay up. Pictures of the screen and the app's log go into the folder
-# given.
+# Starts the simulator build on an 11-inch iPad and fails when it does not stay up, then uses it as
+# fingers would (Fingers.swift). Pictures of the screen and the app's log go into the folder given.
 set -eu
 out=${1:?usage: try-simulator.sh <folder>}
 mkdir -p "$out"
+out=$(cd "$out" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-app="$here/build/derived/Build/Products/Release-iphonesimulator/PencilCAD.app"
+products="$here/build/derived/Build/Products"
 bundle=io.github.frinaldi69.pencilcad
+part=$(cd "$here/../../../crates/kernel-solidcore/tests/fixtures" && pwd)/nist_ctc_01_asme1_rd.stp
 
 device=$(xcrun simctl list devices available | grep -E 'iPad Pro 11|iPad Pro \(11|iPad Air 11' | head -1 | grep -oE '[0-9A-F-]{36}')
 xcrun simctl boot "$device" || true
 xcrun simctl bootstatus "$device" -b
-xcrun simctl install "$device" "$app"
-documents="$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents"
-mkdir -p "$documents"
-cp "$here/../../../crates/kernel-solidcore/tests/fixtures/nist_ctc_01_asme1_rd.stp" "$documents/part.stp"
+xcrun simctl install "$device" "$products/Release-iphonesimulator/PencilCAD.app"
+pid=$(xcrun simctl launch --stdout="$out/stdout.txt" --stderr="$out/stderr.txt" "$device" "$bundle" | awk '{print $NF}')
+for at in 20 40; do
+    sleep 20
+    xcrun simctl io "$device" screenshot "$out/start-$at.png"
+done
+tail -40 "$out/stderr.txt" || true
+failed=0
+# A simulator app is an ordinary process of the Mac.
+kill -0 "$pid" || { echo "PencilCAD is not running any more" >&2; failed=1; }
 
-# start <name> [file]: a new start of the app, and pictures of it after 20 and 40 seconds.
-start() {
-    name=$1; shift
-    pid=$(xcrun simctl launch --terminate-running-process --stdout="$PWD/$out/$name.stdout.txt" \
-        --stderr="$PWD/$out/$name.stderr.txt" "$device" "$bundle" "$@" | awk '{print $NF}')
-    for at in 20 40; do
-        sleep 20
-        xcrun simctl io "$device" screenshot "$out/$name-$at.png"
-    done
-    tail -40 "$out/$name.stderr.txt" || true
-    # A simulator app is an ordinary process of the Mac.
-    kill -0 "$pid" || { echo "PencilCAD is not running any more ($name)" >&2; stopped=1; }
-}
-stopped=0
-start plain
-start step "$documents/part.stp"
+if [ "$failed" = 0 ]; then
+    TEST_RUNNER_PICTURES="$out" TEST_RUNNER_PART="$part" xcodebuild test-without-building \
+        -xctestrun "$(ls "$products"/*.xctestrun)" -destination "id=$device" -resultBundlePath "$here/build/fingers.xcresult" || failed=1
+    echo 'What the app wrote where a person can find it:'
+    find "$HOME/Library/Developer/CoreSimulator/Devices/$device/data" -name '*.sc' -exec ls -l {} + || true
+fi
+documents="$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents"
 cp "$documents"/*.txt "$out"/ 2>/dev/null || true
 cp ~/Library/Logs/DiagnosticReports/PencilCAD*.ips "$out"/ 2>/dev/null || true
-if [ "$stopped" = 1 ]; then cat "$out"/*.txt >&2; exit 1; fi
+if [ "$failed" = 1 ]; then cat "$out"/*.txt >&2; exit 1; fi

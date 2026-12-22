@@ -15,6 +15,11 @@ unsigned `.ipa` for a few days, to sign while installing (Sideloadly, AltStore).
 It compiles the library on Linux (`build.sh iphoneos rust`, which needs only clang there) and links
 the app on a Mac (`build.sh iphoneos app`), since GitHub's Macs are few and slow.
 
+`apps/solidcraft-ios/xcode/try-simulator.sh <folder>` starts the simulator build on an 11-inch iPad and
+uses it as fingers would (`xcode/Fingers.swift`): a STEP file, the gestures, a sketch and an extrusion,
+the keyboard, iOS's file dialogs. It leaves a picture of each step in the folder; the workflow prints
+them in its log too. Nothing can play an Apple Pencil there.
+
 Use the iOS 26 SDK: an app built with the iOS 27 SDK has to use UIKit scenes, which winit 0.30 does
 not.
 
