@@ -1,12 +1,13 @@
 //! Open, save and folder dialogs with iOS's own document picker, for `Services`' file pickers.
 //!
 //! - Open works in place: the app reads and saves the picked file itself, in iCloud Drive or
-//!   another app's folder too. The system grants each picked file to this run of the app; the grant is
-//!   kept until the app ends, so Save and a later reload go through.
+//!   another app's folder too. The system grants each picked file to this run of the app; a bookmark
+//!   of it brings the grant back in the next ones (`solidcraft_bookmarks`), for the recent designs and
+//!   linked files.
 //! - iOS has no dialog that only names a new file: its export dialog places a file that exists. So
 //!   a save hands it an empty file of the right name, and the app then writes the real one there.
 
-#![allow(unsafe_code)] // UIKit's delegate protocol and the grant calls have no safe API.
+#![allow(unsafe_code)] // UIKit's delegate protocol has no safe API.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -41,24 +42,11 @@ fn give(answer: &SharedAnswer, paths: Vec<String>) {
     }
 }
 
-thread_local! {
-    /// The picked files and folders this run was granted, kept so their grants last.
-    static GRANTED: RefCell<Vec<Retained<NSURL>>> = const { RefCell::new(Vec::new()) };
-}
-
-/// Take the grant that comes with a picked address and answer with its path.
+/// Take the grant that comes with a picked address, for the next runs too, and answer with its path.
 fn granted_path(url: Retained<NSURL>) -> Option<String> {
-    let path = url.path()?.to_string();
-    GRANTED.with_borrow_mut(|granted| {
-        // The same file picked again is granted already.
-        if !granted.contains(&url) {
-            // SAFETY: a plain method of a live NSURL. `false` means the file needs no grant (it is
-            // in the app's own folder); a refused one fails when it is read, with the system's reason.
-            unsafe { url.startAccessingSecurityScopedResource() };
-            granted.push(url);
-        }
-    });
-    Some(path)
+    let path = solidcraft_bookmarks::granted(url)?;
+    solidcraft_bookmarks::remember(&path);
+    Some(path.to_string_lossy().into_owned())
 }
 
 define_class!(

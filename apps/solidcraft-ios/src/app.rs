@@ -6,7 +6,7 @@ use solidcraft_engine::Session;
 use solidcraft_ui_egui::starting::{Poll, Worker};
 use solidcraft_ui_egui::{Services, SolveApp, WgpuBuilt, fonts, gpu, prefs};
 
-use crate::{hover::Hover, keyboard::Keyboard, paths, pickers, winit_pointers::WinitPointers};
+use crate::{container, hover::Hover, keyboard::Keyboard, paths, pickers, winit_pointers::WinitPointers};
 
 /// The scene's depth and stencil buffers, as on the desktop.
 const DEPTH_BITS: u8 = 24;
@@ -27,6 +27,9 @@ struct App {
 pub fn run() -> eframe::Result {
     // The command families that live in crates of their own, before the first command lookup.
     solidcraft_engine_app::install();
+    // Before the settings are read: the recent designs in them are found and get their access back.
+    container::follow();
+    solidcraft_bookmarks::init(paths::settings().map(|dir| dir.join("bookmarks")));
     solidcraft_engine::io::set_source_commit(env!("SOLIDCRAFT_COMMIT"));
     solidcraft_ui_egui::help::set_build(env!("SOLIDCRAFT_SHORT_COMMIT"), env!("SOLIDCRAFT_BUILD_DATE"));
     solidcraft_engine::kernel::start();

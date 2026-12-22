@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 /// The app's container.
-fn home() -> Option<PathBuf> {
+pub fn home() -> Option<PathBuf> {
     std::env::var_os("HOME").filter(|h| !h.is_empty()).map(PathBuf::from)
 }
 

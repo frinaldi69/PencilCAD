@@ -33,8 +33,9 @@ What differs from the desktop app, all under `target_os = "ios"`:
 - The interface stays inside the screen's safe area. When the keyboard would cover the field being
   typed in, all of it moves up by as much as that field needs (`src/keyboard.rs`).
 - Files go through iOS's document picker (`src/pickers.rs`). A file picked outside the app's folder is
-  written in place, with no backup beside it, since iOS grants that one file only. It has to be picked
-  again after the app restarts.
+  written in place, with no backup beside it, since iOS grants that one file only. A bookmark keeps the
+  grant for the next runs (`crates/bookmarks`, as in the Mac App Store build), so a recent design opens
+  again. A design's linked files there need a pick of their own, or of the folder they are in.
 - Not there: plugins (they need executable memory), TypeScript scripts (no QuickJS bindings), and
   whatever starts another program: slicers, agent processes, the updater, a second window.
 - `Documents/PencilCAD error report.txt` holds the message of the last crash the app saw itself.
