@@ -41,6 +41,8 @@ The iPad app reads winit's touches through the desktop app's reader. winit gives
   - A pen or a finger held still right-clicks when it lifts, where elsewhere it opens Select Other, which the menu has too. In a dialog that wants a pick it still opens Select Other. A tool keeps the pen's hold as its click.
   - Without a pen, one finger is the tool's pointer. In a dialog it picks with taps and drags handles, and a drag anywhere else turns the view.
   - A finger's taps add to the selection and take out of it, as a pen's do, since nothing holds Shift.
+  - A finger that slides on a list whose rows take the drags (the Browser, the History) scrolls it, and a flicked list runs on (`ui_kit::finger_scroll`). Held still first, the finger drags the row; the pen does at once.
+  - A finger clicks as long as it slides no further than a pen may, and a tap near the last one is a second tap in the same place.
   - What is small (vertices, edges, curves, constraints, values, handles, buttons) is taken from further away than with a mouse, by a pen and more so by a finger, and looks the same (`tablet_input::reach`). A pick widens in steps, so what lies right under the tip still comes first.
 - Mouse behaviour is the same as before. egui's events for the mouse are untouched.
 

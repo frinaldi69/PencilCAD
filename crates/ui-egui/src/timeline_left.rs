@@ -1023,6 +1023,7 @@ pub(crate) fn vertical_features(app: &mut SolveApp, ui: &mut egui::Ui, names: bo
     {
         crate::ui_kit::held_drag_scroll(ui, p, true);
     }
+    crate::ui_kit::finger_scroll(ui, true);
     // The marker dropped where it already is needs no bar: the marker shows the spot.
     if let (Some(active), Some(pointer)) = (drag.as_ref(), pointer)
         && among_features(pointer.y)

@@ -13,6 +13,9 @@
 //!   nothing. The two tapped together are a right-click between them.
 //! - One finger already on the screen as the pen lands is the hand that holds it: it is left out
 //!   until it lifts. (One that lands while the pen is down is Pencil mode's palm, `pencil`.)
+//! - A finger that slides on a list whose rows take the drags (the Browser, the History) scrolls it,
+//!   as a finger does everywhere on a tablet, and the list runs on when it is flicked. Held still
+//!   first, the finger drags the row; so does the pen at once.
 //!
 //! What is small on the screen is also easier to hit than with a mouse, and looks the same: see
 //! [`reach`].
@@ -20,16 +23,31 @@
 use std::cell::Cell;
 use std::collections::VecDeque;
 
-use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, TouchDeviceId, TouchId, TouchPhase, vec2};
+use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, TouchDeviceId, TouchId, TouchPhase, Vec2, vec2};
 
 use crate::input_sources::{MAX_CONTACTS, Phase, PointerEvent, PointerFrame, Source};
+use crate::ui_kit::{LongList, long_list_at, scroll_long_list};
 
-/// How far a finger may slide and still be held still, in points: a fingertip rolls as it lands.
-const STILL: f32 = 12.0;
+/// How far a finger may slide and still be held still, and click, in points: a fingertip rolls as it
+/// lands and lifts. The pen's distance (`input_sources::PEN_CLICK_DIST`).
+const STILL: f32 = crate::input_sources::PEN_CLICK_DIST;
 /// The longest time between two fingers' landings that makes one gesture of them, in seconds.
 const TOGETHER: f64 = 0.35;
 /// The longest a two-finger tap lasts, from the first landing to the last lift, in seconds.
 const TAP: f64 = 0.5;
+/// How far from a finger's tap the next one may land and be a second tap there, in points.
+const BESIDE_IT: f32 = 20.0;
+/// The longest between two taps that make a double one, in seconds: a finger is slower than a mouse.
+const TWICE: f64 = 0.4;
+/// How long a finger may rest on a row before it slides and still scroll the list, in seconds.
+const REST: f64 = 0.4;
+/// How long a slide's speed takes to be what the finger's is, in seconds: a moment's jitter as the
+/// finger lifts doesn't throw the list.
+const STEADY: f64 = 0.05;
+/// How fast a flicked list slows down (iOS's own rate, a second), and how slow it stops, in points a
+/// second.
+const FRICTION: f32 = 2.0;
+const STOPS: f32 = 20.0;
 /// [`reach`] for a pen, whose tip shakes a little and hides nothing.
 const PEN_REACH: f32 = 1.4;
 /// [`reach`] for a finger, which covers what it points at.
@@ -57,6 +75,24 @@ struct Finger {
     since: f64,
     /// It hasn't slid since it landed.
     still: bool,
+    /// From where it is to where egui is told it is: a second tap is where the first was.
+    aside: Vec2,
+    /// The list it landed on, until it slides.
+    list: Option<LongList>,
+}
+
+/// A list that a finger scrolls, or that runs on after it.
+#[derive(Clone, Copy, Debug)]
+struct Slide {
+    list: LongList,
+    /// The finger, until it lifts.
+    finger: Option<i64>,
+    /// How far the rows are to go in this frame.
+    by: f32,
+    /// In points a second.
+    speed: f32,
+    /// When the finger last moved, by its own clock, or the list since it lifted, by the frames'.
+    at: Option<f64>,
 }
 
 /// Two fingers that landed together and may still be a tap.
@@ -78,6 +114,13 @@ pub struct TabletInput {
     /// Fingers left out until they lift: the hand that holds the pen.
     hands: Vec<i64>,
     pair: Option<Pair>,
+    /// Where and when a finger last tapped.
+    tapped: Option<(Pos2, f64)>,
+    slide: Option<Slide>,
+    /// The list that a finger lands on in this frame.
+    landed_on: Option<LongList>,
+    /// What egui has under the pointer is dragged already, from the press on.
+    dragging: bool,
     /// What the next frames get: a right-click, a step a frame as a mouse makes it, and after a
     /// lift that nothing points any more. (The interface looks for the pointer where a press ends
     /// in the frame it ends in.)
@@ -121,11 +164,18 @@ impl TabletInput {
         let at = raw.events.iter().position(of_a_touch).unwrap_or(raw.events.len());
         raw.events.retain(|e| !of_a_touch(e));
         let at = at.min(raw.events.len());
+        let landing = frame.events.iter().find(|e| e.source == Source::Touch && e.phase == Phase::Down);
+        self.landed_on = landing.and_then(|e| long_list_at(ctx, e.sample.pos));
+        self.dragging = ctx.dragged_id().is_some();
         let made = self.events(frame, modifiers);
         raw.events.splice(at..at, made);
+        self.run_list(ctx, raw.time.unwrap_or_else(|| ctx.input(|i| i.time + f64::from(i.predicted_dt))));
         if reach() == 1.0 {
             // Until a pen shows, what is drawn is ready for a finger.
             REACH.with(|reach| reach.set(FINGER_REACH));
+        }
+        if ctx.options(|o| (o.input_options.max_click_dist, o.input_options.max_double_click_delay)) != (STILL, TWICE) {
+            ctx.options_mut(|o| (o.input_options.max_click_dist, o.input_options.max_double_click_delay) = (STILL, TWICE));
         }
         let radius = WIDGET_RADIUS * reach();
         if ctx.global_style().interaction.interact_radius != radius {
@@ -135,6 +185,24 @@ impl TabletInput {
             ctx.request_repaint();
         }
         std::mem::take(&mut self.took_back)
+    }
+
+    /// Move the list under the finger, or the one that runs on after it.
+    fn run_list(&mut self, ctx: &egui::Context, now: f64) {
+        let Some(slide) = &mut self.slide else { return };
+        let runs = slide.finger.is_none();
+        if runs {
+            let passed = slide.at.map_or(0.0, |at| (now - at).clamp(0.0, 0.1)) as f32;
+            slide.at = Some(now);
+            slide.by += slide.speed * passed;
+            slide.speed *= (-FRICTION * passed).exp();
+        }
+        let there = scroll_long_list(ctx, slide.list, std::mem::take(&mut slide.by));
+        if !there || (runs && slide.speed.abs() < STOPS) {
+            self.slide = None;
+        } else if runs {
+            ctx.request_repaint();
+        }
     }
 
     /// Right-click at `pos` from the next frame on.
@@ -177,6 +245,7 @@ impl TabletInput {
                     give_up(pos, modifiers, out);
                 }
                 self.pair = None;
+                self.slide = None;
                 self.take_pointer(modifiers, out);
                 if let [hand] = self.fingers.as_slice() {
                     out.push(touch(hand.id, TouchPhase::Cancel, hand.at, None));
@@ -223,6 +292,37 @@ impl TabletInput {
         }
     }
 
+    /// A finger went from `before` to where it is: the list it slides on goes with it, or else the
+    /// pointer it has.
+    fn moved(&mut self, finger: Finger, before: Pos2, now: f64, modifiers: Modifiers, out: &mut Vec<Event>) {
+        let along = |list: LongList, way: Vec2| if list.vertical { (way.y, way.x) } else { (way.x, way.y) };
+        if let Some(slide) = self.slide.as_mut().filter(|slide| slide.finger == Some(finger.id)) {
+            let (by, _) = along(slide.list, finger.at - before);
+            let passed = slide.at.map_or(0.0, |at| now - at).max(0.0);
+            slide.by += by;
+            if passed > 0.0 {
+                slide.speed += (by / passed as f32 - slide.speed) * (passed / STEADY).min(1.0) as f32;
+            }
+            slide.at = Some(now);
+            return;
+        }
+        if let Some(list) = finger.list {
+            if finger.still {
+                // Told of it, egui would take the row along before it is known which one goes.
+                return;
+            }
+            let (by, across) = along(list, finger.at - finger.start);
+            if by.abs() >= across.abs() && now - finger.since < REST && !self.dragging {
+                self.take_pointer(modifiers, out);
+                self.slide = Some(Slide { list, finger: Some(finger.id), by: 0.0, speed: 0.0, at: Some(now) });
+                return;
+            }
+        }
+        if self.pointer == Some(finger.id) {
+            out.push(Event::PointerMoved(finger.at));
+        }
+    }
+
     fn finger(&mut self, e: &PointerEvent, modifiers: Modifiers, out: &mut Vec<Event>) {
         let (id, pos, now) = (e.id, e.sample.pos, e.sample.time);
         let ends = matches!(e.phase, Phase::Up | Phase::Cancel);
@@ -257,33 +357,53 @@ impl TabletInput {
                     middle: first.start + (pos - first.start) / 2.0,
                     since: first.since,
                 });
+                let stops = self.slide.take().is_some_and(|slide| self.landed_on == Some(slide.list));
+                let again = self.tapped.take().filter(|(at, when)| now - when <= TWICE && at.distance(pos) <= BESIDE_IT);
+                let mut finger = Finger { id, start: pos, at: pos, since: now, still: true, aside: Vec2::ZERO, list: None };
                 if self.fingers.is_empty() && self.pen.is_none() {
-                    self.pointer = Some(id);
                     REACH.with(|reach| reach.set(FINGER_REACH));
-                    out.extend([Event::PointerMoved(pos), button(pos, PointerButton::Primary, true, modifiers)]);
+                    finger.list = self.landed_on;
+                    // One that stops a running list does nothing else.
+                    if !stops {
+                        if let Some((first, _)) = again {
+                            (finger.start, finger.at, finger.aside) = (first, first, first - pos);
+                        }
+                        self.pointer = Some(id);
+                        out.extend([Event::PointerMoved(finger.at), button(finger.at, PointerButton::Primary, true, modifiers)]);
+                    }
                 }
-                self.fingers.push(Finger { id, start: pos, at: pos, since: now, still: true });
+                self.fingers.push(finger);
                 out.push(touch(id, TouchPhase::Start, pos, e.sample.pressure));
             }
             (Phase::Move, Some(i)) => {
                 if let Some(finger) = self.fingers.get_mut(i) {
-                    finger.at = pos;
-                    finger.still &= finger.start.distance(pos) <= STILL;
+                    let before = std::mem::replace(&mut finger.at, pos + finger.aside);
+                    finger.still &= finger.start.distance(finger.at) <= STILL;
+                    let now_at = *finger;
                     if !finger.still {
+                        finger.list = None;
                         self.pair = None;
                     }
-                }
-                if self.pointer == Some(id) {
-                    out.push(Event::PointerMoved(pos));
+                    self.moved(now_at, before, now, modifiers, out);
                 }
                 out.push(touch(id, TouchPhase::Move, pos, e.sample.pressure));
             }
             (Phase::Up | Phase::Cancel, Some(i)) => {
-                self.fingers.swap_remove(i);
+                let finger = self.fingers.swap_remove(i);
+                if let Some(slide) = self.slide.as_mut().filter(|slide| slide.finger == Some(id)) {
+                    // Held still before it lifts, it leaves the list where it is.
+                    if e.phase == Phase::Cancel || slide.at.is_some_and(|at| now - at > 2.0 * STEADY) {
+                        slide.speed = 0.0;
+                    }
+                    (slide.finger, slide.at) = (None, None);
+                }
                 if self.pointer == Some(id) {
                     self.pointer = None;
                     if e.phase == Phase::Up {
-                        self.lift(pos, modifiers, out);
+                        // On a list the finger rolled unheard: it lifts from the row it landed on.
+                        let at = if finger.list.is_some() { finger.start } else { pos + finger.aside };
+                        self.tapped = finger.still.then_some((at, now));
+                        self.lift(at, modifiers, out);
                     } else {
                         give_up(pos, modifiers, out);
                     }
@@ -431,6 +551,24 @@ mod tests {
         assert_eq!(told(&events), "touch 1 Start, touch 2 Start");
         assert!(!t.took_back, "nothing began with the press");
         assert_eq!(t.events(&frame(&[]), Modifiers::NONE), [Event::PointerGone]);
+    }
+
+    /// A fingertip never lands twice in one place, and egui wants two clicks in one.
+    #[test]
+    fn a_tap_beside_the_last_one_is_a_second_tap_there() {
+        let taps = |second: Pos2, time: f64| {
+            let mut t = TabletInput::default();
+            let mut told_of = String::new();
+            for (at, time) in [(AT, 0.0), (second, time)] {
+                told_of = told(&t.events(&frame(&[(Source::Touch, 1, Phase::Down, at, time)]), Modifiers::NONE));
+                t.events(&frame(&[(Source::Touch, 1, Phase::Up, at, time + 0.05)]), Modifiers::NONE);
+            }
+            told_of
+        };
+        let beside = AT + vec2(16.0, 8.0);
+        assert_eq!(taps(beside, 0.25), "left down 100, touch 1 Start");
+        assert_eq!(taps(beside, 0.6), "left down 116, touch 1 Start", "too late");
+        assert_eq!(taps(BESIDE, 0.25), "left down 160, touch 1 Start", "somewhere else");
     }
 
     /// The window's own pointer events give way, and what is typed stays.
@@ -748,6 +886,152 @@ mod tests {
         tap(&mut h, Source::Touch, edge);
         tap(&mut h, Source::Touch, edge);
         assert_eq!(picked(&h), 1);
+    }
+
+    /// A tablet with more bodies than the Browser shows and more steps than the History does.
+    fn with_long_lists() -> Harness {
+        let mut h = Harness::new();
+        h.call("ui.resize", json!({"width": 1194, "height": 782}));
+        h.app.tablet = Some(TabletInput::default());
+        h.app.preferences.touchscreen_navigation = true;
+        for i in 0..45 {
+            let params =
+                json!({"length": 4, "width": 4, "height": 4, "corner": [i * 6, 0, 0], "operation": "new", "body_name": format!("Box{i:02}")});
+            h.app.run("solid.box", params).unwrap();
+        }
+        h.settle();
+        h
+    }
+
+    fn handle(name: &str) -> Pos2 {
+        let at = crate::scenario::handle_at(name).unwrap_or_else(|| panic!("{name} shows"));
+        pos2(at.x, at.y)
+    }
+
+    /// One finger down at `from`, `rest` frames there, a slide by `by`, and `still` frames before it lifts.
+    fn slide(h: &mut Harness, from: Pos2, rest: usize, by: Vec2, still: usize) {
+        next(h, &[(Source::Touch, 1, Phase::Down, from)]);
+        wait(h, rest);
+        for step in 1..=10 {
+            next(h, &[(Source::Touch, 1, Phase::Move, from + by * (step as f32 / 10.0))]);
+        }
+        wait(h, still);
+        next(h, &[(Source::Touch, 1, Phase::Up, from + by)]);
+    }
+
+    #[test]
+    fn a_finger_scrolls_the_browser_and_a_flick_goes_on() {
+        let mut h = with_long_lists();
+        let start = handle("row:Box10");
+        slide(&mut h, start, 1, vec2(3.0, -120.0), 10);
+        h.settle();
+        let slid = start.y - handle("row:Box10").y;
+        assert!((95.0..=120.0).contains(&slid), "the rows went with the finger: {slid}");
+        assert!(h.app.session.selection.is_empty(), "nothing was picked");
+        // Lifted on the move, the list goes on by itself, until a tap that only stops it.
+        slide(&mut h, handle("row:Box10"), 1, vec2(0.0, 90.0), 0);
+        let lifted = handle("row:Box10").y;
+        wait(&mut h, 6);
+        let on = handle("row:Box10");
+        assert!(on.y > lifted + 5.0, "it runs on: {lifted} to {}", on.y);
+        tap(&mut h, Source::Touch, on);
+        let stopped = handle("row:Box10").y;
+        wait(&mut h, 20);
+        assert_eq!(handle("row:Box10").y, stopped);
+        assert!(h.app.session.selection.is_empty(), "the tap picked nothing");
+        tap(&mut h, Source::Touch, handle("row:Box10"));
+        assert_eq!(h.app.session.selection.len(), 1, "the next one does");
+    }
+
+    #[test]
+    fn a_finger_drags_a_row_that_it_was_held_on() {
+        let mut h = with_long_lists();
+        let start = handle("row:Box10");
+        let carried = |h: &mut Harness, source: Source, rest: usize, by: Vec2| {
+            next(h, &[(source, 1, Phase::Down, start)]);
+            wait(h, rest);
+            next(h, &[(source, 1, Phase::Move, start + by)]);
+            next(h, &[(source, 1, Phase::Move, start + by * 1.1)]);
+            let carried = egui::DragAndDrop::has_any_payload(&h.ctx);
+            next(h, &[(source, 1, Phase::Cancel, start + by)]);
+            wait(h, 40);
+            carried
+        };
+        let (along, across) = (vec2(0.0, -40.0), vec2(40.0, 5.0));
+        assert!(!carried(&mut h, Source::Touch, 2, along), "a slide scrolls");
+        assert!(carried(&mut h, Source::Touch, 30, along), "held first, it takes the row");
+        assert!(carried(&mut h, Source::Touch, 2, across), "so does one to the side");
+        assert!(carried(&mut h, Source::Pen, 2, along), "and the pen");
+    }
+
+    #[test]
+    fn a_finger_scrolls_the_history_and_drags_its_marker() {
+        let mut h = with_long_lists();
+        let start = handle("timeline:Box20");
+        slide(&mut h, start, 1, vec2(-150.0, 4.0), 10);
+        h.settle();
+        let slid = start.x - handle("timeline:Box20").x;
+        assert!((120.0..=150.0).contains(&slid), "the steps went with the finger: {slid}");
+        // On to the end, where the marker is.
+        for _ in 0..6 {
+            slide(&mut h, start, 1, vec2(-200.0, 0.0), 10);
+        }
+        h.settle();
+        assert_eq!(h.app.session.doc.marker, None, "no slide moved it");
+        let marker = crate::scenario::rect_of("history:marker").expect("the marker shows").center();
+        slide(&mut h, pos2(marker.x, marker.y), 1, vec2(-150.0, 0.0), 10);
+        h.settle();
+        assert!(h.app.session.doc.marker.is_some_and(|marker| marker < 45), "the marker goes with the finger that is on it");
+    }
+
+    /// The boxes beside a shape being drawn get out from under the finger, and still a tap opens the
+    /// number pad for one. The pad stays put while they go along with the shape, and Enter goes from
+    /// one to the next before it places the shape.
+    #[test]
+    fn a_shape_being_drawn_takes_its_size_from_the_pad() {
+        for source in [Source::Touch, Source::Pen] {
+            let (mut h, at) = drawing("sketch.rectangle.two_point");
+            let value = |h: &Harness, i: usize| h.ctx.memory(|m| m.area_rect(egui::Id::unique(("sc_dim_area", i)))).unwrap().center();
+            let key = |label: &str| {
+                let suffix = format!(":{label}");
+                let keys = solidcraft_ui_registry::handles("dialog:button:");
+                keys.into_iter().find(|(key, _)| key.ends_with(&suffix)).map(|(_, at)| pos2(at.x, at.y))
+            };
+            tap(&mut h, source, at);
+            assert!(key("8").is_none() && h.output.ime.is_none(), "nothing until a box is tapped");
+            let width = value(&h, 0);
+            tap(&mut h, source, width);
+            let pad = key("8").expect("the pad opens");
+            let presses = |h: &mut Harness, labels: &[&str]| {
+                for label in labels {
+                    assert_eq!(key("8"), Some(pad), "the pad stays put");
+                    tap(h, source, key(label).unwrap());
+                    assert!(h.output.ime.is_none(), "no system keyboard over the drawing");
+                }
+            };
+            presses(&mut h, &["3", "5"]);
+            if source == Source::Pen {
+                presses(&mut h, &["Enter"]);
+            } else {
+                let height = value(&h, 1);
+                tap(&mut h, source, height);
+            }
+            presses(&mut h, &["2", "0"]);
+            assert_eq!((placed(&h), curves(&h)), (Some(1), 0));
+            presses(&mut h, &["Enter"]);
+            h.settle();
+            assert!(key("8").is_none(), "placed, the pad goes");
+            let sketch = h.app.session.active_sketch.unwrap();
+            let points = &h.app.session.doc.sketch(sketch).unwrap().points;
+            let span = |of: fn(&cad_values::Vec2) -> f64| {
+                // The origin is there too, and stays put.
+                let of: Vec<f64> = points.iter().filter(|p| !p.fixed).map(|p| of(&p.pos)).collect();
+                of.iter().copied().fold(f64::MIN, f64::max) - of.iter().copied().fold(f64::MAX, f64::min)
+            };
+            assert_eq!(curves(&h), 4);
+            let (width, height) = (span(|p| p.x), span(|p| p.y));
+            assert!((width - 35.0).abs() < 1e-6 && (height - 20.0).abs() < 1e-6, "{width} by {height}");
+        }
     }
 
     /// With SOLIDCRAFT_TABLET_EVIDENCE set to a folder: pictures of the interface on an 11-inch

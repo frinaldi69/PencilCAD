@@ -2748,7 +2748,13 @@ pub(crate) fn kept_in(pos: Pos2, size: egui::Vec2, drawable: Option<egui::Rect>)
     if x.is_finite() && y.is_finite() { Pos2::new(x, y) } else { rect.min }
 }
 
-fn kept_in_usable(pos: Pos2, size: egui::Vec2, drawable: Option<egui::Rect>, usable: Option<&crate::panel_runtime::HostUsableRegion>) -> Pos2 {
+/// `pos`, or the nearest place for a box of this size that is clear of the panels.
+pub(crate) fn kept_in_usable(
+    pos: Pos2,
+    size: egui::Vec2,
+    drawable: Option<egui::Rect>,
+    usable: Option<&crate::panel_runtime::HostUsableRegion>,
+) -> Pos2 {
     if let Some(free) = usable {
         if fits_usable(free, pos, size) {
             return pos;

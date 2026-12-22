@@ -683,6 +683,9 @@ impl<'s> Browser<'s> {
             {
                 crate::held_drag_scroll(list.ui, p, true);
             }
+            if scroll {
+                crate::finger_scroll(list.ui, true);
+            }
             list.done
         };
         let (done, panel, content_height) = if scroll {
