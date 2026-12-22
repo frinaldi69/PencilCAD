@@ -51,7 +51,9 @@ fi
 
 cd "$here"
 xcodegen generate --spec project.yml
+# The workflow's builds are numbered, so that two of them can be told apart.
 xcodebuild -project PencilCAD.xcodeproj -scheme PencilCAD -configuration Release \
     -sdk "$sdk" -destination "$destination" -derivedDataPath build/derived \
-    ARCHS="$arch" RUST_TARGET="$target" RUST_PROFILE="$profile" ASSETCATALOG_COMPILER_APPICON_NAME="$appicon" "$action"
+    ARCHS="$arch" RUST_TARGET="$target" RUST_PROFILE="$profile" ASSETCATALOG_COMPILER_APPICON_NAME="$appicon" \
+    CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" "$action"
 echo "$here/build/derived/Build/Products/Release-$sdk/PencilCAD.app"
