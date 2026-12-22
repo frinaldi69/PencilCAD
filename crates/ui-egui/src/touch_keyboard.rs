@@ -12,6 +12,9 @@
 //! A value box in the view goes along with the shape as its value grows, so its pad is in a corner
 //! of the view, where it stays. Enter goes from a typed box of a shape being drawn to its next one,
 //! as Tab does on a keyboard, and places the shape once they all are.
+//!
+//! The tap that brings up the pad selects the whole value, so the first key replaces it. The next
+//! tap in the field places the cursor.
 
 use egui::{Event, Key, Modifiers, Pos2, Rect, Vec2, vec2};
 
@@ -29,6 +32,8 @@ const PAD_SIZE: Vec2 = vec2(PAD_WIDTH + 12.0, 8.0 * 44.0);
 struct State {
     /// The focused field tapped with a finger or a pen: it may have its pad or the keyboard.
     tapped: Option<egui::Id>,
+    /// Its first tap isn't over yet: that one selects the whole value.
+    first: bool,
     /// The value field whose pad gave way to the system keyboard.
     keyboard: Option<egui::Id>,
     /// egui's focus rule from before the pad showed: a tap on the pad keeps the field's keyboard.
@@ -62,6 +67,7 @@ pub(crate) fn hold(app: &mut SolveApp, ctx: &egui::Context) {
         (s.tapped, s.pad) = (Some(to), Some((to, at)));
     }
     s.tapped = s.tapped.filter(|id| Some(*id) == focused);
+    s.first &= s.tapped.is_some();
     s.keyboard = s.keyboard.filter(|id| Some(*id) == focused);
     let mut pad = None;
     if let Some(id) = focused.filter(|_| by_hand) {
@@ -74,11 +80,16 @@ pub(crate) fn hold(app: &mut SolveApp, ctx: &egui::Context) {
         // it was, and the lift is its click.
         let on_field = |p: Pos2| [now, before].into_iter().flatten().any(|rect| rect.contains(p));
         let tap = ctx.input(|i| (i.pointer.any_pressed() || i.pointer.any_released()).then(|| i.pointer.interact_pos()).flatten());
-        if tap.is_some_and(on_field) || ctx.interaction_snapshot(|i| i.clicked) == Some(id) {
+        let clicked = ctx.interaction_snapshot(|i| i.clicked) == Some(id);
+        if tap.is_some_and(on_field) || clicked {
+            s.first |= s.tapped != Some(id);
             s.tapped = Some(id);
         }
         let value = shape_box(app, id).is_some() || crate::ui_kit::focused_value_field(ctx) == Some(id);
         let wants_pad = s.tapped == Some(id) && s.keyboard != Some(id) && value;
+        if wants_pad && clicked && std::mem::take(&mut s.first) {
+            app.synthetic.extend(press(Key::A, Modifiers::COMMAND));
+        }
         if let Some(field) = field.filter(|_| wants_pad) {
             let last = s.pad.filter(|(of, _)| *of == id).map(|(_, at)| at);
             let (key, rect) = show_pad(ctx, pad_at(app, ctx, id, field, last));
@@ -244,12 +255,12 @@ mod tests {
         crate::test_support::click(&mut h, "dialog:Distance");
         h.frames(2);
         assert!(h.output.ime.is_none() && pad_key("8").is_some(), "tapped: the pad, still no system keyboard");
-        for label in ["Clear", "1", "2"] {
+        for (label, reads) in [("3", "3"), ("4", "34"), ("Clear", ""), ("1", "1"), ("2", "12")] {
             let at = pad_key(label).unwrap_or_else(|| panic!("the pad's {label} key"));
             h.step(&json!({"click": at})).unwrap();
             h.frames(1);
+            assert_eq!(distance(&h).as_deref(), Some(reads), "after {label}: the first key replaces the value");
         }
-        assert_eq!(distance(&h).as_deref(), Some("12"));
         let at = pad_key("Keyboard").expect("the pad's Keyboard key");
         h.step(&json!({"click": at})).unwrap();
         h.frames(2);
