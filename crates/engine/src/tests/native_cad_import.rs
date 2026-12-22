@@ -465,7 +465,7 @@ fn either_reader_names_the_program_and_its_up_axis() {
     let (named, described) = ("'PencilCAD','PencilCAD'", "FILE_DESCRIPTION((");
     assert!(text.contains(named) && text.contains(described), "{text}");
     let iges = String::from_utf8(two_boxes_iges()).unwrap();
-    let native = "9HPencilCAD,18H";
+    let native = "9HPencilCAD,18HPencilCAD IGES 5.3";
     assert!(iges.contains(native), "{iges}");
     let mut files = Vec::new();
     for (preprocessor, system, description, want) in [
@@ -483,7 +483,11 @@ fn either_reader_names_the_program_and_its_up_axis() {
         ("SolidWorks", ("SolidWorks", Some(("y", "SolidWorks")))),
         ("ExampleCAD", ("ExampleCAD", None)),
     ] {
-        files.push(("igs", iges.replacen(native, &format!("10H{system},19H"), 1), want));
+        // The preprocessor's name gives way to a longer system name, so the lines keep their columns.
+        let preprocessor = &"PencilCAD IGES 5.3"[..18 - 2 * usize::from(system.len() == 10)];
+        let written = format!("{}H{system},{}H{preprocessor}", system.len(), preprocessor.len());
+        assert_eq!(written.len(), native.len());
+        files.push(("igs", iges.replacen(native, &written, 1), want));
     }
     for (k, (ext, contents, (system, up))) in files.into_iter().enumerate() {
         let path = dir.join(format!("part{k}.{ext}"));
