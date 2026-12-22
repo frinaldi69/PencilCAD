@@ -15,8 +15,20 @@ xcrun simctl boot "$device" || true
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$products/Release-iphonesimulator/PencilCAD.app"
 pid=$(xcrun simctl launch --stdout="$out/stdout.txt" --stderr="$out/stderr.txt" "$device" "$bundle" | awk '{print $NF}')
-for at in 20 40; do
-    sleep 20
+# A slow Mac that has just started a simulator needs its time. What the app waits for meanwhile is
+# worth knowing.
+begun=$(date +%s)
+while ! grep -q 'PencilCAD graphics' "$out/stderr.txt" && [ $(($(date +%s) - begun)) -lt 240 ]; do
+    sleep 5
+    if [ $(($(date +%s) - begun)) -gt 30 ] && [ ! -f "$out/waits.log" ]; then
+        sudo sample "$pid" 1 -mayDie -file "$out/waits.log" >/dev/null 2>&1 || true
+        # The main thread's part.
+        awk '/Call graph/ { on = 1 } on && /Thread_/ { n++ } on && n < 2' "$out/waits.log" | cut -c1-220 | head -120 || true
+    fi
+done
+echo "The 3D view began after $(($(date +%s) - begun)) seconds"
+for at in 1 2; do
+    sleep 15
     xcrun simctl io "$device" screenshot "$out/start-$at.png"
 done
 tail -40 "$out/stderr.txt" || true
