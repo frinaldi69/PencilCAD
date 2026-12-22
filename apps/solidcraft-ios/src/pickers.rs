@@ -110,14 +110,16 @@ impl PickerDelegate {
     }
 }
 
-/// How long a dialog that is no longer on the screen may still answer.
+/// How long a dialog that is not on the screen may take to come there, or to answer.
 const LATE: Duration = Duration::from_secs(10);
 
-/// An open dialog. The picker keeps only a weak reference to its delegate, so it lives here.
+/// A file dialog. The picker keeps only a weak reference to its delegate, so it lives here.
 struct Picking {
     answer: SharedAnswer,
     dialog: Option<(Retained<UIDocumentPickerViewController>, Retained<PickerDelegate>)>,
-    /// Since when the dialog has been off the screen.
+    /// Whether it was put on the screen.
+    shown: bool,
+    /// Since when it has been off the screen.
     away: Option<Instant>,
 }
 
@@ -132,6 +134,14 @@ impl Future for Picking {
             }
             answer.waker = Some(cx.waker().clone());
         }
+        // Asked again every 50 ms (`file_picker`), so it opens once the dialog before it has gone.
+        if !self.shown
+            && let Some((picker, _)) = &self.dialog
+            && let Some(over) = MainThreadMarker::new().and_then(free)
+        {
+            over.presentViewController_animated_completion(picker, true, None);
+            self.shown = true;
+        }
         // The app takes no touch until it has an answer, so it must not wait for a dialog that iOS
         // never showed or closed without a word.
         if self.dialog.as_ref().is_some_and(|(picker, _)| picker.presentingViewController().is_some()) {
@@ -144,15 +154,21 @@ impl Future for Picking {
     }
 }
 
-/// Show the picker `make` builds over whatever is on screen.
+/// A dialog with the picker `make` builds.
 fn show(make: impl FnOnce(MainThreadMarker) -> Retained<UIDocumentPickerViewController>) -> Picking {
     let answer = SharedAnswer::default();
-    let dialog = present(make, &answer);
-    if dialog.is_none() {
-        log::warn!("the file dialog could not open: no window to show it over");
-        give(&answer, Vec::new());
-    }
-    Picking { answer, dialog, away: None }
+    let dialog = MainThreadMarker::new().map(|mtm| {
+        let picker = make(mtm);
+        let delegate = PickerDelegate::new(mtm, answer.clone());
+        picker.setDelegate(Some(ProtocolObject::from_ref(&*delegate)));
+        if let Some(dialog) = picker.presentationController() {
+            // SAFETY: a weak reference, to a delegate with the methods UIKit asks it for.
+            unsafe { dialog.setDelegate(Some(ProtocolObject::from_ref(&*delegate))) };
+        }
+        picker.setShouldShowFileExtensions(true);
+        (picker, delegate)
+    });
+    Picking { answer, dialog, shown: false, away: None }
 }
 
 /// The controller of the app's one window.
@@ -162,25 +178,9 @@ pub fn root(mtm: MainThreadMarker) -> Option<Retained<UIViewController>> {
     window.rootViewController()
 }
 
-fn present(
-    make: impl FnOnce(MainThreadMarker) -> Retained<UIDocumentPickerViewController>,
-    answer: &SharedAnswer,
-) -> Option<(Retained<UIDocumentPickerViewController>, Retained<PickerDelegate>)> {
-    let mtm = MainThreadMarker::new()?;
-    let mut over = root(mtm)?;
-    while let Some(shown) = over.presentedViewController() {
-        over = shown;
-    }
-    let picker = make(mtm);
-    let delegate = PickerDelegate::new(mtm, answer.clone());
-    picker.setDelegate(Some(ProtocolObject::from_ref(&*delegate)));
-    if let Some(dialog) = picker.presentationController() {
-        // SAFETY: a weak reference, to a delegate with the methods UIKit asks it for.
-        unsafe { dialog.setDelegate(Some(ProtocolObject::from_ref(&*delegate))) };
-    }
-    picker.setShouldShowFileExtensions(true);
-    over.presentViewController_animated_completion(&picker, true, None);
-    Some((picker, delegate))
+/// The same, once nothing is shown over it. iOS drops a dialog that is shown while another closes.
+fn free(mtm: MainThreadMarker) -> Option<Retained<UIViewController>> {
+    root(mtm).filter(|root| root.presentedViewController().is_none())
 }
 
 /// Ask for files to open, several when `many`. Every kind of file can be picked: iOS knows few of
@@ -223,10 +223,10 @@ async fn here(files: Vec<String>) -> Vec<String> {
         return files;
     }
     let began = Instant::now();
-    let mut notice = None;
+    let mut notice = None::<Notice>;
     std::future::poll_fn(|cx| {
         let mut came = came.lock().unwrap_or_else(PoisonError::into_inner);
-        if came.0 || notice.as_ref().is_some_and(Notice::stopped) {
+        if notice.as_ref().map_or(came.0, |notice| notice.stopped() || came.0 && notice.open()) {
             return Poll::Ready(());
         }
         // The app asks again every 50 ms while a dialog is open.
@@ -257,10 +257,7 @@ impl Notice {
     /// None while the file dialog is still closing.
     fn show(files: &[String], fetch: &Arc<Fetch>) -> Option<Self> {
         let mtm = MainThreadMarker::new()?;
-        let over = root(mtm)?;
-        if over.presentedViewController().is_some() {
-            return None;
-        }
+        let over = free(mtm)?;
         let name = files.iter().filter_map(|f| Path::new(f).file_name()).map(|n| n.to_string_lossy()).collect::<Vec<_>>().join(", ");
         let (title, name) = (NSString::from_str(tr!("file_load.reading")), NSString::from_str(&name));
         let alert = UIAlertController::alertControllerWithTitle_message_preferredStyle(Some(&title), Some(&name), UIAlertControllerStyle::Alert, mtm);
@@ -274,6 +271,11 @@ impl Notice {
         alert.addAction(&UIAlertAction::actionWithTitle_style_handler(Some(&cancel), UIAlertActionStyle::Cancel, Some(&handler), mtm));
         over.presentViewController_animated_completion(&alert, true, None);
         Some(Self { alert, stopped })
+    }
+
+    /// Whether it is fully open: iOS may ignore a call that closes it sooner.
+    fn open(&self) -> bool {
+        !self.alert.isBeingPresented()
     }
 
     /// Whether the person stopped waiting, which closed it already.

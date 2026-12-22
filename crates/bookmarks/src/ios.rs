@@ -19,6 +19,10 @@ pub(crate) struct System;
 /// that takes long to start, while the app that provides a file may take its time to answer.
 const WAIT: Duration = Duration::from_millis(500);
 
+/// How long to wait for the next one: half as long after each wait in vain, so that a provider that
+/// doesn't answer holds up the start by a second at most, however many recent designs it keeps.
+static PATIENCE: Mutex<Duration> = Mutex::new(WAIT);
+
 /// The addresses this run was granted. Their access stays on until the app ends.
 static GRANTED: Mutex<Vec<Retained<NSURL>>> = Mutex::new(Vec::new());
 
@@ -82,7 +86,11 @@ impl Backend for System {
         let (done, answer) = mpsc::channel();
         // An answer that comes after the wait still brings the access.
         std::thread::Builder::new().name("bookmark".into()).spawn(move || done.send(resolved(&bookmark))).ok()?;
-        let (path, stale) = answer.recv_timeout(WAIT).ok()??;
+        let mut patience = PATIENCE.lock().unwrap_or_else(PoisonError::into_inner);
+        let answered = answer.recv_timeout(*patience);
+        *patience = if answered.is_ok() { WAIT } else { *patience / 2 };
+        drop(patience);
+        let (path, stale) = answered.ok()??;
         Some(Started { path, stale, access: Box::new(()) })
     }
 }
