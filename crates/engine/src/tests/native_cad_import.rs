@@ -465,7 +465,7 @@ fn either_reader_names_the_program_and_its_up_axis() {
     let (named, described) = ("'PencilCAD','PencilCAD'", "FILE_DESCRIPTION((");
     assert!(text.contains(named) && text.contains(described), "{text}");
     let iges = String::from_utf8(two_boxes_iges()).unwrap();
-    let native = "9HPencilCAD,19H";
+    let native = "9HPencilCAD,18H";
     assert!(iges.contains(native), "{iges}");
     let mut files = Vec::new();
     for (preprocessor, system, description, want) in [

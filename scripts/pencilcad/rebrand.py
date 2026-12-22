@@ -24,12 +24,13 @@ FORK = "https://github.com/frinaldi69/PencilCAD"
 
 # SolidCraft in a path, an identifier or a credit is not the product's displayed name.
 NAME = re.compile(
-    r"""(?:(?<![/\\\w])|(?<=\\n))(?<!id=")(?<!based\ on\ )(?<!modified\ version\ of\ )SolidCraft(?!
+    r"""(?:(?<![/\\\w])|(?<=\\n))(?<!id=")(?<!\w\.)(?<!based\ on\ )(?<!modified\ version\ of\ )SolidCraft(?!
         \.(?:app|AppImage|exe|EXE|sym|icns|icon)\b   # files of the desktop packages
       | [\\/](?!\s)(?!")(?=[A-Za-z]*[\\/.])          # a folder in a path
       | [A-Z_]\w*                                    # an identifier
       | \ contributors | \ maintainers               # credits
       | \ Brand\ Licen[cs]e
+      | \ Test\b                                    # the signer of a signed test design
       | \ Drawing\ Symbols                           # a font family's name, saved in designs
     )""",
     re.VERBOSE,
@@ -41,10 +42,11 @@ RUST = re.compile(
     re.DOTALL | re.VERBOSE,
 )
 
-# Rust files whose SolidCraft literals are folder names or credits, not texts.
+# Rust files whose SolidCraft literals are folder names, file format keys or credits, not texts.
 RUST_KEEP = {
     "crates/engine/src/crash_symbols.rs",
     "crates/engine/src/recovery.rs",
+    "crates/io/src/export_stamp.rs",
     "crates/engine/src/plugin/user_storage.rs",
     "crates/doc/src/appearance_pack.rs",
 }
