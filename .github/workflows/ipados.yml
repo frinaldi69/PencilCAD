@@ -15,108 +15,31 @@ concurrency:
   group: ipados-app-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  CARGO_TERM_COLOR: always
-  # Nobody reads line numbers from these builds, and they take most of the disk and of the cache.
-  CARGO_PROFILE_CI_DEBUG: "false"
-
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    # Intel: GitHub's arm64 Macs are short, and their jobs are dropped after 15 minutes in the queue
-    # (https://github.com/orgs/community/discussions/211885). Same Xcode, and more memory.
-    runs-on: macos-26-intel
-    timeout-minutes: 240
+  ipad:
+    name: iPad
+    uses: ./.github/workflows/ipados-build.yml
+    with:
+      sdk: iphoneos
+      arch: arm64
+      target: aarch64-apple-ios
+      profile: ipados
+      mac: macos-26-intel
+  # The simulator only shows that the app starts, so it gets the quick profile the tests use. Both
+  # kinds of Mac, because GitHub often has none free of one kind and drops the job after 15 minutes
+  # (https://github.com/orgs/community/discussions/211885).
+  simulator:
+    name: Simulator
     strategy:
       fail-fast: false
       matrix:
         include:
-          # The simulator only shows that the app starts: the quick profile the tests use.
-          - { name: Simulator, sdk: iphonesimulator, target: x86_64-apple-ios, profile: ci }
-          - { name: iPad, sdk: iphoneos, target: aarch64-apple-ios, profile: ipados }
-    env:
-      SDK: ${{ matrix.sdk }}
-      RUST_PROFILE: ${{ matrix.profile }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@1.99.1
-        with:
-          targets: ${{ matrix.target }}
-      # The whole target folder, our own crates included: from nothing the build takes hours.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: &cached |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            target
-          key: ipados-v1-${{ matrix.sdk }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: ipados-v1-${{ matrix.sdk }}-
-      - name: Mark what changed since the cached build
-        id: warm
-        run: python3 -I scripts/ci/warm_target.py prepare --target target --writer
-      - name: Tools
-        run: |
-          xcodebuild -version
-          xcodebuild -showsdks | grep -i "$SDK"
-          # Not from Homebrew, which has no built packages for Intel Macs and would compile it.
-          cd "$RUNNER_TEMP"
-          curl -fsSLo xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
-          echo "$XCODEGEN_SHA256  xcodegen.zip" | shasum -a 256 -c
-          unzip -q xcodegen.zip
-          echo "$RUNNER_TEMP/xcodegen/bin" >>"$GITHUB_PATH"
-        env:
-          XCODEGEN: "2.49.1"
-          XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
-      - name: Rust library
-        id: rust
-        # Less than the job's own limit, so that what was built is still saved below.
-        timeout-minutes: 210
-        run: |
-          set -o pipefail
-          apps/solidcraft-ios/xcode/build.sh "$SDK" rust 2>&1 | tee build.log
-          df -h . | tail -1
-      # Finished, or begun from nothing: then every crate in the folder was built from this very tree.
-      - name: Seal the build folder
-        if: always() && (steps.rust.outcome == 'success' || steps.warm.outputs.warm == 'false')
-        run: python3 -I scripts/ci/warm_target.py seal --target target
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: always() && steps.rust.outcome != 'skipped'
-        with:
-          path: *cached
-          key: ipados-v1-${{ matrix.sdk }}-${{ github.sha }}-${{ github.run_attempt }}
-      - name: Xcode app
-        run: |
-          set -o pipefail
-          apps/solidcraft-ios/xcode/build.sh "$SDK" app 2>&1 | tee -a build.log
-      - name: Start it in an iPad simulator
-        if: matrix.sdk == 'iphonesimulator'
-        run: apps/solidcraft-ios/xcode/try-simulator.sh shots
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.sdk == 'iphonesimulator' && !cancelled()
-        with:
-          name: simulator-pictures
-          path: shots
-          if-no-files-found: ignore
-          retention-days: 3
-      - name: Package
-        if: matrix.sdk == 'iphoneos'
-        run: |
-          mkdir -p Payload
-          cp -R apps/solidcraft-ios/xcode/build/derived/Build/Products/Release-iphoneos/PencilCAD.app Payload/
-          cp LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-LICENSES.txt Payload/PencilCAD.app/
-          zip -qry PencilCAD.ipa Payload
-          ls -lh PencilCAD.ipa
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.sdk == 'iphoneos'
-        with:
-          name: PencilCAD-ipa
-          path: PencilCAD.ipa
-          retention-days: 7
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: build-log-${{ matrix.sdk }}
-          path: build.log
-          if-no-files-found: ignore
-          retention-days: 7
+          - { arch: arm64, target: aarch64-apple-ios-sim, mac: macos-15 }
+          - { arch: x86_64, target: x86_64-apple-ios, mac: macos-26-intel }
+    uses: ./.github/workflows/ipados-build.yml
+    with:
+      sdk: iphonesimulator
+      arch: ${{ matrix.arch }}
+      target: ${{ matrix.target }}
+      profile: ci
+      mac: ${{ matrix.mac }}

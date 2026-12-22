@@ -2,6 +2,7 @@
 # Builds PencilCAD.app for one SDK: `build.sh iphoneos` or `build.sh iphonesimulator`.
 # Needs Xcode, XcodeGen and the Rust target. Not signed: sign it when installing.
 # A second argument, `rust` or `app`, does only that half: the Rust library, or the app around it.
+# `rust` also runs on Linux, with clang.
 set -eu
 sdk=${1:?usage: build.sh iphoneos|iphonesimulator [rust|app]}
 half=${2:-all}
@@ -9,7 +10,7 @@ case $sdk in
 iphoneos) arch=arm64 target=aarch64-apple-ios destination='generic/platform=iOS' ;;
 iphonesimulator)
     # The simulator runs the Mac's own kind of code.
-    arch=$(uname -m) destination='generic/platform=iOS Simulator'
+    arch=${SIMULATOR_ARCH:-$(uname -m)} destination='generic/platform=iOS Simulator'
     if [ "$arch" = arm64 ]; then target=aarch64-apple-ios-sim; else target=x86_64-apple-ios; fi
     ;;
 *) echo "unknown SDK: $sdk" >&2; exit 2 ;;
@@ -22,6 +23,13 @@ export IPHONEOS_DEPLOYMENT_TARGET=17.0
 
 if [ "$half" != app ]; then
     cd "$root"
+    if [ "$(uname -s)" = Linux ]; then
+        # All of the library is Rust but ring's C and assembly, which clang builds for iOS without
+        # Apple's SDK: linux/include has the two system headers ring still asks for.
+        export SDKROOT="$root/apps/solidcraft-ios/linux"
+        triple=$(echo "$target" | tr - _)
+        export "CC_$triple=clang" "CFLAGS_$triple=-nostdlibinc -DRING_CORE_NOSTDLIBINC=1 -I$SDKROOT/include"
+    fi
     cargo rustc --locked -p solidcraft-ios --lib --crate-type staticlib --profile "$profile" --target "$target"
 fi
 if [ "$half" = rust ]; then exit; fi

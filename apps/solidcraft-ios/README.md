@@ -12,6 +12,8 @@ apps/solidcraft-ios/xcode/build.sh iphonesimulator   # or iphoneos
 
 Without a Mac: the **iPadOS app** workflow (`.github/workflows/ipados.yml`) builds both and keeps an
 unsigned `.ipa` for a few days, to sign while installing (Sideloadly, AltStore).
+It compiles the library on Linux (`build.sh iphoneos rust`, which needs only clang there) and links
+the app on a Mac (`build.sh iphoneos app`), since GitHub's Macs are few and slow.
 
 Use the iOS 26 SDK: an app built with the iOS 27 SDK has to use UIKit scenes, which winit 0.30 does
 not.

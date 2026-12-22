@@ -1,0 +1,137 @@
+# One build of the iPad app, called by ipados.yml. Linux compiles the Rust library, which takes an
+# hour or more from nothing, and a Mac only links it into the app: GitHub's Macs are few and slow.
+name: iPadOS build
+
+on:
+  workflow_call:
+    inputs:
+      sdk: { type: string, required: true, description: "iphoneos or iphonesimulator" }
+      arch: { type: string, required: true, description: "The architecture, in Apple's words" }
+      target: { type: string, required: true, description: "The same, in Rust's words" }
+      profile: { type: string, required: true, description: "The Cargo profile" }
+      mac: { type: string, required: true, description: "The runner that links the app" }
+
+permissions:
+  contents: read
+
+env:
+  SDK: ${{ inputs.sdk }}
+  SIMULATOR_ARCH: ${{ inputs.arch }}
+  RUST_PROFILE: ${{ inputs.profile }}
+
+jobs:
+  library:
+    name: Rust library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      CARGO_TERM_COLOR: always
+      # Nobody reads line numbers from these builds, and they take most of the disk and of the cache.
+      CARGO_PROFILE_CI_DEBUG: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          targets: ${{ inputs.target }}
+      # The whole target folder, our own crates included.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: &cached |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: &key ipados-linux-${{ inputs.target }}-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: ipados-linux-${{ inputs.target }}-
+      - name: Mark what changed since the cached build
+        id: warm
+        run: |
+          mkdir -p target
+          python3 -I scripts/ci/warm_target.py prepare --target target --writer
+      - name: Build
+        id: build
+        # Less than the job's own limit, so that what was built is still saved below.
+        timeout-minutes: 210
+        run: |
+          df -h . | tail -1
+          apps/solidcraft-ios/xcode/build.sh "$SDK" rust
+          df -h . | tail -1
+          du -sh target
+      # Finished, or begun from nothing: then every crate in the folder was built from this very tree.
+      - name: Seal the build folder
+        if: always() && (steps.build.outcome == 'success' || steps.warm.outputs.warm == 'false')
+        run: python3 -I scripts/ci/warm_target.py seal --target target
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: library-${{ inputs.target }}
+          path: target/${{ inputs.target }}/${{ inputs.profile }}/libsolidcraft_ios.a
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always() && steps.build.outcome != 'skipped'
+        with:
+          path: *cached
+          key: *key
+
+  app:
+    name: Xcode app
+    needs: library
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: library-${{ inputs.target }}
+          path: target/${{ inputs.target }}/${{ inputs.profile }}
+      - name: Tools
+        env:
+          XCODEGEN: "2.49.1"
+          XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+        run: |
+          # The newest Xcode 26, whatever this Mac's default is (apps/solidcraft-ios/README.md).
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >>"$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+          system_profiler SPDisplaysDataType
+          # Not from Homebrew, which has no built packages for Intel Macs and would compile it.
+          cd "$RUNNER_TEMP"
+          curl -fsSLo xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  xcodegen.zip" | shasum -a 256 -c
+          unzip -q xcodegen.zip
+          echo "$RUNNER_TEMP/xcodegen/bin" >>"$GITHUB_PATH"
+      - name: Build
+        run: |
+          set -o pipefail
+          apps/solidcraft-ios/xcode/build.sh "$SDK" app 2>&1 | tee build.log
+      - name: Start it in an iPad simulator
+        if: inputs.sdk == 'iphonesimulator'
+        run: apps/solidcraft-ios/xcode/try-simulator.sh shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.sdk == 'iphonesimulator' && !cancelled()
+        with:
+          name: simulator-pictures-${{ inputs.arch }}
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Package
+        if: inputs.sdk == 'iphoneos'
+        run: |
+          mkdir -p Payload
+          cp -R apps/solidcraft-ios/xcode/build/derived/Build/Products/Release-iphoneos/PencilCAD.app Payload/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-LICENSES.txt Payload/PencilCAD.app/
+          zip -qry PencilCAD.ipa Payload
+          ls -lh PencilCAD.ipa
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.sdk == 'iphoneos'
+        with:
+          name: PencilCAD-ipa
+          path: PencilCAD.ipa
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: build-log-${{ inputs.target }}
+          path: build.log
+          if-no-files-found: ignore
+          retention-days: 7
