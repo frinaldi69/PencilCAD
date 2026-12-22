@@ -262,8 +262,8 @@ impl Notice {
             return None;
         }
         let name = files.iter().filter_map(|f| Path::new(f).file_name()).map(|n| n.to_string_lossy()).collect::<Vec<_>>().join(", ");
-        let title = NSString::from_str(&tr!("workshop.downloading", name = &name));
-        let alert = UIAlertController::alertControllerWithTitle_message_preferredStyle(Some(&title), None, UIAlertControllerStyle::Alert, mtm);
+        let (title, name) = (NSString::from_str(tr!("file_load.reading")), NSString::from_str(&name));
+        let alert = UIAlertController::alertControllerWithTitle_message_preferredStyle(Some(&title), Some(&name), UIAlertControllerStyle::Alert, mtm);
         let stopped = Rc::new(Cell::new(false));
         let (stop, fetch) = (stopped.clone(), fetch.clone());
         let handler = RcBlock::new(move |_: NonNull<UIAlertAction>| {
