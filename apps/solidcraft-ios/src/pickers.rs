@@ -4,23 +4,34 @@
 //!   another app's folder too. The system grants each picked file to this run of the app; a bookmark
 //!   of it brings the grant back in the next ones (`solidcraft_bookmarks`), for the recent designs and
 //!   linked files.
+//! - A file in iCloud Drive or another cloud folder may not be on the iPad yet: the answer waits until
+//!   it is, and a notice says so when that takes long.
 //! - iOS has no dialog that only names a new file: its export dialog places a file that exists. So
 //!   a save hands it an empty file of the right name, and the app then writes the real one there.
 
 #![allow(unsafe_code)] // UIKit's delegate protocol has no safe API.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
+use std::ptr::NonNull;
 use std::rc::Rc;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::task::{Context, Poll, Waker};
+use std::time::{Duration, Instant};
 
+use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_foundation::{NSArray, NSObject, NSObjectProtocol, NSString, NSURL};
-use objc2_ui_kit::{UIApplication, UIDocumentPickerDelegate, UIDocumentPickerViewController, UIViewController};
+use objc2_ui_kit::{
+    UIAlertAction, UIAlertActionStyle, UIAlertController, UIAlertControllerStyle, UIApplication, UIDocumentPickerDelegate,
+    UIDocumentPickerViewController, UIViewController,
+};
 use objc2_uniform_type_identifiers::{UTTypeFolder, UTTypeItem};
+use solidcraft_bookmarks::Fetch;
+use solidcraft_ui_egui::tr;
 
 /// A dialog's answer: the picked paths, none when it was cancelled.
 #[derive(Default)]
@@ -140,16 +151,100 @@ fn present(
 /// the CAD formats by name, and a type it can't match would leave the file greyed out. The app says
 /// so when it can't read one.
 pub fn open(many: bool) -> impl Future<Output = Vec<String>> {
-    show(|mtm| {
+    let picking = show(|mtm| {
         // SAFETY: a constant of the framework the app links.
         let types = NSArray::from_slice(&[unsafe { UTTypeItem }]);
         let picker = UIDocumentPickerViewController::initForOpeningContentTypes(UIDocumentPickerViewController::alloc(mtm), &types);
         picker.setAllowsMultipleSelection(many);
         picker
-    })
+    });
+    async move { here(picking.await).await }
 }
 
-/// Ask for a folder; the app may read and write everything in it for this run.
+/// How long the picked files may take to come before a notice says that the app waits for them.
+const SOON: Duration = Duration::from_millis(700);
+
+/// `files`, once they are on this device; none when the person stops waiting. One that can't come (no
+/// network, say) is answered too: the app says why when it reads it.
+async fn here(files: Vec<String>) -> Vec<String> {
+    if files.is_empty() {
+        return files;
+    }
+    let fetch = Arc::new(Fetch::default());
+    let came = Arc::new(Mutex::new((false, None::<Waker>)));
+    let (waiting, done, paths) = (fetch.clone(), came.clone(), files.clone());
+    let thread = std::thread::Builder::new().name("fetch".into()).spawn(move || {
+        for path in &paths {
+            waiting.wait_for(Path::new(path));
+        }
+        let mut done = done.lock().unwrap_or_else(PoisonError::into_inner);
+        done.0 = true;
+        if let Some(waker) = done.1.take() {
+            waker.wake();
+        }
+    });
+    if thread.is_err() {
+        return files;
+    }
+    let began = Instant::now();
+    let mut notice = None;
+    std::future::poll_fn(|cx| {
+        let mut came = came.lock().unwrap_or_else(PoisonError::into_inner);
+        if came.0 {
+            return Poll::Ready(());
+        }
+        // The app asks again every 50 ms while a dialog is open.
+        came.1 = Some(cx.waker().clone());
+        if notice.is_none() && began.elapsed() > SOON {
+            notice = Notice::show(&files, &fetch);
+        }
+        Poll::Pending
+    })
+    .await;
+    let stopped = notice.is_some_and(Notice::close);
+    if stopped { Vec::new() } else { files }
+}
+
+/// Says that the app waits for a file, and lets the person stop.
+struct Notice {
+    alert: Retained<UIAlertController>,
+    stopped: Rc<Cell<bool>>,
+}
+
+impl Notice {
+    /// None while the file dialog is still closing.
+    fn show(files: &[String], fetch: &Arc<Fetch>) -> Option<Self> {
+        let mtm = MainThreadMarker::new()?;
+        let over = root(mtm)?;
+        if over.presentedViewController().is_some() {
+            return None;
+        }
+        let name = files.iter().filter_map(|f| Path::new(f).file_name()).map(|n| n.to_string_lossy()).collect::<Vec<_>>().join(", ");
+        let title = NSString::from_str(&tr!("workshop.downloading", name = &name));
+        let alert = UIAlertController::alertControllerWithTitle_message_preferredStyle(Some(&title), None, UIAlertControllerStyle::Alert, mtm);
+        let stopped = Rc::new(Cell::new(false));
+        let (stop, fetch) = (stopped.clone(), fetch.clone());
+        let handler = RcBlock::new(move |_: NonNull<UIAlertAction>| {
+            stop.set(true);
+            fetch.cancel();
+        });
+        let cancel = NSString::from_str(tr!("ui.cancel"));
+        alert.addAction(&UIAlertAction::actionWithTitle_style_handler(Some(&cancel), UIAlertActionStyle::Cancel, Some(&handler), mtm));
+        over.presentViewController_animated_completion(&alert, true, None);
+        Some(Self { alert, stopped })
+    }
+
+    /// Whether the person stopped waiting, which closed it already.
+    fn close(self) -> bool {
+        let stopped = self.stopped.get();
+        if !stopped {
+            self.alert.dismissViewControllerAnimated_completion(true, None);
+        }
+        stopped
+    }
+}
+
+/// Ask for a folder; the app may read and write everything in it.
 pub fn folder() -> impl Future<Output = Vec<String>> {
     show(|mtm| {
         // SAFETY: a constant of the framework the app links.

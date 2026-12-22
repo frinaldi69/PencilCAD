@@ -21,10 +21,14 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 #[cfg(all(feature = "mas", target_os = "ios"))]
+mod cloud;
+#[cfg(all(feature = "mas", target_os = "ios"))]
 mod ios;
 #[cfg(all(feature = "mas", target_os = "macos"))]
 mod macos;
 
+#[cfg(all(feature = "mas", target_os = "ios"))]
+pub use cloud::Fetch;
 #[cfg(all(feature = "mas", target_os = "ios"))]
 use ios::System;
 #[cfg(all(feature = "mas", target_os = "ios"))]
@@ -153,6 +157,24 @@ pub fn remember(path: &Path) {
 /// Start access to `path` ([`Store::restore`]). Always true in a build without bookmarks.
 pub fn restore(path: &Path) -> bool {
     STORE.get().is_none_or(|store| store.restore(path))
+}
+
+/// Wait until the file at `path` is on this device, before it is read: on an iPad a cloud folder may
+/// keep it elsewhere. Does nothing in other builds.
+pub fn fetch(path: &Path) {
+    #[cfg(all(feature = "mas", target_os = "ios"))]
+    Fetch::default().wait_for(path);
+    #[cfg(not(all(feature = "mas", target_os = "ios")))]
+    let _ = path;
+}
+
+/// The file at `path` was written in place: on an iPad the app whose cloud folder it is in sends it
+/// on. Does nothing in other builds.
+pub fn wrote(path: &Path) {
+    #[cfg(all(feature = "mas", target_os = "ios"))]
+    cloud::wrote(path);
+    #[cfg(not(all(feature = "mas", target_os = "ios")))]
+    let _ = path;
 }
 
 /// Drop `path`'s bookmark ([`Store::forget`]).

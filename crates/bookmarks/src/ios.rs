@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use objc2::rc::Retained;
 use objc2::runtime::Bool;
-use objc2_foundation::{NSData, NSURL, NSURLBookmarkCreationOptions, NSURLBookmarkResolutionOptions};
+use objc2_foundation::{NSData, NSString, NSURL, NSURLBookmarkCreationOptions, NSURLBookmarkResolutionOptions};
 
 use crate::{Backend, Started};
 
@@ -53,11 +53,24 @@ fn resolved(bookmark: &[u8]) -> Option<(PathBuf, bool)> {
     Some((granted(url)?, stale.as_bool()))
 }
 
+/// The last granted address whose path `fits`.
+fn find(fits: impl Fn(&Path) -> bool) -> Option<Retained<NSURL>> {
+    let granted = GRANTED.lock().unwrap_or_else(PoisonError::into_inner);
+    granted.iter().rfind(|url| url.path().is_some_and(|p| fits(plain(Path::new(&p.to_string()))))).cloned()
+}
+
+/// The address of a file that was picked, or that is in a folder that was. None for any other, such
+/// as a design saved in the app's own folder.
+pub(crate) fn address(path: &Path) -> Option<Retained<NSURL>> {
+    let path = plain(path);
+    find(|picked| picked == path)
+        .or_else(|| find(|folder| path.starts_with(folder)).map(|_| NSURL::fileURLWithPath(&NSString::from_str(&format!("/{}", path.display())))))
+}
+
 impl Backend for System {
     fn create(&self, path: &Path) -> Option<Vec<u8>> {
-        let granted = GRANTED.lock().unwrap_or_else(PoisonError::into_inner);
-        // A design saved in the app's own folder was never granted, and needs no bookmark.
-        let url = granted.iter().rfind(|url| url.path().is_some_and(|p| plain(Path::new(&p.to_string())) == plain(path)))?;
+        // Of a picked file or folder alone: the files in a folder come back with the folder.
+        let url = find(|picked| picked == plain(path))?;
         let data = url
             .bookmarkDataWithOptions_includingResourceValuesForKeys_relativeToURL_error(NSURLBookmarkCreationOptions::MinimalBookmark, None, None)
             .ok()?;

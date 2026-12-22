@@ -9,19 +9,23 @@ publish = false
 [features]
 # The Mac App Store build (issue #26091) and the iPad app: real bookmarks on macOS and iOS. Without
 # it, or on any other platform, every call does nothing.
-mas = ["dep:objc2", "dep:objc2-foundation"]
+mas = ["dep:block2", "dep:objc2", "dep:objc2-foundation"]
 
 [dependencies]
 sha2 = { workspace = true }
 
-# NSURL's bookmark API (src/macos.rs, src/ios.rs); both already in the tree through eframe, winit and rfd.
+# NSURL's bookmark API (src/macos.rs, src/ios.rs) and iOS's file coordination (src/cloud.rs); all
+# already in the tree through eframe, winit and rfd.
 [target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+block2 = { workspace = true, optional = true }
 objc2 = { workspace = true, optional = true }
 objc2-foundation = { workspace = true, optional = true, default-features = false, features = ["std", "NSArray", "NSData", "NSError", "NSString", "NSURL"] }
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-foundation = { workspace = true, optional = true, default-features = false, features = ["block2", "NSFileCoordinator"] }
 
-# The workspace lints, except unsafe_code: denied, not forbidden, so that src/{macos,ios}.rs can allow
-# it: resolving a bookmark and starting its access have no safe API in objc2-foundation. Keep the
-# rest in sync with [workspace.lints].
+# The workspace lints, except unsafe_code: denied, not forbidden, so that src/{macos,ios,cloud}.rs can
+# allow it: resolving a bookmark and starting its access have no safe API in objc2-foundation. Keep
+# the rest in sync with [workspace.lints].
 [lints.rust]
 unsafe_code = "deny"
 

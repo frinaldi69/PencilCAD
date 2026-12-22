@@ -31,6 +31,7 @@ mod imp {
     pub fn read(path: &str, max: usize) -> Result<Vec<u8>> {
         check(path)?;
         touched();
+        solidcraft_bookmarks::fetch(std::path::Path::new(path));
         // Cheap and non-blocking: refuse before opening, in case the open itself would block.
         let meta = std::fs::metadata(path)?;
         if !meta.is_file() {
@@ -54,7 +55,9 @@ mod imp {
     pub fn write(path: &str, bytes: &[u8]) -> Result<()> {
         check_write(path)?;
         touched();
-        std::fs::write(path, bytes)
+        std::fs::write(path, bytes)?;
+        solidcraft_bookmarks::wrote(std::path::Path::new(path));
+        Ok(())
     }
     pub fn len(path: &str) -> Result<u64> {
         check(path)?;
@@ -66,6 +69,7 @@ mod imp {
     pub fn with_reader<T>(path: &str, f: impl FnOnce(&mut dyn ReadSeek) -> T) -> Result<T> {
         check(path)?;
         touched();
+        solidcraft_bookmarks::fetch(std::path::Path::new(path));
         let mut file = std::fs::File::open(path)?;
         if !file.metadata()?.is_file() {
             return Err(Error::new(ErrorKind::InvalidInput, "not a regular file"));

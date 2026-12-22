@@ -480,6 +480,7 @@ fn write_in_place(path: &Path, bytes: &[u8], report: bool) -> std::io::Result<fs
     write_chunks(&mut f, bytes, report, Destination::InPlace)?;
     f.set_len(bytes.len() as u64)?;
     flush(&f)?;
+    solidcraft_bookmarks::wrote(path);
     Ok(f)
 }
 

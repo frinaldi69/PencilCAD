@@ -6745,6 +6745,7 @@ version = "0.69.0"
 name = "solidcraft-bookmarks"
 version = "0.69.0"
 dependencies = [
+ "block2 0.6.2",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
  "sha2 0.10.9",
@@ -7276,6 +7277,7 @@ dependencies = [
  "serde_bytes",
  "serde_json",
  "sha2 0.10.9",
+ "solidcraft-bookmarks",
  "solidcraft-cadmpeg",
  "solidcraft-color",
  "solidcraft-doc",
@@ -7317,6 +7319,7 @@ dependencies = [
  "solidcraft-look",
  "solidcraft-theme",
  "solidcraft-ui-egui",
+ "solidcraft-ui-text",
  "solidcraft-viewport-gpu",
  "winit",
 ]

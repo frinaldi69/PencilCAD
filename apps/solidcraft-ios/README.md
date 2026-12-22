@@ -36,6 +36,9 @@ What differs from the desktop app, all under `target_os = "ios"`:
   written in place, with no backup beside it, since iOS grants that one file only. A bookmark keeps the
   grant for the next runs (`crates/bookmarks`, as in the Mac App Store build), so a recent design opens
   again. A design's linked files there need a pick of their own, or of the folder they are in.
+- A file that iCloud Drive, OneDrive or another cloud folder keeps elsewhere is fetched before it is
+  read, and a notice says so when that takes long. The app that keeps the folder is told of each save
+  there, so that it sends the file on (`crates/bookmarks/src/cloud.rs`).
 - Not there: plugins (they need executable memory), TypeScript scripts (no QuickJS bindings), and
   whatever starts another program: slicers, agent processes, the updater, a second window.
 - `Documents/PencilCAD error report.txt` holds the message of the last crash the app saw itself.
