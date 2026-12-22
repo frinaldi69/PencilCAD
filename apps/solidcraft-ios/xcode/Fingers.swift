@@ -82,6 +82,16 @@ final class Fingers: XCTestCase {
         }
     }
 
+    /// Sweeps iOS's own dialog off the screen by its bar, as people close one, or presses its button
+    /// when it stays.
+    @MainActor private func sweepAway() {
+        let bar = app.navigationBars.firstMatch
+        let place = bar.waitForExistence(timeout: 5) ? bar.frame : CGRect(x: 505, y: 50, width: 200, height: 40)
+        drag(place.midX - 60, place.midY, place.midX - 60, 820)
+        Thread.sleep(forTimeInterval: 2)
+        if bar.exists { press(["Cancel", "Close"], in: app) }
+    }
+
     /// Writes down all that iOS knows of the screen, to find there what a step looked for.
     @MainActor private func missing(_ name: String) {
         write(Data(app.debugDescription.utf8), String(format: "finger-%02d-has-no-%@.txt", pictures, name))
@@ -167,7 +177,8 @@ final class Fingers: XCTestCase {
         tap(185, 49)
         tap(239, 234)
         picture("open-dialog")
-        press(["Cancel", "Close"], in: app)
+        sweepAway()
+        picture("swept-away")
         // File > Export > Mesh > STL, and its Save.
         tap(185, 49)
         tap(239, 496)
@@ -191,5 +202,8 @@ final class Fingers: XCTestCase {
         picture("back")
         XCUIDevice.shared.orientation = .portrait
         picture("upright-again")
+        // Drawn in by its corner, to a window among others.
+        at(829, 1205).press(forDuration: 0.1, thenDragTo: at(620, 900))
+        picture("window")
     }
 }

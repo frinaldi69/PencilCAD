@@ -38,10 +38,11 @@ if [ "$failed" = 0 ]; then
     done
     echo 'What the app wrote where a person can find it:'
     find "$HOME/Library/Developer/CoreSimulator/Devices/$device/data" \( -name '*.sc' -o -name '*.stl' \) -exec ls -l {} + || true
-    # Installed again, which moves its container: the start page still finds the recent designs.
+    # Installed again, which moves its container: the start page still finds the recent designs. In
+    # another language, too.
     xcrun simctl terminate "$device" "$bundle" || true
     xcrun simctl install "$device" "$products/Release-iphonesimulator/PencilCAD.app"
-    xcrun simctl launch "$device" "$bundle"
+    xcrun simctl launch "$device" "$bundle" -AppleLanguages '(it)' -AppleLocale it_IT
     sleep 20
     xcrun simctl io "$device" screenshot "$out/installed-again.png"
 fi
