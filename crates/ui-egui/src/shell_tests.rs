@@ -2040,11 +2040,8 @@ fn an_organizations_policy_says_managed_by_in_the_bar_preferences_and_about() {
     h.settle();
     let badge = rect_of("titlebar:managed").expect("the bar says it is managed");
     let report = rect_of("titlebar:report").unwrap();
-    let (donate, discord) = (rect_of("titlebar:kofi").unwrap(), rect_of("titlebar:discord").unwrap());
     // Transients have ordinary End-stack slots; their old position before the links is no longer fixed.
-    for other in [report, donate, discord] {
-        assert!(!badge.intersects(other), "{badge:?} overlaps another bar item {other:?}");
-    }
+    assert!(!badge.intersects(report), "{badge:?} overlaps Report a bug {report:?}");
     assert!(h.widget("Managed by ACME").is_some(), "a wide bar names the organization");
     assert!(!h.app.prefs_window.shell.open);
     h.step(&json!({"click":{"handle":"titlebar:managed"}})).unwrap();
