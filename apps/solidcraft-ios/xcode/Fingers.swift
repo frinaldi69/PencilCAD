@@ -59,22 +59,27 @@ final class Fingers: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground, "the app is gone at \(name)")
     }
 
-    /// Presses the first of these buttons that iOS shows, in its own dialogs and keyboard.
-    @MainActor private func press(_ names: [String], in place: XCUIElement) {
-        for name in names {
-            let button = place.buttons[name].firstMatch
-            if button.waitForExistence(timeout: 3) {
-                button.tap()
-                return
+    /// Presses the first of these buttons that iOS shows, in its own dialogs and keyboard. They come
+    /// from other programs, which a slow Mac takes long to start.
+    @MainActor private func press(_ names: [String], in place: XCUIElement, within seconds: TimeInterval = 40) {
+        let end = Date(timeIntervalSinceNow: seconds)
+        repeat {
+            for name in names {
+                let button = place.buttons[name].firstMatch
+                if button.exists {
+                    button.tap()
+                    return
+                }
             }
-        }
+            Thread.sleep(forTimeInterval: 0.5)
+        } while Date() < end
         missing(names[0])
     }
 
     /// Picks the file of this kind in iOS's own dialog, or closes that.
     @MainActor private func pick(_ ending: String) {
         let file = app.cells.matching(NSPredicate(format: "identifier CONTAINS[c] %@ OR label CONTAINS[c] %@", ending, ending)).firstMatch
-        if file.waitForExistence(timeout: 5) {
+        if file.waitForExistence(timeout: 40) {
             file.tap()
         } else {
             missing(ending)
@@ -86,7 +91,7 @@ final class Fingers: XCTestCase {
     /// when it stays.
     @MainActor private func sweepAway() {
         let bar = app.navigationBars.firstMatch
-        let place = bar.waitForExistence(timeout: 5) ? bar.frame : CGRect(x: 505, y: 50, width: 200, height: 40)
+        let place = bar.waitForExistence(timeout: 40) ? bar.frame : CGRect(x: 505, y: 50, width: 200, height: 40)
         drag(place.midX - 60, place.midY, place.midX - 60, 820)
         Thread.sleep(forTimeInterval: 2)
         if bar.exists { press(["Cancel", "Close"], in: app) }
@@ -163,7 +168,7 @@ final class Fingers: XCTestCase {
         tap(1067, 295)
         picture("25")
         tap(1151, 487)
-        press(["Continue"], in: app)
+        press(["Continue"], in: app, within: 3)
         picture("keyboard")
         press(["Return", "return", "Done"], in: app.keyboards.firstMatch)
         picture("body")
