@@ -33,9 +33,9 @@ pub(crate) struct Ask {
     pub(crate) source: Option<String>,
 }
 
-/// Whether this build installs plugins: the browser has no plugins folder.
+/// Whether this build installs plugins: the browser has no plugins folder, and iOS runs none.
 pub fn available() -> bool {
-    !cfg!(target_arch = "wasm32")
+    !cfg!(any(target_arch = "wasm32", target_os = "ios"))
 }
 
 /// Whether this build installs plugins from an address: from a URL, a Workshop link or a plugin's

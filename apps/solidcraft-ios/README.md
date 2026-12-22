@@ -1,0 +1,26 @@
+# PencilCAD for iPad
+
+The iPadOS app: the desktop interface (`crates/ui-egui`) in winit's UIKit window, drawn with Metal.
+`src/lib.rs` is a static library; the Xcode project in `xcode/` links it and adds only `main`.
+
+Build on a Mac with Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+
+```sh
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+apps/solidcraft-ios/xcode/build.sh iphonesimulator   # or iphoneos
+```
+
+Without a Mac: the **iPadOS app** workflow (`.github/workflows/ipados.yml`) builds both and keeps an
+unsigned `.ipa` for a few days, to sign while installing (Sideloadly, AltStore).
+
+Use the iOS 26 SDK: an app built with the iOS 27 SDK has to use UIKit scenes, which winit 0.30 does
+not.
+
+What differs from the desktop app, all under `target_os = "ios"`:
+
+- Files go through iOS's document picker (`src/pickers.rs`). A file picked outside the app's folder is
+  written in place, with no backup beside it, since iOS grants that one file only. It has to be picked
+  again after the app restarts.
+- Not there: plugins (they need executable memory), TypeScript scripts (no QuickJS bindings), and
+  whatever starts another program: slicers, agent processes, the updater, a second window.
+- `Documents/PencilCAD error report.txt` holds the message of the last crash the app saw itself.

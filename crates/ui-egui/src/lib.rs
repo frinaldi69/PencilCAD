@@ -384,7 +384,9 @@ pub(crate) mod plugin_menu;
 pub(crate) mod plugin_panels;
 pub(crate) mod plugin_run_failures;
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(target_os = "ios", allow(dead_code))] // Plugins do not run there.
 pub(crate) mod plugin_screen_shader;
+#[cfg_attr(target_os = "ios", allow(dead_code))] // Plugins do not run there.
 pub(crate) mod plugin_screens;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod plugin_shaders;

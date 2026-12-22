@@ -132,15 +132,18 @@ proc-macro2 = { workspace = true }
 # through syn and crates/derive.
 quote = { workspace = true }
 
-# Pictures pasted into the agent chat; already in the tree, with the same features, through
-# egui-winit's clipboard.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 # Our own window painter's frame hook, which the blur draws through (tests paint as it does).
 solidcraft-window-gpu = { workspace = true }
-arboard = { workspace = true, default-features = false, features = ["image-data"] }
 fontdb = { workspace = true }
 # Waits for wgpu error scopes when a plugin background effect is built.
 pollster = { workspace = true }
+
+# Pictures pasted into the agent chat; already in the tree, with the same features, through
+# egui-winit's clipboard. arboard has no iOS backend and would build its Linux one there; text goes through UIPasteboard
+# (egui-winit), files and pictures come from the pickers.
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "ios")))'.dependencies]
+arboard = { workspace = true, default-features = false, features = ["image-data"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "wayland", "x11"] }

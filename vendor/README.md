@@ -81,6 +81,8 @@ crates to this tree the same way, with
 `[patch.crates-io] egui-wgpu = { path = ".../vendor/egui/crates/egui-wgpu" }` and the same for the others.
 
 SolidCraft changes to egui and eframe:
+- `crates/egui-winit/Cargo.toml`, `src/clipboard.rs`: on iOS the clipboard is the system pasteboard
+  (`UIPasteboard`), and arboard, which has no iOS backend and built its Linux one there, is left out.
 - `crates/egui/src/context.rs`, `crates/epaint/src/mutex.rs`: a `Context` read taken on a thread
   that already holds a read of the same context goes ahead of a waiting writer
   (`RwLock::read_recursive`). parking_lot holds new readers back behind a waiting writer, so a

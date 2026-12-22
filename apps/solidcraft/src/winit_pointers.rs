@@ -31,10 +31,10 @@ pub struct WinitPointers {
     touches: Vec<u64>,
     /// X11: the mouse and pen devices, read through XInput2; `None` before the window is known,
     /// on native Wayland, and once it failed (winit's mouse events then stand).
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(target_vendor = "apple")))]
     x11: Option<crate::x11_pointers::Reader>,
     /// The reader was tried (once).
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(target_vendor = "apple")))]
     x11_tried: bool,
 }
 
@@ -46,9 +46,9 @@ impl Default for WinitPointers {
             cursor: None,
             buttons: 0,
             touches: Vec::new(),
-            #[cfg(all(unix, not(target_os = "macos")))]
+            #[cfg(all(unix, not(target_vendor = "apple")))]
             x11: None,
-            #[cfg(all(unix, not(target_os = "macos")))]
+            #[cfg(all(unix, not(target_vendor = "apple")))]
             x11_tried: false,
         }
     }
@@ -102,7 +102,7 @@ fn push(frame: &mut PointerFrame, mut event: PointerEvent) {
 
 impl WinitPointers {
     /// Read the main window's devices through XInput2 when it is an X11 window: tried once.
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(target_vendor = "apple")))]
     pub fn attach_x11(&mut self, window: &dyn raw_window_handle::HasWindowHandle) {
         if std::mem::replace(&mut self.x11_tried, true) {
             return;
@@ -115,7 +115,7 @@ impl WinitPointers {
 
     /// The X11 reader's events so far, into the frame, before the winit event that follows them.
     fn poll_x11(&mut self, pixels_per_point: f32) {
-        #[cfg(all(unix, not(target_os = "macos")))]
+        #[cfg(all(unix, not(target_vendor = "apple")))]
         if let Some(reader) = &mut self.x11 {
             let mut events = Vec::new();
             let read = reader.poll(pixels_per_point, self.start.elapsed().as_secs_f64(), &mut events);
@@ -129,7 +129,7 @@ impl WinitPointers {
                 self.frame.lost = true;
             }
         }
-        #[cfg(not(all(unix, not(target_os = "macos"))))]
+        #[cfg(not(all(unix, not(target_vendor = "apple"))))]
         let _ = pixels_per_point;
     }
 
@@ -140,9 +140,9 @@ impl WinitPointers {
 
     /// winit's mouse events go in the stream: no device reader has them.
     fn winit_mouse(&self) -> bool {
-        #[cfg(all(unix, not(target_os = "macos")))]
+        #[cfg(all(unix, not(target_vendor = "apple")))]
         return self.x11.is_none();
-        #[cfg(not(all(unix, not(target_os = "macos"))))]
+        #[cfg(not(all(unix, not(target_vendor = "apple"))))]
         true
     }
 

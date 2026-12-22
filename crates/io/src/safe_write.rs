@@ -370,14 +370,26 @@ fn open_to_flush(path: &Path) -> std::io::Result<fs::File> {
 /// Whether `path` is within an XDG document portal (`/run/user/<uid>/doc/*`, `$XDG_RUNTIME_DIR/doc/*`,
 /// or `/run/flatpak/doc/*` inside the Flatpak sandbox).
 /// The document portal FUSE filesystem exposes only the exact authorized document in its folder
-/// and refuses creating temporary files or backups beside it (#23097).
+/// and refuses creating temporary files or backups beside it (#23097). On iOS, any file outside the
+/// app's own folder ([`outside_container`]).
 fn is_document_portal(path: &Path) -> bool {
     #[cfg(test)]
     if tests::SIMULATE_PORTAL.with(std::cell::Cell::get) {
         return true;
     }
+    if cfg!(target_os = "ios") {
+        return std::env::var_os("HOME").is_some_and(|home| outside_container(path, Path::new(&home)));
+    }
     let runtime = std::env::var_os("XDG_RUNTIME_DIR");
     document_portal_subpath(path, runtime.as_deref().map(Path::new)).is_some()
+}
+
+/// Whether `path` is outside the app's own folder `home`. On iOS a file the person picked elsewhere
+/// (iCloud Drive, another app's folder) is granted alone, as a document portal's is: nothing may be
+/// made beside it. The system spells the same folder with and without `/private`.
+fn outside_container(path: &Path, home: &Path) -> bool {
+    let plain = |p: &Path| p.strip_prefix("/private").map_or_else(|_| p.to_path_buf(), |rest| Path::new("/").join(rest));
+    path.is_absolute() && !plain(path).starts_with(plain(home))
 }
 
 #[cfg(unix)]

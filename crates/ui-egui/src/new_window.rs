@@ -58,15 +58,15 @@ pub fn drag_out_is_tear_off(pointer: egui::Pos2, bar: egui::Rect) -> bool {
 }
 
 /// Start another SolidCraft on the saved `design` (on `view` when it names one), detached so it
-/// outlives this window. The error is `ui.new_window.unsupported` in the browser, otherwise the
+/// outlives this window. The error is `ui.new_window.unsupported` in the browser and on iOS, otherwise the
 /// system's reason; the caller shows it with `ui.new_window.failed`.
 pub fn open_in_new_window(design: &Path, view: Option<&str>) -> Result<(), String> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(target_arch = "wasm32", target_os = "ios"))]
     {
         let _ = (design, view);
         Err("ui.new_window.unsupported".to_string())
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
     {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let line = command_line(&exe, design, view);
@@ -90,7 +90,7 @@ pub fn open_in_new_window(design: &Path, view: Option<&str>) -> Result<(), Strin
 }
 
 /// A new application keeps its ordinary environment but must choose its own control port.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(any(target_arch = "wasm32", target_os = "ios")))]
 fn process_command(exe: &Path, args: &[OsString]) -> std::process::Command {
     let mut command = std::process::Command::new(exe);
     command

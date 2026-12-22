@@ -908,7 +908,7 @@ pub(crate) fn file_rows(app: &SolveApp) -> Vec<crate::ui_kit::Item> {
         row("shortcuts", &format!("{}…", tr!(app, "ui.keyboard_shortcuts")), "", "list", true),
         row("ui.appBarCustomize", app.tr_by_id("cmd.ui.appBarCustomize"), "", "settings", true),
     ];
-    if !cfg!(target_arch = "wasm32") {
+    if crate::plugin_install::available() {
         settings.push(row("plugins.preferences", &format!("{}…", tr!(app, "ui.plugins")), "", "prefs_plugins", true));
     }
     rows.push(sub("file.menu.settings", tr!(app, "file_menu.settings"), "settings", settings));
@@ -923,7 +923,10 @@ pub(crate) fn file_rows(app: &SolveApp) -> Vec<crate::ui_kit::Item> {
     if crate::install::offered(app).is_some() {
         rows.push(button("install", tr!("install.menu"), "new", Some(tr!("install.button_tip"))));
     }
-    rows.push(row("quit", tr!(app, "ui.quit"), "", "close", true));
+    // iOS: the system ends the app; it can't close itself.
+    if !cfg!(target_os = "ios") {
+        rows.push(row("quit", tr!(app, "ui.quit"), "", "close", true));
+    }
     rows
 }
 

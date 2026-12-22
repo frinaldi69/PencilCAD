@@ -1,0 +1,39 @@
+#!/bin/sh
+# Builds PencilCAD.app for one SDK: `build.sh iphoneos` or `build.sh iphonesimulator`.
+# Needs Xcode, XcodeGen and the Rust target. Not signed: sign it when installing.
+set -eu
+sdk=${1:?usage: build.sh iphoneos|iphonesimulator}
+case $sdk in
+iphoneos) target=aarch64-apple-ios destination='generic/platform=iOS' ;;
+iphonesimulator) target=aarch64-apple-ios-sim destination='generic/platform=iOS Simulator' ;;
+*) echo "unknown SDK: $sdk" >&2; exit 2 ;;
+esac
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../../.." && pwd)
+profile=${RUST_PROFILE:-ipados}
+# The C and C++ in the tree and the app are built for the same oldest iOS (project.yml).
+export IPHONEOS_DEPLOYMENT_TARGET=17.0
+
+cd "$root"
+cargo rustc --locked -p solidcraft-ios --lib --crate-type staticlib --profile "$profile" --target "$target"
+
+# The icon catalog, from the one picture in assets/.
+mkdir -p "$here/build"
+rm -rf "$here/build/Assets.xcassets"
+icon="$root/assets/icons/app/ios/icon-1024.png"
+appicon=
+if [ -f "$icon" ]; then
+    set="$here/build/Assets.xcassets/AppIcon.appiconset"
+    mkdir -p "$set"
+    cp "$icon" "$set/icon-1024.png"
+    echo '{"info":{"author":"xcode","version":1}}' >"$here/build/Assets.xcassets/Contents.json"
+    echo '{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' >"$set/Contents.json"
+    appicon=AppIcon
+fi
+
+cd "$here"
+xcodegen generate --spec project.yml
+xcodebuild -project PencilCAD.xcodeproj -scheme PencilCAD -configuration Release \
+    -sdk "$sdk" -destination "$destination" -derivedDataPath build/derived \
+    RUST_PROFILE="$profile" ASSETCATALOG_COMPILER_APPICON_NAME="$appicon" build
+echo "$here/build/derived/Build/Products/Release-$sdk/PencilCAD.app"

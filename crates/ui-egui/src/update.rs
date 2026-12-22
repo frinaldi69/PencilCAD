@@ -195,7 +195,8 @@ pub struct Probe<'a> {
 }
 
 pub fn detect(p: &Probe) -> InstallKind {
-    if p.os == "unknown" || cfg!(target_arch = "wasm32") {
+    // iOS: the system installs the app, as the browser loads the page; nothing here updates it.
+    if p.os == "unknown" || cfg!(any(target_arch = "wasm32", target_os = "ios")) {
         return InstallKind::Web;
     }
     if !p.release_build {

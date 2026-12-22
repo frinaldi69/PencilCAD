@@ -120,7 +120,7 @@ pub struct AdapterReport {
 /// whatever its driver. Where Vulkan offers no adapter at all, Linux and the BSDs also look at
 /// OpenGL ([`gl_when_vulkan_has_none`]).
 pub fn native_backends() -> wgpu::Backends {
-    let native = if cfg!(target_os = "macos") {
+    let native = if cfg!(any(target_os = "macos", target_os = "ios")) {
         wgpu::Backends::METAL
     } else if cfg!(target_os = "windows") {
         wgpu::Backends::DX12 | wgpu::Backends::VULKAN
@@ -263,7 +263,7 @@ fn retain_vulkan_instance(instance: &wgpu::Instance, found: &[wgpu::Adapter]) {
 /// the EGL context that deadlocked against a Vulkan device (#10232) is never made next to one.
 #[cfg(not(target_arch = "wasm32"))]
 fn gl_when_vulkan_has_none(vulkan_found: usize, env: Option<wgpu::Backends>) -> bool {
-    !cfg!(any(target_os = "macos", target_os = "windows")) && vulkan_found == 0 && env.is_none_or(|e| e.contains(wgpu::Backends::GL))
+    !cfg!(any(target_os = "macos", target_os = "ios", target_os = "windows")) && vulkan_found == 0 && env.is_none_or(|e| e.contains(wgpu::Backends::GL))
 }
 
 /// Every adapter the native backends offer, best first, and the backends that were searched:
@@ -606,7 +606,7 @@ mod tests {
     #[test]
     fn opengl_only_where_vulkan_has_no_adapter() {
         use wgpu::Backends as B;
-        let unix = !cfg!(any(target_os = "macos", target_os = "windows"));
+        let unix = !cfg!(any(target_os = "macos", target_os = "ios", target_os = "windows"));
         assert_eq!(gl_when_vulkan_has_none(0, None), unix);
         assert_eq!(gl_when_vulkan_has_none(0, Some(B::GL)), unix);
         assert_eq!(gl_when_vulkan_has_none(0, Some(B::VULKAN | B::GL)), unix);

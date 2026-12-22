@@ -12,6 +12,9 @@
 //! A missing, unreadable or mismatched index is not an error for the report: the caller falls
 //! back to the running binary's own symbol table, as an unstripped development build has.
 
+// Nothing reads the index on iOS (`symbolize_at`).
+#![cfg_attr(target_os = "ios", allow(dead_code))]
+
 use std::io::Read;
 use std::path::PathBuf;
 
@@ -136,6 +139,7 @@ pub(crate) fn frames() -> Option<Vec<String>> {
 
 /// Names the frames of this process with `index`, for an image loaded at `base`. Frames outside
 /// the executable's text are left out: the index only knows this image.
+#[cfg(not(target_os = "ios"))]
 fn symbolize_at(index: &Index, base: usize) -> Option<Vec<String>> {
     let captured = backtrace::Backtrace::new_unresolved();
     let mut out = Vec::new();
@@ -153,6 +157,13 @@ fn symbolize_at(index: &Index, base: usize) -> Option<Vec<String>> {
         }
     }
     (!out.is_empty()).then_some(out)
+}
+
+/// The `backtrace` crate does not build for iOS (its loaded-image list), and no iOS bundle carries an
+/// index: reports there use the system's own crash logs.
+#[cfg(target_os = "ios")]
+fn symbolize_at(_index: &Index, _base: usize) -> Option<Vec<String>> {
+    None
 }
 
 /// The function an address names. A return address (`return_address`) names the call's own
