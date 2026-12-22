@@ -11,13 +11,27 @@ final class Fingers: XCTestCase {
     private let environment = ProcessInfo.processInfo.environment
     private var pictures = 0
 
+    /// XCTest waits before and after each touch until the app rests, for up to a minute, and on a slow
+    /// Mac that adds up to more than an hour. Its own way out isn't public, so this takes the wait
+    /// away; a tap and a picture wait by the clock instead.
+    override class func setUp() {
+        super.setUp()
+        let nothing: @convention(block) (AnyObject, Bool, Bool) -> Void = { _, _, _ in }
+        let process: AnyClass? = NSClassFromString("XCUIApplicationProcess")
+        for wait in ["waitForQuiescenceIncludingAnimationsIdle:", "waitForQuiescenceIncludingAnimationsIdle:isPreEvent:"] {
+            guard let method = class_getInstanceMethod(process, NSSelectorFromString(wait)) else { continue }
+            method_setImplementation(method, imp_implementationWithBlock(unsafeBitCast(nothing, to: AnyObject.self)))
+            print("Touches don't wait for the app to rest (\(wait))")
+        }
+    }
+
     @MainActor private func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
     }
 
     @MainActor private func tap(_ x: CGFloat, _ y: CGFloat) {
         at(x, y).tap()
-        Thread.sleep(forTimeInterval: 0.7)
+        Thread.sleep(forTimeInterval: 1)
     }
 
     @MainActor private func drag(_ x: CGFloat, _ y: CGFloat, _ toX: CGFloat, _ toY: CGFloat) {
@@ -36,7 +50,7 @@ final class Fingers: XCTestCase {
     }
 
     @MainActor private func picture(_ name: String) {
-        Thread.sleep(forTimeInterval: 1.5)
+        Thread.sleep(forTimeInterval: 2.5)
         pictures += 1
         // Drawn again, since the picture itself lies on its side.
         let screen = XCUIScreen.main.screenshot().image
@@ -97,6 +111,17 @@ final class Fingers: XCTestCase {
         tap(184, 122)
         drag(520, 380, 700, 520)
         picture("rectangle")
+        // Undone, and drawn again by its sizes: a corner, the width's box, then 35 and 20 on the pad.
+        tap(223, 49)
+        tap(560, 600)
+        tap(569, 623)
+        tap(142, 528)
+        tap(86, 480)
+        tap(170, 720)
+        tap(86, 528)
+        tap(30, 576)
+        picture("sizes")
+        tap(170, 720)
         tap(1078, 128)
         tap(216, 122)
         picture("extrude")

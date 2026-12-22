@@ -106,6 +106,8 @@ jobs:
           apps/solidcraft-ios/xcode/build.sh "$SDK" app 2>&1 | tee build.log
       - name: Start it in an iPad simulator
         if: inputs.sdk == 'iphonesimulator'
+        # Less than the job's own limit, so that the pictures taken by then are still delivered.
+        timeout-minutes: 40
         run: |
           # So that iOS shows its own keyboard.
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false

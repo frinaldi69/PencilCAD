@@ -23,6 +23,11 @@ tail -40 "$out/stderr.txt" || true
 failed=0
 # A simulator app is an ordinary process of the Mac.
 kill -0 "$pid" || { echo "PencilCAD is not running any more" >&2; failed=1; }
+# At rest it draws nothing, so its processor time should hardly grow.
+echo "Processor time before and after ten seconds of rest:"
+ps -o time= -p "$pid" || true
+sleep 10
+ps -o time= -p "$pid" || true
 
 if [ "$failed" = 0 ]; then
     TEST_RUNNER_PICTURES="$out" TEST_RUNNER_PART="$part" xcodebuild test-without-building \
