@@ -1,4 +1,4 @@
-"""Small independent Vulkan readback of the actual SolidCraft v2 WGSL kernels."""
+"""Small independent Vulkan readback of the actual PencilCAD v2 WGSL kernels."""
 import argparse,gzip,json,struct
 from pathlib import Path
 import numpy as np

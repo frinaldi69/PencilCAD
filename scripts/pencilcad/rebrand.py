@@ -145,15 +145,31 @@ TEXT = [
     "scripts/update-solidcraft.*",
 ]
 CODE = ["crates/*.rs", "apps/*.rs", "xtask/*.rs"]
-PYTHON = ["python/src/*.py", "python/bench/*.py", "python/tests/*.py", "docs/scx-hybrid/*.py", "examples/demo/*.py"]
-# The name in Python messages and docs, not a folder of an installed app.
-PYTHON_NAME = re.compile(r"""(?<![/\\\w])SolidCraft(?!\w|"|[/\\]\w| --cli\b)""")
+PYTHON = [
+    "python/src/*.py",
+    "python/bench/*.py",
+    "python/tests/*.py",
+    "docs/scx-hybrid/*.py",
+    "examples/demo/*.py",
+    "skills/*.py",
+    # These look for what the app shows or writes: its window's title, its log, its pictures' headers.
+    "tools/penumbra/*.py",
+    "tools/render-library/convergence_report.py",
+    "tools/*.ps1",
+]
+# The name in the messages and docs of Python and PowerShell scripts, not a folder of an installed
+# app (`"SolidCraft"` alone, or in a path) or a credit.
+PYTHON_NAME = re.compile(
+    r"""(?<![/\\\w])(?!(?<=")SolidCraft")SolidCraft(?!\w|[/\\]\w|\ --cli\b|\ contributors)
+      | (?<=\.StartsWith\(")SolidCraft(?="\))    # a window's title""",
+    re.VERBOSE,
+)
 # The macOS app's file name, which Finder shows.
 MAC_APP = re.compile(r"\bSolidCraft\.app\b")
 MAC_PACKAGE = ["packaging/macos/*.sh"]
 TYPESCRIPT = ["typescript/src/*.ts", "typescript/src/*.tsx", "typescript/tests/*.ts", "typescript/tests/*.tsx"]
 # Only the links of these: the name in them is a folder's or a comment's.
-LINKED = ["packaging/windows/check-msi-scopes.ps1"]
+LINKED = ["Cargo.toml", "packaging/windows/check-msi-scopes.ps1"]
 
 
 def files(patterns):

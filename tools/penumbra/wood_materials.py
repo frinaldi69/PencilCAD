@@ -1,4 +1,4 @@
-"""Prepare hash-pinned side-grain and end-grain maps for a SolidCraft wood study."""
+"""Prepare hash-pinned side-grain and end-grain maps for a PencilCAD wood study."""
 from __future__ import annotations
 
 import argparse

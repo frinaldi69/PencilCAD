@@ -1,4 +1,4 @@
-"""Evaluate measured angular responses from the native SolidCraft resin/paint coupons."""
+"""Evaluate measured angular responses from the native PencilCAD resin/paint coupons."""
 from pathlib import Path
 import argparse
 import json
