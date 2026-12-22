@@ -1,6 +1,10 @@
 # SELENE functional showcase
 
-This package develops the **author-supplied improved SELENE** into an editable native model for close-up rendering and subsequent mechanism animation. The input is SychPL's `SELENE-showcase.solidcraft`, matched byte for byte to his published file. The original is retained unchanged; the enhanced derivative is [models/SELENE-functional.solidcraft](models/SELENE-functional.solidcraft).
+> The rover's two model files, `source/SELENE-showcase.solidcraft` and
+> `models/SELENE-functional.solidcraft`, are not in PencilCAD: they carry SolidCraft's emblem.
+> These documents describe how SolidCraft's contributors made them.
+
+This package develops the **author-supplied improved SELENE** into an editable native model for close-up rendering and subsequent mechanism animation. The input is SychPL's `SELENE-showcase.solidcraft`, matched byte for byte to his published file. The original is retained unchanged; the enhanced derivative is `models/SELENE-functional.solidcraft`.
 
 Open the derivative in the personal SolidCraft render branch. The model contains the geometry, component ownership, joints, motion links, physical-material proxies, appearances, browser groups, saved views and inspection studies. Python is only a development tool for reproducing the changes; opening and using the design does not require Python.
 
