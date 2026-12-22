@@ -56,7 +56,7 @@ def installed_app_clis() -> list[str]:
         roots = [os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA") and os.path.join(os.environ["LOCALAPPDATA"], "Programs")]
         return [os.path.join(r, "SolidCraft", _download.EXE) for r in roots if r]
     if sys.platform == "darwin":
-        bundle = os.path.join("SolidCraft.app", "Contents", "MacOS", "solidcraft-cli")
+        bundle = os.path.join("PencilCAD.app", "Contents", "MacOS", "solidcraft-cli")
         return [os.path.join("/Applications", bundle), os.path.join(home, "Applications", bundle)]
     # The deb, rpm and Arch packages; the Snap's command; the AppImage's wrapper; Nix; FreeBSD.
     return [

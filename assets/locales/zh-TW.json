@@ -1086,7 +1086,7 @@
   "ai.prefs.allow_control_note": "本地通道（MCP）。任何內容都不會離開此計算機。\n\n僅在本機開放控制通道（127.0.0.1，端口 27878 或下一個空閒端口）。連接的程序還必須出示一個每次啟動時新生成、只有你的用戶賬戶能讀取的秘密令牌。下次啟動 PencilCAD 時生效。關閉：除非用 --control 啟動，否則不監聽任何端口。",
   "ai.prefs.availability": "可用性",
   "ai.prefs.background_commands": "在後台運行耗時命令",
-  "ai.prefs.connect_apps": "將SolidCraft添加到AI應用",
+  "ai.prefs.connect_apps": "將PencilCAD添加到AI應用",
   "ai.prefs.connect_apps_note": "關閉後會移除已添加的條目。\n\nPencilCAD 啟動時，會把自己作為 MCP 服務器添加到此電腦上找到的 AI 應用（OpenCode、Claude Desktop、Claude Code、Cursor、Codex、Gemini CLI、Copilot CLI、Windsurf、Zed、VS Code）。只添加或更新 solidcraft 條目；你修改過的條目不會被改動，檔案會先備份。關閉後，會刪除它添加的條目。",
   "ai.prefs.connect_at_start": "啟動時連接上次使用的代理",
   "ai.prefs.connect_at_start_note": "每次啟動 PencilCAD 時，在後台啟動上次連接的智能體（或預設智能體），以便隨時開始聊天。使用 --control 啟動 PencilCAD 時不會這樣做。如果無法連接，助手會顯示“連接失敗”和“重試”按鈕。",

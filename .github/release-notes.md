@@ -23,7 +23,7 @@ the known limitations. Designs from every earlier version open in this one.
   (x64, x86 and arm64). IT admins: `solidcraft-{version}-windows-policy-templates.zip`
   holds the Intune and Group Policy templates ([Managing PencilCAD in an organization](https://github.com/frinaldi69/PencilCAD/blob/main/docs/book/src/guide/managed-deployment.md)).
 - **macOS 11+**: open the `.dmg` for your Mac (`-macos-aarch64` for Apple silicon, `-macos-x86_64` for
-  Intel) and drag `SolidCraft.app` onto Applications. The CLI is in `solidcraft-cli-{version}-macos-<arch>.zip`.
+  Intel) and drag `PencilCAD.app` onto Applications. The CLI is in `solidcraft-cli-{version}-macos-<arch>.zip`.
 - **Linux** (x86_64 and aarch64, glibc 2.35+): the `.AppImage` (`chmod +x`, then run it), the
   `.deb` or `.rpm`, the `.flatpak` (`flatpak install --user <file>`), or the `.tar.gz`.
   For Snap, download `solidcraft-{version}-linux-x86_64.snap` or `solidcraft-{version}-linux-aarch64.snap`
@@ -38,8 +38,8 @@ the known limitations. Designs from every earlier version open in this one.
 Single-file `.flatpak` bundles include the runtime repository address; missing runtimes
 still need an internet connection. [Linux installation details](https://github.com/frinaldi69/PencilCAD/blob/main/docs/book/src/guide/install-reference.md#linux-flatpak).
 
-The builds aren't signed yet. On macOS, right-click `SolidCraft.app` in Applications and choose
-**Open** the first time (or run `xattr -dr com.apple.quarantine /Applications/SolidCraft.app`).
+The builds aren't signed yet. On macOS, right-click `PencilCAD.app` in Applications and choose
+**Open** the first time (or run `xattr -dr com.apple.quarantine /Applications/PencilCAD.app`).
 On Windows, SmartScreen may say "Windows protected your PC": **More info**, then **Run anyway**.
 Licences are built in (Help ▸ About ▸ Licences, `solidcraft-cli licences`); the packages also
 install `THIRD-PARTY-LICENSES.txt`.

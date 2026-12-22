@@ -215,7 +215,7 @@ and FreeBSD packages ship stripped, so their package scripts build without line 
 (`CARGO_PROFILE_RELEASE_DEBUG=false`); Windows keeps them for `solidcraft.pdb`.
 
 The shipped app is stripped: on macOS its symbol table was 104 MB of each architecture inside
-SolidCraft.app, and on Linux and FreeBSD the packages strip it too. Those packages carry a symbol
+PencilCAD.app, and on Linux and FreeBSD the packages strip it too. Those packages carry a symbol
 index instead, written at packaging time by `cargo xtask symbols` from the unstripped
 executable (about 6 MB per architecture). The crash reporter names the frames
 from it (`crates/engine/src/crash_symbols.rs`); a development build, or any build without the
@@ -225,7 +225,7 @@ may have none of those names left: such a report names no frame (macOS prints
 
 | Package | The index |
 |---|---|
-| macOS `SolidCraft.app` | `Contents/Resources/SolidCraft-<arch>.sym.gz` |
+| macOS `PencilCAD.app` | `Contents/Resources/SolidCraft-<arch>.sym.gz` |
 | Linux deb, rpm, tar, AppImage | `usr/lib/solidcraft/SolidCraft.sym.gz` |
 | FreeBSD tar | `share/solidcraft/SolidCraft.sym.gz` next to `bin/` |
 

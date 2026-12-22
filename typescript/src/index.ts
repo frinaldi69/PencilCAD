@@ -1,4 +1,4 @@
-// solidcraft: SolidCraft from TypeScript. Parts written as TSX build real SolidCraft designs
+// solidcraft: PencilCAD from TypeScript. Parts written as TSX build real PencilCAD designs
 // (.sc) with editable history and parameters; `Session` runs any engine command directly.
 export { defineParams, link, Lin, type ParamSchema, type ParamSpec, type ParamValues, type Module } from "./params.ts";
 export { edges, Sel, resolveEdges, type ModelEdge } from "./select.ts";

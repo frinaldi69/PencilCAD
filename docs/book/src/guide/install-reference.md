@@ -33,14 +33,14 @@ From a terminal, remove the quarantine flag from a copy macOS blocks, instead of
 **Open Anyway**:
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/SolidCraft.app
+xattr -dr com.apple.quarantine /Applications/PencilCAD.app
 ```
 
 Tip: For command line convenience, symlink the executable to your `usr/local/bin`, or other location in your `PATH`.
 
 ```
-sudo ln -s /Applications/SolidCraft.app/Contents/MacOS/SolidCraft /usr/local/bin/SolidCraft
-sudo ln -s /Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli /usr/local/bin/solidcraft-cli
+sudo ln -s /Applications/PencilCAD.app/Contents/MacOS/SolidCraft /usr/local/bin/SolidCraft
+sudo ln -s /Applications/PencilCAD.app/Contents/MacOS/solidcraft-cli /usr/local/bin/solidcraft-cli
 ```
 `PencilCAD` and `solidcraft-cli` will now work natively in the terminal.
 

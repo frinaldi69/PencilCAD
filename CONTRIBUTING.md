@@ -161,8 +161,7 @@ The [architecture page](docs/architecture.md) has the layer table. The short ver
 - `crates/kernel`: the B-rep kernel boundary: solids, extrude/revolve, booleans, fillets,
   meshes, measures and STEP, behind our own API (implemented with `solidcore`). `crates/smlib` is
   the safe wrapper around `solidcore`, and `solidcore` is vendored in this repository at
-  `solidcore/`; `.github/workflows/solidcore-mirror.yml` mirrors changes to it back to
-  [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore).
+  `solidcore/`, from [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore).
 - `crates/doc`: the document. It holds parameters and expressions, the feature timeline and its
   incremental rebuild, components and occurrences, joints, appearances, and persistent naming.
 - `crates/io`: design files and mesh formats (3MF, STL, OBJ).

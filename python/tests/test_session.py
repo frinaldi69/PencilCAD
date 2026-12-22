@@ -1,4 +1,4 @@
-"""The client against a real headless SolidCraft (`SOLIDCRAFT_CLI`, or `solidcraft-cli` on PATH)."""
+"""The client against a real headless PencilCAD (`SOLIDCRAFT_CLI`, or `solidcraft-cli` on PATH)."""
 
 from __future__ import annotations
 
@@ -132,7 +132,7 @@ def test_the_daemon_keeps_one_design_across_scripts(tmp_path: Path):
             time.sleep(0.05)
         first = "import solidcraft as sc\nd = sc.session()\nd.cmd.solid.box(length=10, width=10, height=10, body_name='A')\n"
         out1 = subprocess.run([sys.executable, "-c", first], env=env, cwd=tmp_path, capture_output=True, text=True, check=True).stdout
-        assert "[SolidCraft] + A: vol 1000" in out1, out1
+        assert "[PencilCAD] + A: vol 1000" in out1, out1
         second = "import solidcraft as sc\nd = sc.session()\nprint(sorted(b['name'] for b in d.measure(summary=True)['bodies']))\n"
         out2 = subprocess.run([sys.executable, "-c", second], env=env, cwd=tmp_path, capture_output=True, text=True, check=True).stdout
         assert "['A']" in out2 and "no geometry changed" in out2, out2

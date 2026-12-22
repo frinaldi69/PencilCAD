@@ -167,7 +167,7 @@ Things to try:
   0.52.0 and later don't, so turn it off yourself by starting PencilCAD from Terminal:
 
   ```sh
-  WGPU_VALIDATION_INDIRECT_CALL=0 SOLIDCRAFT_GPU_PROBE=always /Applications/SolidCraft.app/Contents/MacOS/SolidCraft
+  WGPU_VALIDATION_INDIRECT_CALL=0 SOLIDCRAFT_GPU_PROBE=always /Applications/PencilCAD.app/Contents/MacOS/SolidCraft
   ```
 
   `SOLIDCRAFT_GPU_PROBE=always` tests the graphics driver again instead of using a failed result

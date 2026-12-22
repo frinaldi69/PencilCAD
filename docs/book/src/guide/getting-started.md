@@ -45,7 +45,7 @@ Silent installs, updates and having both kinds on one computer are covered in th
 ### macOS
 
 Open the `.dmg` for your Mac (`aarch64` for Apple silicon, `x86_64` for Intel) and drag
-`SolidCraft.app` onto Applications.
+`PencilCAD.app` onto Applications.
 
 PencilCAD is signed ad hoc and not notarized, so macOS blocks its first launch with "PencilCAD can't be opened, because Apple can't
 verify if the app is vulnerable". Open **System Settings › Privacy & Security**, scroll down to the

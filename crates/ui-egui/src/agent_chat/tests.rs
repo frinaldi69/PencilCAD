@@ -1629,7 +1629,7 @@ fn claude_code_reads_back_its_saved_tool_results() {
     let claude = d.join("claude");
     let cwd = std::path::Path::new("/Users/me/Library/Application Support/SolidCraft/agent-chat/work");
     let project = acp::claude_project_dir(&claude, cwd).unwrap();
-    assert_eq!(project, claude.join("projects").join("-Users-me-Library-Application-Support-PencilCAD-agent-chat-work"));
+    assert_eq!(project, claude.join("projects").join("-Users-me-Library-Application-Support-SolidCraft-agent-chat-work"));
     assert_eq!(
         acp::claude_project_dir(&claude, std::path::Path::new("/Users/Проєкт/w")).unwrap(),
         claude.join("projects").join("-Users--------w"),

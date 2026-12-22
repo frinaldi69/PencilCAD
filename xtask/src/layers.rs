@@ -377,7 +377,7 @@ impl std::fmt::Display for Violation {
             Violation::PluginDependsOnSolidCraft { krate, via, dep } => {
                 write!(
                     f,
-                    "{krate}: reaches SolidCraft crate `{dep}` through {via}; plugin and script crates must be app-agnostic (RFC 0002 §6b, docs/design/scripting.md)"
+                    "{krate}: reaches PencilCAD crate `{dep}` through {via}; plugin and script crates must be app-agnostic (RFC 0002 §6b, docs/design/scripting.md)"
                 )
             }
             Violation::ScriptEngineOutsideScript { krate, dep } => {
@@ -966,7 +966,7 @@ pub fn standalone_check(manifests: &[(String, String)]) -> Vec<String> {
         for (what, key, spec) in manifest_dep_entries(&doc) {
             let real = spec.get("package").and_then(toml::Value::as_str).unwrap_or(&key);
             if real.starts_with("solidcraft-") || key.starts_with("solidcraft-") {
-                errors.push(format!("{file}: {what} dependency `{key}` is a SolidCraft crate; {STANDALONE_RULE}"));
+                errors.push(format!("{file}: {what} dependency `{key}` is a PencilCAD crate; {STANDALONE_RULE}"));
             }
             if let Some(path) = spec.get("path").and_then(toml::Value::as_str) {
                 let joined = normalize_rel(&format!("{}/{path}", dir.join("/")));
@@ -1074,7 +1074,7 @@ pub fn cadmpeg_check(manifests: &[(String, String)], allow: &str) -> Vec<String>
             used.push(k.clone());
             if !listed.contains(&k) {
                 errors.push(format!(
-                    "{} depends on cadmpeg crate `{}`: only crates/cadmpeg and solidcore-cadir may; call crates/cadmpeg's API in SolidCraft's own types (docs/layers.md, RFC 0021)",
+                    "{} depends on cadmpeg crate `{}`: only crates/cadmpeg and solidcore-cadir may; call crates/cadmpeg's API in PencilCAD's own types (docs/layers.md, RFC 0021)",
                     k.0, k.1
                 ));
             }

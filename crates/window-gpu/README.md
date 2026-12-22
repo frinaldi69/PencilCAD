@@ -1,6 +1,6 @@
 # solidcraft-window-gpu
 
-SolidCraft's own window painter on a stock egui-wgpu. It is a copy of egui-wgpu 0.37's
+PencilCAD's own window painter on a stock egui-wgpu. It is a copy of egui-wgpu 0.37's
 `winit::Painter`, drawn only through egui-wgpu's public API, with four targeted changes:
 
 - a window other than the main one presents without waiting for vsync where its surface can;

@@ -332,7 +332,7 @@
 | Feature Options | フィーチャーオプション | `ui.feature_options` |
 | Features | フィーチャー | `ui.features` |
 | File | ファイル | `ui.file` |
-| Files from many CAD programs have Y up, so they open lying on their back here (Z up). | 多くのCADではY軸を上向きとしているため、Z軸を上向きとするSolidCraftでは、読み込んだモデルが横倒しの向きで表示されることがあります。 | `Files from many CAD programs have Y up, so they open lying on their back here (Z up).` |
+| Files from many CAD programs have Y up, so they open lying on their back here (Z up). | 多くのCADではY軸を上向きとしているため、Z軸を上向きとするPencilCADでは、読み込んだモデルが横倒しの向きで表示されることがあります。 | `Files from many CAD programs have Y up, so they open lying on their back here (Z up).` |
 | Fillet | フィレット | `ui.fillet` |
 | FILLET | フィレット | `ui.heading_fillet` |
 | Filter | フィルター | `Filter` |
@@ -742,7 +742,7 @@
 | Snap Fit | スナップ フィット | `cmd.plastic_snap_fit` |
 | Snap Inference | スナップ推論 | `cmd.sketch_snap` |
 | SOLID | ソリッド | `ui.heading_solid` |
-| PencilCAD closed before these designs were saved. Their last autosave can be opened. | これらのデザインが保存される前にSolidCraftが終了しました。最後の自動保存ファイルを開くことができます。 | `PencilCAD closed before these designs were saved. Their last autosave can be opened.` |
+| PencilCAD closed before these designs were saved. Their last autosave can be opened. | これらのデザインが保存される前にPencilCADが終了しました。最後の自動保存ファイルを開くことができます。 | `PencilCAD closed before these designs were saved. Their last autosave can be opened.` |
 | Solve Joints | ジョイントを解決 | `cmd.joint_solve` |
 | Solve Sketch | スケッチを解決 | `cmd.sketch_solve` |
 | Speed | 速度 | `Speed` |

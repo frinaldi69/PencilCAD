@@ -4,7 +4,7 @@ Five setups, the same tasks, model and checker (docs/python-api.md, "The experim
 
 | Setup | What the model gets |
 |---|---|
-| A | the plain SolidCraft MCP server (`solidcraft-cli mcp --headless`) |
+| A | the plain PencilCAD MCP server (`solidcraft-cli mcp --headless`) |
 | B | scx v15.1 as shipped (`docs/scx-hybrid/scx.py`, `math` and `itertools` only) |
 | C | scx v15.1 with any import allowed (`scx_open.py`) |
 | D | Bash and the `solidcraft` package: every command and tool, the change report (`prompts/d.md`) |

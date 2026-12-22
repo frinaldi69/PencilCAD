@@ -2207,7 +2207,7 @@ fn cmd_snapshot(args: &[String]) -> Result<(), String> {
     print_line(&pretty(&reply))
 }
 
-/// The app icon: the SolidCraft logo, drawn in code on a transparent background
+/// The app icon: PencilCAD's logo, drawn in code on a transparent background
 /// (so packages need no committed image). `.ico` holds the Windows sizes as PNGs.
 fn cmd_icon(args: &[String]) -> Result<(), String> {
     let out = flag(args, "--out").ok_or("icon needs --out FILE.png or FILE.ico")?;

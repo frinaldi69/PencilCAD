@@ -2,7 +2,7 @@
 
 The one embedded script runtime in Craft apps: Rhai in a sandbox (docs/design/scripting.md). This
 crate is the only one that depends on `rhai`, and no caller builds a Rhai engine. It has no
-SolidCraft or CAD dependency: callers hand it their limits, maths and functions as plain data.
+PencilCAD or CAD dependency: callers hand it their limits, maths and functions as plain data.
 
 ## Public API
 

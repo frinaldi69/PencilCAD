@@ -2,7 +2,7 @@
 
 App-independent Wasmtime component execution for
 [`craft-plugin`](../craft-plugin/README.md). The app supplies commands through `PluginHost`;
-this crate has no SolidCraft or CAD dependency.
+this crate has no PencilCAD or CAD dependency.
 
 ## Public API and lifecycle
 

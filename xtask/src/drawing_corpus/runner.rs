@@ -601,7 +601,7 @@ fn run_variant(
     let source_id = created.get("sources").and_then(Value::as_array).and_then(|arr| arr.first()).and_then(|s| s.get("id")).and_then(Value::as_str);
     let _ = session.cmd(
         "drawing.properties.set",
-        json!({ "values": { "part_number": drawing_number_for(part_name), "author": "Corpus Runner", "organization": "SolidCraft" } }),
+        json!({ "values": { "part_number": drawing_number_for(part_name), "author": "Corpus Runner", "organization": "PencilCAD" } }),
     );
     let _ = session.cmd(
         "drawing.revision.add",

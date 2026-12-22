@@ -1226,7 +1226,7 @@
   "ai.prefs.allowed_folders_remove": "移除文件夹",
   "ai.prefs.availability": "可用性",
   "ai.prefs.background_commands": "在后台运行耗时命令",
-  "ai.prefs.connect_apps": "将SolidCraft添加到AI应用",
+  "ai.prefs.connect_apps": "将PencilCAD添加到AI应用",
   "ai.prefs.connect_apps_note": "关闭后会移除已添加的条目。\n\nPencilCAD 启动时，会把自己作为 MCP 服务器添加到此电脑上找到的 AI 应用（OpenCode、Claude Desktop、Claude Code、Cursor、Codex、Gemini CLI、Copilot CLI、Windsurf、Zed、VS Code）。只添加或更新 solidcraft 条目；你修改过的条目不会被改动，文件会先备份。关闭后，会删除它添加的条目。",
   "ai.prefs.connect_at_start": "启动时连接上次使用的代理",
   "ai.prefs.connect_at_start_note": "每次启动 PencilCAD 时，在后台启动上次连接的智能体（或默认智能体），以便随时开始聊天。使用 --control 启动 PencilCAD 时不会这样做。如果无法连接，助手会显示“连接失败”和“重试”按钮。",

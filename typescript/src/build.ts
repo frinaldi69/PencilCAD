@@ -1,4 +1,4 @@
-// Building a TSX module into a SolidCraft design: parameters first, then the compiled features,
+// Building a TSX module into a PencilCAD design: parameters first, then the compiled features,
 // then a save; and checking the saved file the way a user opens it.
 import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
@@ -9,7 +9,7 @@ import { link, paramExpression, type Module } from "./params.ts";
 import { Session } from "./session.ts";
 
 export interface BuildOptions {
-  /** Where to save the design (.sc, or .json for SolidCraft's plain JSON form). */
+  /** Where to save the design (.sc, or .json for PencilCAD's plain JSON form). */
   out: string;
   /** Parameter values instead of the defaults. */
   params?: Record<string, unknown>;

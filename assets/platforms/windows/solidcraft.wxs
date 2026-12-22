@@ -35,13 +35,13 @@
        including those from before the product was renamed (docs/compatibility.md). -->
   <Package
       Name="PencilCAD"
-      Manufacturer="SolidCraft contributors"
+      Manufacturer="PencilCAD contributors"
       Version="$(var.Version)"
       UpgradeCode="6A145FD6-D285-428D-AE84-A69570CDF4DB"
       Scope="perMachine"
       Compressed="yes"
       Language="1033">
-    <SummaryInformation Description="PencilCAD parametric 3D CAD" Manufacturer="SolidCraft contributors" />
+    <SummaryInformation Description="PencilCAD parametric 3D CAD" Manufacturer="PencilCAD contributors" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other.
          The new version is installed first and the old one removed afterwards
          (afterInstallExecute), so solidcraft.exe and the Start menu shortcut stay at their path

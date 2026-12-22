@@ -494,8 +494,8 @@ maths in kernel-neutral `cad-*` crates and left a feature's maths in its feature
 
 The neutral crate is `cad-values`, at `solidcore/crates/cad-values`. Why there, and what it holds:
 
-- **It sits in the solidcore subtree only so the mirror stays whole.** solidcore's own repository
-  builds on its own (`.github/workflows/solidcore-mirror.yml`), and solidcore-record must name the
+- **It sits in the solidcore subtree only so that tree stays whole.** solidcore's own repository
+  builds on its own, and solidcore-record must name the
   same types, so the crate lives where both trees see it. It belongs to no kernel: it depends on
   serde alone, names no solidcore crate, and its name says nothing about solidcore. A build with
   the solidcore crates removed keeps it, as it keeps serde.

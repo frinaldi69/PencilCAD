@@ -1,7 +1,7 @@
 # solidcraft-space-mouse
 
 3D mouse input that doesn't depend on how the device is opened or what the motion drives. A host
-opens the device its own way (SolidCraft uses hidapi on Windows and macOS and hidraw on Linux),
+opens the device its own way (PencilCAD uses hidapi on Windows and macOS and hidraw on Linux),
 passes the device's HID report descriptor to `Descriptor::parse` and each input report to
 `Layout::decode`, and applies the six axes and the buttons it gets back to its own camera and
 commands.

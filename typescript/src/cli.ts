@@ -17,7 +17,7 @@ export class SolidCraftError extends Error {
   override name = "SolidCraftError";
 }
 
-/** The SolidCraft version the generated bindings came from (`0.52.0`), or "" without them. */
+/** The PencilCAD version the generated bindings came from (`0.52.0`), or "" without them. */
 export async function packageVersion(): Promise<string> {
   try {
     const m = (await import("./generated/commands.ts")) as { VERSION?: string };
@@ -88,13 +88,13 @@ export function checksums(text: string): Record<string, string> {
 
 async function download(version: string): Promise<string> {
   const names = assetNames(version);
-  if (!names.length) throw new SolidCraftError(`the SolidCraft ${version} release has no solidcraft-cli for ${platform()} ${arch()}`);
+  if (!names.length) throw new SolidCraftError(`the PencilCAD ${version} release has no solidcraft-cli for ${platform()} ${arch()}`);
   const base = (process.env.SOLIDCRAFT_DOWNLOAD_URL || `https://github.com/${REPO}/releases/download/v${version}`).replace(/\/$/, "");
   const sumsRes = await fetch(`${base}/SHA256SUMS.txt`, { headers: { "User-Agent": "solidcraft-typescript" } });
   if (!sumsRes.ok) throw new SolidCraftError(`cannot download ${base}/SHA256SUMS.txt: HTTP ${sumsRes.status}`);
   const sums = checksums(await sumsRes.text());
   const name = names.find((n) => n in sums);
-  if (!name) throw new SolidCraftError(`the SolidCraft ${version} release lists none of ${names.join(", ")} in SHA256SUMS.txt`);
+  if (!name) throw new SolidCraftError(`the PencilCAD ${version} release lists none of ${names.join(", ")} in SHA256SUMS.txt`);
   const folder = cacheDir(version);
   mkdirSync(folder, { recursive: true });
   process.stderr.write(`solidcraft: downloading solidcraft-cli ${version}, once; it is kept in ${folder}\n`);

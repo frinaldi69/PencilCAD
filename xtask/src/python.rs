@@ -349,7 +349,7 @@ fn emit_node(node: &Node, path: &mut Vec<String>, out: &mut Vec<String>) -> Resu
     let mut text = format!(
         "class {name}(_Node):\n    \"\"\"{}\"\"\"\n\n    def __init__(self, send: Any) -> None:\n        self._send = send\n",
         if dotted.is_empty() {
-            "Every SolidCraft command, by id: `d.cmd.solid.box(...)` runs `solid.box`.".to_string()
+            "Every PencilCAD command, by id: `d.cmd.solid.box(...)` runs `solid.box`.".to_string()
         } else {
             format!("The `{dotted}.*` commands.")
         },
@@ -426,7 +426,7 @@ pub fn generate(commands: &[Value], tools: &[Value], version: &str, release: &st
         tool_methods.push(method(&id, name, &format!("MCP tool `{name}`: {title}"), rest, &t["inputSchema"], &Value::Null, "self.tool_call")?);
     }
     let tools_py = format!(
-        "{HEADER}from __future__ import annotations\n\nfrom typing import Any, Literal\n\nfrom .._types import Angle, Length, Names, Point2, Point3, Vec3\n\n\nclass Tools:\n    \"\"\"Every tool of SolidCraft's MCP server, as a method of the session.\"\"\"\n\n    def tool_call(self, name: str, args: dict[str, Any], extra: dict[str, Any]) -> Any:\n        raise NotImplementedError\n\n{}\n\nTOOL_NAMES: list[str] = [{}]\n",
+        "{HEADER}from __future__ import annotations\n\nfrom typing import Any, Literal\n\nfrom .._types import Angle, Length, Names, Point2, Point3, Vec3\n\n\nclass Tools:\n    \"\"\"Every tool of PencilCAD's MCP server, as a method of the session.\"\"\"\n\n    def tool_call(self, name: str, args: dict[str, Any], extra: dict[str, Any]) -> Any:\n        raise NotImplementedError\n\n{}\n\nTOOL_NAMES: list[str] = [{}]\n",
         tool_methods.join("\n"),
         tools.iter().filter_map(|t| t["name"].as_str()).map(lit).collect::<Vec<_>>().join(", "),
     );

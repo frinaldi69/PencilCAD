@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package SolidCraft for FreeBSD:
+# Build and package PencilCAD for FreeBSD:
 #
 #   $DIST/solidcraft-<version>-freebsd-x86_64.tar.gz   a /usr/local-style tree:
 #       solidcraft-<version>-freebsd-x86_64/{bin, share/applications, share/icons, share/mime,
@@ -32,7 +32,7 @@ case "$(uname -m)" in
   *) echo "unsupported architecture $(uname -m)" >&2; exit 2 ;;
 esac
 BASENAME="solidcraft-$VERSION-freebsd-$ARCH"
-echo "==> SolidCraft $VERSION for FreeBSD $ARCH"
+echo "==> PencilCAD $VERSION for FreeBSD $ARCH"
 
 # The package ships stripped, so the line tables the release profile keeps (for Windows' .pdb)
 # would be thrown away here: leave them out. Measured on a clean 16-vCPU build of the app and the

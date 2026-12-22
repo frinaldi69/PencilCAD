@@ -128,7 +128,7 @@ fn the_version_resource_reads_as_explorer_and_launchers_expect() {
     assert_eq!(table.key, "040904B0");
     let values: Vec<(String, String)> = table.children.iter().map(|s| (s.key.clone(), text(&s.value))).collect();
     let expected = [
-        ("CompanyName", "SolidCraft contributors"),
+        ("CompanyName", "PencilCAD contributors"),
         ("FileDescription", "PencilCAD, parametric 3D CAD"),
         ("FileVersion", "0.26.0-rc.1"),
         ("InternalName", "solidcraft"),

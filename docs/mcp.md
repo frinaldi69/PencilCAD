@@ -632,7 +632,7 @@ existing setup keep working:
 
 | Package | `solidcraft-cli` |
 | --- | --- |
-| macOS dmg | `SolidCraft.app/Contents/MacOS/solidcraft-cli` |
+| macOS dmg | `PencilCAD.app/Contents/MacOS/solidcraft-cli` |
 | Windows MSI and portable zip | `solidcraft-cli.exe` beside `solidcraft.exe` (the MSI also puts the folder on `PATH`) |
 | deb, rpm, Arch | `/usr/bin/solidcraft-cli` |
 | AppImage | `usr/bin/solidcraft-cli` inside it, and the `~/.local/bin/solidcraft-cli` wrapper it writes |

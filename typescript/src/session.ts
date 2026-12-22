@@ -1,4 +1,4 @@
-// One design session on a headless SolidCraft: every engine command, typed by the bindings
+// One design session on a headless PencilCAD: every engine command, typed by the bindings
 // `cargo xtask typescript` generates from `solidcraft-cli commands --schemas`.
 import { resolve } from "node:path";
 import { locateCli } from "./cli.ts";

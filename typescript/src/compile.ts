@@ -1,7 +1,7 @@
-// The compiler: a rendered tree of intrinsic elements → SolidCraft commands, run one by one on a
-// live session, so a selector can be resolved against the body SolidCraft built at that step.
+// The compiler: a rendered tree of intrinsic elements → PencilCAD commands, run one by one on a
+// live session, so a selector can be resolved against the body PencilCAD built at that step.
 //
-// Each element becomes the SolidCraft feature that does the same thing, so the design keeps a
+// Each element becomes the PencilCAD feature that does the same thing, so the design keeps a
 // real history: primitives are solid.box/cylinder/sphere/cone/torus, 2D shapes are sketch curves
 // under solid.extrude/revolve/loft, booleans are the cutting or joining operation of the tool
 // feature itself (or solid.combine between built bodies), holes are solid.hole, patterns are
@@ -25,7 +25,7 @@ export interface Ctx {
 }
 
 export interface CompileReport {
-  /** One line per element that SolidCraft does not have directly, and what it became. */
+  /** One line per element that PencilCAD does not have directly, and what it became. */
   expanded: string[];
   /** Numbers kept as values although they depend on a parameter. */
   fixed: string[];
@@ -168,7 +168,7 @@ export class Compiler {
     const extra = EXTRA[key.toLowerCase()];
     let name = builtIn ?? extra?.name ?? key;
     if (!builtIn && extra && !this.made.has(name)) {
-      // a printing plastic SolidCraft's library does not have: made once, with its density
+      // a printing plastic PencilCAD's library does not have: made once, with its density
       await this.run("material.create", { name, density_g_cm3: extra.density, color: extra.color }, n);
       this.made.add(name);
     }
@@ -471,7 +471,7 @@ export class Compiler {
     const features: string[] = [];
     for (const c of grid ? grid.children : n.children) {
       if (c.tag === "polarPattern" || c.tag === "linearPattern")
-        throw new CompileError(`<${c.tag}>${where(c.source)}: SolidCraft does not pattern a pattern; put the copies in one <linearPattern> of a <linearPattern>, or pattern the feature itself`);
+        throw new CompileError(`<${c.tag}>${where(c.source)}: PencilCAD does not pattern a pattern; put the copies in one <linearPattern> of a <linearPattern>, or pattern the feature itself`);
       features.push(...(await this.apply(target, c, inner, op)));
     }
     const name = this.featureName(n, n.tag === "polarPattern" ? "Circular pattern" : "Pattern");
@@ -599,7 +599,7 @@ function radius(p: Record<string, unknown>, n: Node): Lin {
   throw new CompileError(`<${n.tag}>${where(n.source)} needs r or d`);
 }
 
-/** Short material keys to SolidCraft's library names. */
+/** Short material keys to PencilCAD's library names. */
 const BUILT_IN: Record<string, string> = {
   default: "Default", steel: "Steel", "stainless steel": "Stainless Steel", stainless: "Stainless Steel", aluminum: "Aluminum", aluminium: "Aluminum",
   brass: "Brass", copper: "Copper", titanium: "Titanium", "cast iron": "Cast Iron", abs: "ABS Plastic", "abs plastic": "ABS Plastic", pla: "PLA",

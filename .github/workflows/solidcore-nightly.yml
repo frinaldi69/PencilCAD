@@ -244,10 +244,10 @@ jobs:
           cargo test --profile goldens -p solidcore-ops --test ops --
           --ignored fillet_sheets_long_run::
 
-      # Owner-approved (2026-10-27): the SolidCraft whole-corpus harness checks (every
+      # Owner-approved (2026-10-27): the PencilCAD whole-corpus harness checks (every
       # case reaches a verdict; every deferral names a registered unit) take minutes even
       # optimised, so they run here instead of on every pull request.
-      - name: SolidCraft corpus harness checks
+      - name: PencilCAD corpus harness checks
         if: ${{ !cancelled() }}
         run: >-
           cargo test --profile goldens -p goldens --lib -- --ignored --exact

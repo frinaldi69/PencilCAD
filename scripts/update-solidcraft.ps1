@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    SolidCraft Update & Build Script for Windows Environments
+    PencilCAD Update & Build Script for Windows Environments
 .DESCRIPTION
-    Fetches, tests, builds, and deploys SolidCraft binaries. Native binaries
+    Fetches, tests, builds, and deploys PencilCAD binaries. Native binaries
     are deployed to the repository root; timestamped backups remain under
     target\<profile>\backup\. The WebAssembly
     target is deployed to the configured web root.
@@ -27,7 +27,7 @@ $PreviousCargoTargetDir = $env:CARGO_TARGET_DIR
 
 function Show-Usage {
     @'
-SolidCraft Windows Build & Update Script
+PencilCAD Windows Build & Update Script
 
 Usage: .\update-solidcraft.ps1 [options]
 
@@ -138,7 +138,7 @@ function Clear-ProfileBuildArtifactsPreservingBackups {
 
 try {
     Write-Host '=================================================='
-    Write-Host "Starting SolidCraft update: $(Get-Date)"
+    Write-Host "Starting PencilCAD update: $(Get-Date)"
     Write-Host "Selected build profile: $Profile"
     Write-Host "Log file: $LogFile"
 

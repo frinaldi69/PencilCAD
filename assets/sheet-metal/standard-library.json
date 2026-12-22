@@ -1,7 +1,7 @@
 {
   "format": "solidcraft-sheet-rules",
   "version": 1,
-  "name": "SolidCraft standard materials and gauges",
+  "name": "PencilCAD standard materials and gauges",
   "note": "Stock thicknesses with their gauge charts, each material's hardness for the generic K-factor chart, and published minimum inside radii where there are some. The working radius comes from your tooling, and your shop's measured K-factor is better than the chart's estimate.",
   "sources": [
     {

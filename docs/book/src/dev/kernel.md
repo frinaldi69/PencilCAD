@@ -26,7 +26,7 @@ PencilCAD's side (`tests/kernel-cases/README.md`).
 ## The vendored kernel
 
 `solidcore` is vendored in the `solidcore/` directory with `git subtree` and is built from
-there as the path dependencies `solidcore` and `solidcore-record`. Develop it there, in a normal
-commit; `.github/workflows/solidcore-mirror.yml` mirrors changes under it back to
-[tangency-labs/solidcore](https://github.com/tangency-labs/solidcore). `solidcore/` and `vendor/`
+there as the path dependencies `solidcore` and `solidcore-record`. It comes from
+[tangency-labs/solidcore](https://github.com/tangency-labs/solidcore); change it there, in a normal
+commit. `solidcore/` and `vendor/`
 are excluded from our fmt and clippy rules because they are not our code.

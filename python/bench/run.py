@@ -1,6 +1,6 @@
 """The experiment of docs/python-api.md: the same tasks, model and checker on five setups.
 
-    A  plain SolidCraft MCP (`solidcraft-cli mcp --headless`)
+    A  plain PencilCAD MCP (`solidcraft-cli mcp --headless`)
     B  scx v15.1 as shipped (math and itertools only)
     C  scx v15.1 with imports opened (numpy, scipy, pandas)
     D  the generated full API through the agent's own Python (Bash), with the change report
@@ -61,10 +61,10 @@ def load_tasks(sets: list[str], only: set[str] | None) -> list[tuple[str, str, d
 
 def prompt_for(t: dict) -> str:
     if t.get("assembly"):  # the request as a person makes it: no hints about what a good answer holds
-        return f"{t['spec']}\n\nBuild it in SolidCraft, in the new, empty design that is open. When you are done, reply with a short summary of the design."
+        return f"{t['spec']}\n\nBuild it in PencilCAD, in the new, empty design that is open. When you are done, reply with a short summary of the design."
     if t.get("edit"):
         return f"{t['spec']}\n\nWhen you are done, reply with one word: DONE."
-    return f"{t['spec']}\n\nBuild it in SolidCraft, in the new, empty design that is open. When you are done, reply with one word: DONE."
+    return f"{t['spec']}\n\nBuild it in PencilCAD, in the new, empty design that is open. When you are done, reply with one word: DONE."
 
 
 # ---------------------------------------------------------------- starting designs for edits

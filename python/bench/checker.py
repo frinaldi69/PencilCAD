@@ -1,4 +1,4 @@
-"""Scores a design against a real-world task's checks (realworld.py), on SolidCraft itself.
+"""Scores a design against a real-world task's checks (realworld.py), on PencilCAD itself.
 
 The design arrives as a STEP file (exported from the run's final state), is inserted into a fresh
 headless session, and each check runs there: holes from `body_topology`'s cylindrical faces,
