@@ -8,6 +8,10 @@
 #[cfg(target_os = "ios")]
 mod app;
 #[cfg(target_os = "ios")]
+mod hover;
+#[cfg(target_os = "ios")]
+mod keyboard;
+#[cfg(target_os = "ios")]
 mod paths;
 #[cfg(target_os = "ios")]
 mod pickers;

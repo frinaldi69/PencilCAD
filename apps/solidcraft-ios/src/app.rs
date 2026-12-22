@@ -6,7 +6,7 @@ use solidcraft_engine::Session;
 use solidcraft_ui_egui::starting::{Poll, Worker};
 use solidcraft_ui_egui::{Services, SolveApp, WgpuBuilt, fonts, gpu, prefs};
 
-use crate::{paths, pickers, winit_pointers::WinitPointers};
+use crate::{hover::Hover, keyboard::Keyboard, paths, pickers, winit_pointers::WinitPointers};
 
 /// The scene's depth and stencil buffers, as on the desktop.
 const DEPTH_BITS: u8 = 24;
@@ -15,6 +15,9 @@ const STENCIL_BITS: u8 = 8;
 struct App {
     solve: SolveApp,
     pointers: WinitPointers,
+    /// Follows a Pencil held over the screen, from the first frame with a window.
+    hover: Option<Hover>,
+    keyboard: Option<Keyboard>,
     ctx: egui::Context,
     /// The 3D view's shader compile, running beside the start page: iOS ends an app whose launch
     /// keeps the main thread busy for long.
@@ -89,6 +92,9 @@ impl App {
         if let Some(stored) = cc.storage.and_then(|s| prefs::stored(|k| s.get_string(k))) {
             solve.load_prefs(&stored);
         }
+        solve.tablet = Some(Default::default());
+        // The Pencil's touches say that they are, so its settings apply.
+        solve.desktop_pen_reader = true;
         // Fingers move the view on a tablet, until the person says otherwise.
         if !solve.preferences.touchscreen_navigation_set_by_user {
             solve.preferences.touchscreen_navigation = true;
@@ -107,7 +113,7 @@ impl App {
                 autosave.keep_current = true;
             }
         }
-        Self { solve, pointers: WinitPointers::default(), ctx, pipelines }
+        Self { solve, pointers: WinitPointers::default(), hover: None, keyboard: Keyboard::listen(&ctx), ctx, pipelines }
     }
 
     /// The compiled 3D view goes in use the frame after it is done.
@@ -166,10 +172,17 @@ impl eframe::App for App {
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        if self.hover.is_none() {
+            self.hover = Hover::listen(ctx);
+        }
+        if let Some(change) = self.hover.as_ref().and_then(Hover::change) {
+            self.pointers.hover(change.map(|over| (over.at / ctx.zoom_factor(), Some(over.altitude))));
+        }
+        let frame = self.pointers.take(ctx.pixels_per_point());
+        self.solve.tablet_input_hook(ctx, raw, &frame);
         solidcraft_ui_egui::window_chrome::collapse_pointer_motion(ctx, raw);
         // The file dialog may have kept a release.
         solidcraft_ui_egui::window_chrome::release_stale_input(ctx, raw);
-        let frame = self.pointers.take(ctx.pixels_per_point());
         self.solve.raw_input_hook_with_input(ctx, raw, frame);
     }
 
@@ -183,6 +196,9 @@ impl eframe::App for App {
         ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| self.solve.ui(ui));
         solidcraft_ui_egui::view_windows::show(&mut self.solve, ui.ctx(), frame.wgpu_render_state());
         self.solve.retain_view_pictures(frame.wgpu_render_state());
+        if let Some(keyboard) = self.keyboard.as_mut() {
+            keyboard.after_frame(ui.ctx());
+        }
     }
 
     /// Every half minute and when the app leaves the screen (eframe saves on `suspended`).

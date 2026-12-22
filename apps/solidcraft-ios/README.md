@@ -20,6 +20,13 @@ not.
 
 What differs from the desktop app, all under `target_os = "ios"`:
 
+- An Apple Pencil and fingers share the interface's one pointer, and two fingers or a still hold are
+  its right button: "A tablet" in [docs/input-sources.md](../../docs/input-sources.md).
+- The Browser and the other side panels, and the History, fold away and come back with a tap on their
+  buttons at the view's top left, which the desktop shows only in a small window
+  (`crates/ui-egui/src/small_window.rs`).
+- The interface stays inside the screen's safe area. When the keyboard would cover the field being
+  typed in, all of it moves up by as much as that field needs (`src/keyboard.rs`).
 - Files go through iOS's document picker (`src/pickers.rs`). A file picked outside the app's folder is
   written in place, with no backup beside it, since iOS grants that one file only. It has to be picked
   again after the app restarts.

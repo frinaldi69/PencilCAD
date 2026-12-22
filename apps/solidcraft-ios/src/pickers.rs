@@ -18,7 +18,7 @@ use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send};
 use objc2_foundation::{NSArray, NSObject, NSObjectProtocol, NSString, NSURL};
-use objc2_ui_kit::{UIApplication, UIDocumentPickerDelegate, UIDocumentPickerViewController};
+use objc2_ui_kit::{UIApplication, UIDocumentPickerDelegate, UIDocumentPickerViewController, UIViewController};
 use objc2_uniform_type_identifiers::{UTTypeFolder, UTTypeItem};
 
 /// A dialog's answer: the picked paths, none when it was cancelled.
@@ -124,15 +124,19 @@ fn show(make: impl FnOnce(MainThreadMarker) -> Retained<UIDocumentPickerViewCont
     Picking { answer, _delegate: delegate }
 }
 
+/// The controller of the app's one window.
+pub fn root(mtm: MainThreadMarker) -> Option<Retained<UIViewController>> {
+    #[allow(deprecated)]
+    let window = UIApplication::sharedApplication(mtm).keyWindow()?;
+    window.rootViewController()
+}
+
 fn present(
     make: impl FnOnce(MainThreadMarker) -> Retained<UIDocumentPickerViewController>,
     answer: &SharedAnswer,
 ) -> Option<Retained<PickerDelegate>> {
     let mtm = MainThreadMarker::new()?;
-    // The app has one window.
-    #[allow(deprecated)]
-    let window = UIApplication::sharedApplication(mtm).keyWindow()?;
-    let mut over = window.rootViewController()?;
+    let mut over = root(mtm)?;
     while let Some(shown) = over.presentedViewController() {
         over = shown;
     }

@@ -7,7 +7,7 @@ license.workspace = true
 publish = false
 
 # The workspace lints, except unsafe_code: denied, not forbidden, so that src/lib.rs can export the
-# entry point and src/pickers.rs can call UIKit.
+# entry point and src/{pickers,hover,keyboard}.rs can call UIKit.
 [lints.rust]
 unsafe_code = "deny"
 
@@ -39,10 +39,12 @@ egui = { workspace = true }
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "links"] }
 winit = { workspace = true, default-features = false }
 log = { workspace = true }
+block2 = { workspace = true }
 objc2 = { workspace = true }
-objc2-foundation = { workspace = true, default-features = false, features = ["std", "NSArray", "NSObject", "NSString", "NSURL"] }
+objc2-core-foundation = { workspace = true, default-features = false, features = ["std", "objc2", "CFCGTypes"] }
+objc2-foundation = { workspace = true, default-features = false, features = ["std", "NSArray", "NSDictionary", "NSNotification", "NSObject", "NSString", "NSURL", "NSValue"] }
 objc2-ui-kit = { workspace = true, default-features = false, features = [
-    "std", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers", "UIApplication", "UIDocumentPickerViewController", "UIResponder", "UIViewController", "UIWindow",
+    "std", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers", "UIApplication", "UIDocumentPickerViewController", "UIGeometry", "UIGestureRecognizer", "UIHoverGestureRecognizer", "UIResponder", "UIScreen", "UITouch", "UIView", "UIViewController", "UIWindow",
 ] }
 objc2-uniform-type-identifiers = { workspace = true, default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
 
