@@ -33,7 +33,7 @@ if [ "$failed" = 0 ]; then
     TEST_RUNNER_PICTURES="$out" TEST_RUNNER_PART="$part" xcodebuild test-without-building \
         -xctestrun "$(ls "$products"/*.xctestrun)" -destination "id=$device" -resultBundlePath "$here/build/fingers.xcresult" || failed=1
     echo 'What the app wrote where a person can find it:'
-    find "$HOME/Library/Developer/CoreSimulator/Devices/$device/data" -name '*.sc' -exec ls -l {} + || true
+    find "$HOME/Library/Developer/CoreSimulator/Devices/$device/data" \( -name '*.sc' -o -name '*.stl' \) -exec ls -l {} + || true
     # Installed again, which moves its container: the start page still finds the recent designs.
     xcrun simctl terminate "$device" "$bundle" || true
     xcrun simctl install "$device" "$products/Release-iphonesimulator/PencilCAD.app"

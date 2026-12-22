@@ -146,6 +146,22 @@ final class Fingers: XCTestCase {
         tap(239, 234)
         picture("open-dialog")
         press(["Cancel", "Close"], in: app)
+        // File > Export > Mesh > STL, and its Save.
+        tap(155, 49)
+        tap(239, 496)
+        tap(447, 526)
+        picture("export-menu")
+        tap(655, 556)
+        tap(1153, 569)
+        picture("export-dialog")
+        press(["Move", "Save", "Export"], in: app)
+        picture("exported")
+
+        // Away to the Home Screen and back.
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)
+        app.activate()
+        picture("back")
         XCUIDevice.shared.orientation = .portrait
         picture("upright-again")
     }
