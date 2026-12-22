@@ -153,7 +153,7 @@ MAC_APP = re.compile(r"\bSolidCraft\.app\b")
 MAC_PACKAGE = ["packaging/macos/*.sh"]
 TYPESCRIPT = ["typescript/src/*.ts", "typescript/src/*.tsx", "typescript/tests/*.ts", "typescript/tests/*.tsx"]
 # Only the links of these: the name in them is a folder's or a comment's.
-LINKED = ["packaging/windows/check-msi-scopes.ps1"]
+LINKED = ["Cargo.toml", "packaging/windows/check-msi-scopes.ps1"]
 
 
 def files(patterns):
