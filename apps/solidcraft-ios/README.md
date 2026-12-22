@@ -6,7 +6,7 @@ The iPadOS app: the desktop interface (`crates/ui-egui`) in winit's UIKit window
 Build on a Mac with Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```sh
-rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim   # x86_64-apple-ios on an Intel Mac
 apps/solidcraft-ios/xcode/build.sh iphonesimulator   # or iphoneos
 ```
 

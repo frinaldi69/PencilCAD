@@ -7,7 +7,8 @@ options:
     iOS: "17.0"
 settings:
   base:
-    # The cargo profile's folder under target/<triple>/ (build.sh passes it).
+    # Where cargo put the library: target/<RUST_TARGET>/<RUST_PROFILE>/ (build.sh passes both).
+    RUST_TARGET: aarch64-apple-ios
     RUST_PROFILE: ipados
 targets:
   PencilCAD:
@@ -39,13 +40,11 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "2"
         SUPPORTS_MACCATALYST: NO
-        ARCHS: arm64
         ENABLE_BITCODE: NO
         # The kernel recurses deeply (subdivision, intersection, filleting); iOS gives the main
         # thread 1 MB unless the program asks for more.
         OTHER_LDFLAGS: ["-lsolidcraft_ios", "-lc++", "-liconv", "-lobjc", "-Wl,-stack_size,0x1000000"]
-        "LIBRARY_SEARCH_PATHS[sdk=iphoneos*]": $(SRCROOT)/../../../target/aarch64-apple-ios/$(RUST_PROFILE)
-        "LIBRARY_SEARCH_PATHS[sdk=iphonesimulator*]": $(SRCROOT)/../../../target/aarch64-apple-ios-sim/$(RUST_PROFILE)
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/../../../target/$(RUST_TARGET)/$(RUST_PROFILE)
         CODE_SIGN_IDENTITY: ""
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO

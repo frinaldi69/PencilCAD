@@ -4,8 +4,12 @@
 set -eu
 sdk=${1:?usage: build.sh iphoneos|iphonesimulator}
 case $sdk in
-iphoneos) target=aarch64-apple-ios destination='generic/platform=iOS' ;;
-iphonesimulator) target=aarch64-apple-ios-sim destination='generic/platform=iOS Simulator' ;;
+iphoneos) arch=arm64 target=aarch64-apple-ios destination='generic/platform=iOS' ;;
+iphonesimulator)
+    # The simulator runs the Mac's own kind of code.
+    arch=$(uname -m) destination='generic/platform=iOS Simulator'
+    if [ "$arch" = arm64 ]; then target=aarch64-apple-ios-sim; else target=x86_64-apple-ios; fi
+    ;;
 *) echo "unknown SDK: $sdk" >&2; exit 2 ;;
 esac
 here=$(cd "$(dirname "$0")" && pwd)
@@ -35,5 +39,5 @@ cd "$here"
 xcodegen generate --spec project.yml
 xcodebuild -project PencilCAD.xcodeproj -scheme PencilCAD -configuration Release \
     -sdk "$sdk" -destination "$destination" -derivedDataPath build/derived \
-    RUST_PROFILE="$profile" ASSETCATALOG_COMPILER_APPICON_NAME="$appicon" build
+    ARCHS="$arch" RUST_TARGET="$target" RUST_PROFILE="$profile" ASSETCATALOG_COMPILER_APPICON_NAME="$appicon" build
 echo "$here/build/derived/Build/Products/Release-$sdk/PencilCAD.app"

@@ -17,19 +17,19 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Seven gigabytes of memory for three cores: a third big rustc at once can run out of it.
-  CARGO_BUILD_JOBS: "3"
 
 jobs:
   build:
     name: ${{ matrix.name }}
-    runs-on: macos-26
+    # Intel: GitHub's arm64 Macs are short, and their jobs are dropped after 15 minutes in the queue
+    # (https://github.com/orgs/community/discussions/211885). Same Xcode, and more memory.
+    runs-on: macos-26-intel
     timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: Simulator, sdk: iphonesimulator, target: aarch64-apple-ios-sim }
+          - { name: Simulator, sdk: iphonesimulator, target: x86_64-apple-ios }
           - { name: iPad, sdk: iphoneos, target: aarch64-apple-ios }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
