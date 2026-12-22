@@ -68,7 +68,23 @@ final class Fingers: XCTestCase {
                 return
             }
         }
-        write(Data(app.debugDescription.utf8), String(format: "finger-%02d-has-no-%@.txt", pictures, names[0]))
+        missing(names[0])
+    }
+
+    /// Picks the file of this kind in iOS's own dialog, or closes that.
+    @MainActor private func pick(_ ending: String) {
+        let file = app.cells.matching(NSPredicate(format: "identifier CONTAINS[c] %@ OR label CONTAINS[c] %@", ending, ending)).firstMatch
+        if file.waitForExistence(timeout: 5) {
+            file.tap()
+        } else {
+            missing(ending)
+            press(["Cancel", "Close"], in: app)
+        }
+    }
+
+    /// Writes down all that iOS knows of the screen, to find there what a step looked for.
+    @MainActor private func missing(_ name: String) {
+        write(Data(app.debugDescription.utf8), String(format: "finger-%02d-has-no-%@.txt", pictures, name))
     }
 
     @MainActor func testFingers() {
@@ -77,13 +93,22 @@ final class Fingers: XCTestCase {
         app.launch()
         Thread.sleep(forTimeInterval: 10)
         picture("upright")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        picture("sideways")
 
-        // A STEP file: the options, then the part, turned and picked.
-        tap(753, 529)
+        // A STEP file: the options, then the part. XCTest can tap with two fingers only while the iPad
+        // stands upright, where the options' Open is elsewhere.
+        tap(564, 717)
         Thread.sleep(forTimeInterval: 10)
         picture("part")
+        app.twoFingerTap()
+        picture("two-fingers")
+        tap(330, 900)
+        tap(330, 900)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 2)
+        tap(547, 739)
+        picture("sideways")
+
+        // Fitted to the view, picked and turned.
         tap(737, 466)
         picture("tap")
         tapNothing()
@@ -94,15 +119,12 @@ final class Fingers: XCTestCase {
         at(605, 440).press(forDuration: 1)
         picture("hold")
         tapNothing()
-        app.twoFingerTap()
-        picture("two-fingers")
-        tapNothing()
         tap(281, 214)
         picture("browser-folded")
         tap(24, 214)
 
         // A design of its own: File > New Design, a rectangle on the ground, extruded.
-        tap(155, 49)
+        tap(185, 49)
         picture("file-menu")
         tap(239, 84)
         tap(143, 128)
@@ -112,7 +134,7 @@ final class Fingers: XCTestCase {
         drag(520, 380, 700, 520)
         picture("rectangle")
         // Undone, and drawn again by its sizes: a corner, the width's box, then 35 and 20 on the pad.
-        tap(223, 49)
+        tap(251, 49)
         tap(560, 600)
         tap(569, 623)
         tap(142, 528)
@@ -137,17 +159,17 @@ final class Fingers: XCTestCase {
         picture("body")
 
         // iOS's own file dialogs.
-        tap(155, 49)
+        tap(185, 49)
         tap(239, 335)
         picture("save-dialog")
         press(["Move", "Save", "Export"], in: app)
         picture("saved")
-        tap(155, 49)
+        tap(185, 49)
         tap(239, 234)
         picture("open-dialog")
         press(["Cancel", "Close"], in: app)
         // File > Export > Mesh > STL, and its Save.
-        tap(155, 49)
+        tap(185, 49)
         tap(239, 496)
         tap(447, 526)
         picture("export-menu")
@@ -156,6 +178,11 @@ final class Fingers: XCTestCase {
         picture("export-dialog")
         press(["Move", "Save", "Export"], in: app)
         picture("exported")
+        // The STL opened again: File > Open.
+        tap(185, 49)
+        tap(239, 234)
+        pick("stl")
+        picture("picked")
 
         // Away to the Home Screen and back.
         XCUIDevice.shared.press(.home)
