@@ -1,8 +1,10 @@
 #!/bin/sh
 # Builds PencilCAD.app for one SDK: `build.sh iphoneos` or `build.sh iphonesimulator`.
 # Needs Xcode, XcodeGen and the Rust target. Not signed: sign it when installing.
+# A second argument, `rust` or `app`, does only that half: the Rust library, or the app around it.
 set -eu
-sdk=${1:?usage: build.sh iphoneos|iphonesimulator}
+sdk=${1:?usage: build.sh iphoneos|iphonesimulator [rust|app]}
+half=${2:-all}
 case $sdk in
 iphoneos) arch=arm64 target=aarch64-apple-ios destination='generic/platform=iOS' ;;
 iphonesimulator)
@@ -18,8 +20,11 @@ profile=${RUST_PROFILE:-ipados}
 # The C and C++ in the tree and the app are built for the same oldest iOS (project.yml).
 export IPHONEOS_DEPLOYMENT_TARGET=17.0
 
-cd "$root"
-cargo rustc --locked -p solidcraft-ios --lib --crate-type staticlib --profile "$profile" --target "$target"
+if [ "$half" != app ]; then
+    cd "$root"
+    cargo rustc --locked -p solidcraft-ios --lib --crate-type staticlib --profile "$profile" --target "$target"
+fi
+if [ "$half" = rust ]; then exit; fi
 
 # The icon catalog, from the one picture in assets/.
 mkdir -p "$here/build"
