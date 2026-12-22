@@ -1,9 +1,12 @@
 # Problem reports
 
+> PencilCAD has no ticket server: **Report a bug** opens a draft of a public GitHub issue in the
+> browser, and nothing is uploaded ([Privacy](privacy.md)). This page describes the in-app form the
+> code has for a ticket server, which PencilCAD leaves switched off.
+
 Report a bug (the title bar's button), Help › Report an Issue, a dialog's Create Issue and the
-Crash Reports window open **Report a problem**: an in-app form for a ticket on
-[tickets.pencilcad.invalid](https://tickets.pencilcad.invalid). Only the reporter, triagers and admins
-can see a ticket unless the reporter makes it public.
+Crash Reports window open **Report a problem**: an in-app form for a ticket on the ticket server.
+Only the reporter, triagers and admins can see a ticket unless the reporter makes it public.
 
 The form has the app (PencilCAD unless another is picked), the type (bug, feature or question),
 a title and a description. From a failed operation it arrives filled in: the title is

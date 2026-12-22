@@ -1,7 +1,9 @@
 # Workshop links (`solidcraft://`)
 
-Every item page on the Workshop (<https://workshop.pencilcad.invalid>) has an **Open in PencilCAD**
-button. It is a plain link the browser hands to the desktop app:
+> PencilCAD has no Workshop, so its app does nothing with these links. This page describes the code,
+> which PencilCAD leaves switched off (`workshop_get: None` in `apps/solidcraft/src/lib.rs`).
+
+Every item page on the Workshop has an **Open in PencilCAD** button. It is a plain link the browser hands to the desktop app:
 
 ```
 solidcraft://workshop/<kind>/<owner>/<name>[@<major.minor.patch>]

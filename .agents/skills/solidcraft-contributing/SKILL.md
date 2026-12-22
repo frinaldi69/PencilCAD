@@ -19,7 +19,7 @@ workspace, panel or way of working) are discussed with the owner first, in an is
 any code. The ones below will not be accepted, so do not even try them unless you have talked to the
 owner first and he said yes:
 
-- **Adding anything to the title bar** (the strip with the window controls and Donate), or **adding a
+- **Adding anything to the title bar** (the strip with the window controls), or **adding a
   new mode** (a workspace, an editing mode, a global switch that changes how tools behave), unless a
   the owner asked for exactly that first. Not "off by default", not "optional", not "small".
 - **Building your own UI pieces** instead of using the UI kit (`crates/ui-kit`): hand-painted buttons,

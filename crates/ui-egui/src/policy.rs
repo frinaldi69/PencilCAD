@@ -1819,7 +1819,7 @@ mod tests {
         let _language = solidcraft_ui_text::scope("en");
         crate::prefs::reveal_preference(&mut h, "prefs:reopen_designs");
         let tree = h.output.accesskit_update.as_ref().expect("an accessibility tree");
-        for (label, on) in [("Reopen the designs that were open when PencilCAD was last closed", false)] {
+        for (label, on) in [("Reopen the designs that were open last time", false)] {
             let boxes: Vec<_> = tree.nodes.iter().filter(|(_, n)| n.role() == Role::CheckBox && n.label() == Some(label)).collect();
             assert_eq!(boxes.len(), 1, "{label}");
             assert!(boxes[0].1.is_disabled(), "{label} is locked");
