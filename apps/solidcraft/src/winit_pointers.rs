@@ -216,7 +216,7 @@ impl WinitPointers {
                 e.is_primary = is_primary;
                 e.buttons = u16::from(matches!(phase, Phase::Down | Phase::Move));
                 e.button = matches!(phase, Phase::Down | Phase::Up).then_some(0);
-                e.sample.pressure = touch.force.map(|f| f.normalized() as f32);
+                e.sample.pressure = touch.force.map(|f| Force::normalized(&f) as f32);
                 e.sample.tilt = Tilt { altitude: altitude.map(|a| a as f32), ..Tilt::default() };
                 push(&mut self.frame, e);
             }

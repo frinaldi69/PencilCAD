@@ -358,7 +358,7 @@ impl TabletInput {
                     since: first.since,
                 });
                 let stops = self.slide.take().is_some_and(|slide| self.landed_on == Some(slide.list));
-                let again = self.tapped.take().filter(|(at, when)| now - when <= TWICE && at.distance(pos) <= BESIDE_IT);
+                let again = self.tapped.take().filter(|(at, when)| now - when <= TWICE && (*at - pos).length() <= BESIDE_IT);
                 let mut finger = Finger { id, start: pos, at: pos, since: now, still: true, aside: Vec2::ZERO, list: None };
                 if self.fingers.is_empty() && self.pen.is_none() {
                     REACH.with(|reach| reach.set(FINGER_REACH));
@@ -378,7 +378,7 @@ impl TabletInput {
             (Phase::Move, Some(i)) => {
                 if let Some(finger) = self.fingers.get_mut(i) {
                     let before = std::mem::replace(&mut finger.at, pos + finger.aside);
-                    finger.still &= finger.start.distance(finger.at) <= STILL;
+                    finger.still &= (finger.at - finger.start).length() <= STILL;
                     let now_at = *finger;
                     if !finger.still {
                         finger.list = None;
