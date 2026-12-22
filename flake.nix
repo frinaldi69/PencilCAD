@@ -175,7 +175,7 @@
 
           meta = {
             description = "Rust-native parametric 3D CAD app";
-            homepage = "https://github.com/bherbruck/solidcraft";
+            homepage = "https://github.com/frinaldi69/PencilCAD";
             license = with pkgs.lib.licenses; [
               mit
               asl20

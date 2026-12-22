@@ -1,4 +1,4 @@
-//! The ticket server's HTTP API (tickets.solidcraft.io): every path, request and answer the app
+//! The ticket server's HTTP API (tickets.pencilcad.invalid): every path, request and answer the app
 //! uses, in this one module. The rest of the app speaks in [`Request`]s and parsed answers, so a
 //! change on the server's side is a change here only.
 

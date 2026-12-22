@@ -259,7 +259,7 @@ pub fn capability_version(text: &str) -> Option<(u32, u32)> {
 }
 
 /// Checks a manifest's `capabilities` against [`CAPABILITIES`]. `app` names the host in the
-/// refusal ("update SolidCraft or the plugin").
+/// refusal ("update PencilCAD or the plugin").
 pub fn check_capabilities(requested: &[String], app: &str) -> Result<()> {
     check_capability_declarations(requested, &[])?;
     for capability in requested {
@@ -984,7 +984,7 @@ pub struct Manifest {
     /// `rate_hz`. A screen with frames is `runtime.screen` instead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub screen: Option<screen::ScreenSpec>,
-    /// Where newer versions are published. SolidCraft before 0.49 refuses the field.
+    /// Where newer versions are published. PencilCAD before 0.49 refuses the field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updates: Option<Updates>,
 }

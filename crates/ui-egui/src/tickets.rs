@@ -1,4 +1,4 @@
-//! Problem reports on the ticket server (tickets.solidcraft.io), always through the browser:
+//! Problem reports on the ticket server (tickets.pencilcad.invalid), always through the browser:
 //! Send creates a report draft (no account needed), uploads the ticked attachments in resumable
 //! parts and opens the draft's page in the browser, where the person signs in and files it. The
 //! app keeps no account details: no sign-in, no token. A report that cannot reach the server is

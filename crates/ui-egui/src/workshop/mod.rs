@@ -1,8 +1,8 @@
-//! Open in SolidCraft from the Workshop (workshop.solidcraft.io): the `solidcraft://workshop/…`
+//! Open in SolidCraft from the Workshop (workshop.pencilcad.invalid): the `solidcraft://workshop/…`
 //! link a Workshop page hands the desktop app (docs/workshop-links.md).
 //!
 //! The link names an item only. The app looks it up in the Workshop's signed index, fetched
-//! fresh from workshop.solidcraft.io and trusted only when its Ed25519 signature verifies with a
+//! fresh from workshop.pencilcad.invalid and trusted only when its Ed25519 signature verifies with a
 //! key built in (`index`). Delisted items and revoked versions are refused. Then it **always
 //! asks**, showing the name, author, kind, tier, version, size, licence and, for a plugin, the
 //! permissions it asks for; nothing downloads, opens or installs before the user says yes. Then
@@ -33,7 +33,7 @@ use crate::{SolveApp, ui_kit};
 use index::{Refusal, Resolved, Tier};
 use link::{Kind, Link};
 
-/// One HTTPS answer from workshop.solidcraft.io, with its signature headers.
+/// One HTTPS answer from workshop.pencilcad.invalid, with its signature headers.
 #[derive(Clone, Debug, Default)]
 pub struct Signed {
     pub body: Vec<u8>,
@@ -43,7 +43,7 @@ pub struct Signed {
     pub key_id: Option<String>,
 }
 
-/// HTTPS GET to workshop.solidcraft.io only, no redirects; the host refuses any other address.
+/// HTTPS GET to workshop.pencilcad.invalid only, no redirects; the host refuses any other address.
 pub type HttpGet = Arc<dyn Fn(&str) -> Result<Signed, String> + Send + Sync>;
 
 /// The link being looked up or downloaded, and the question waiting for an answer.

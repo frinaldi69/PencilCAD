@@ -2949,7 +2949,7 @@ mod tests {
         assert!(app.issue_report.draft.as_ref().unwrap().note.contains("dimensions"));
     }
 
-    // ---- the in-app report (tickets.solidcraft.io) ---------------------------------------------
+    // ---- the in-app report (tickets.pencilcad.invalid) ---------------------------------------------
 
     use crate::tickets::{self, payload};
     use std::sync::Mutex;

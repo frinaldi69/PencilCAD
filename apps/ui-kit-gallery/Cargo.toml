@@ -1,6 +1,6 @@
 [package]
 name = "ui-kit-gallery"
-description = "The UI kit's live component gallery: every public component of solidcraft-ui-kit in its real states, with what it is for, how to call it and its rules, and a theme panel; on the desktop and in the browser (docs.solidcraft.io/kit/)"
+description = "The UI kit's live component gallery: every public component of solidcraft-ui-kit in its real states, with what it is for, how to call it and its rules, and a theme panel; on the desktop and in the browser (the docs site's /kit/)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -629,7 +629,7 @@ fn targets_chip(h: &Harness) -> Option<&'static str> {
 
 /// Target Bodies shows what OK stores as soon as it is known: for a Join, the body the profile
 /// was sketched on and, To Object, the body it runs to (#6424). A Cut or Intersect starts at All,
-/// every body it meets, wherever it is sketched ([T-6296](https://tickets.solidcraft.io/t/6296)).
+/// every body it meets, wherever it is sketched (T-6296).
 #[test]
 fn target_bodies_follow_the_default_as_the_picks_change() {
     let mut h = join_to_scene();

@@ -878,7 +878,7 @@ pub struct Services {
     pub usage_http: Option<tickets::Http>,
     /// Linux: the window system this run uses, `wayland` or `x11` (Preferences shows it, #3083).
     pub window_system: Option<&'static str>,
-    /// HTTPS GET to workshop.solidcraft.io with the signature headers, for Workshop links
+    /// HTTPS GET to workshop.pencilcad.invalid with the signature headers, for Workshop links
     /// (`workshop`); None: links are not opened (browser, tests).
     pub workshop_get: Option<workshop::HttpGet>,
 }

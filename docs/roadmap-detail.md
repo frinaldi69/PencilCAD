@@ -15,17 +15,12 @@ to check the status of an area, its tested limits or the version in which a chan
 
 ## Milestones
 
-The [GitHub milestones](https://github.com/tangency-labs/solidcraft/milestones) list open and
-closed work by area. The [user roadmap](../ROADMAP.md) links directly to the
-modelling, assembly, sheet metal, drawing, rendering, interchange and app milestones.
+PencilCAD keeps no milestones yet: the [user roadmap](../ROADMAP.md) lists what it adds itself, and
+the modelling core follows the project it is based on.
 
-PencilCAD can send selected bodies to a slicer today. For CNC machining, the plan is
-to add CamCraft as a workspace inside PencilCAD. The
-[Manufacturing / CAM milestone](https://github.com/tangency-labs/solidcraft/milestone/9)
-tracks manufacturing work. The
-[earlier CAM decision](https://github.com/tangency-labs/solidcraft/pull/5751#issuecomment-6853354577)
-and [draft Craft bridge RFC](rfcs/0001-craft-bridge.md) document the previous plan for
-separate applications.
+PencilCAD can send selected bodies to a slicer today. It does no CNC machining; the
+[draft Craft bridge RFC](rfcs/0001-craft-bridge.md) documents an earlier plan for separate
+applications.
 
 ## Known limitations
 

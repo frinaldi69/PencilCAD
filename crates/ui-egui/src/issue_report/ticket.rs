@@ -1,4 +1,4 @@
-//! Report a problem: the in-app report that files a private ticket on tickets.solidcraft.io.
+//! Report a problem: the in-app report that files a private ticket on tickets.pencilcad.invalid.
 //! Submit sends the report as a draft, uploads the ticked attachments and opens the draft's
 //! page in the browser, where the person signs in if needed and files it. Each attachment is a
 //! box with what it holds said in plain words and shown before it goes; the design is never

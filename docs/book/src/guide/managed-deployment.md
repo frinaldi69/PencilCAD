@@ -31,8 +31,8 @@ can run it. People without administrator rights can install it just for themselv
 | Interface font | `InterfaceFont` | `REG_SZ` | the name of a font family installed on the computer, such as `Segoe UI`: the interface font, which people cannot change or replace with a font file; a family the computer does not have leaves the built-in font showing, and a file path counts as not configured. PencilCAD 0.51 or later. |
 | Interface language | `Language` | `REG_SZ` | `system` to follow the operating system, or the code of a language PencilCAD has, such as `en`, `de`, `fr`, `pt-BR` or `zh-TW` (Preferences, General, Language lists them). PencilCAD 0.46 or later. |
 | Reopen designs at start | `ReopenDesigns` | `REG_DWORD` | `1`: reopens the designs that were open when PencilCAD closed. `0`: does not, for example on shared computers. PencilCAD 0.46 or later. |
-| Show the Discord button | `ShowDiscordButton` | `REG_DWORD` | `1`: the application bar shows it and people cannot hide it. `0`: hidden. The Help menu keeps the link. PencilCAD 0.46 or later. |
-| Show the Donate button | `ShowDonateButton` | `REG_DWORD` | `1`: the application bar shows it and people cannot hide it. `0`: hidden. The Help menu keeps the link. PencilCAD 0.46 or later. |
+| Show the Discord button | `ShowDiscordButton` | `REG_DWORD` | No effect: PencilCAD has no such button. The name is kept so that an existing policy file still loads. |
+| Show the Donate button | `ShowDonateButton` | `REG_DWORD` | No effect: PencilCAD has no such button. The name is kept so that an existing policy file still loads. |
 | Show AI features | `AiFeatures` | `REG_DWORD` | `1`: the Assistant button, shortcut, menu entry and chat panel show. `0`: no AI features, and PencilCAD looks for or starts no AI agent. PencilCAD 0.46 or later. |
 | Show the Assistant button | `AiToolbarButton` | `REG_DWORD` | `1`: the application bar shows it and people cannot hide it. `0`: hidden; the shortcut and View menu stay. PencilCAD 0.46 or later. |
 | AI agent permissions | `AiPermissions` | `REG_SZ` | `ask` (every change asks first), `edits` (modelling runs, files and destructive actions ask) or `all` (nothing asks). An agent's own permissions and the **Always allowed** answers don't apply while it is set. PencilCAD 0.46 or later. |
@@ -170,8 +170,7 @@ says **Set by your organization**: Updates, Language, Saving and Community on th
 Units of new designs on the Design page, and the AI settings above on the Assistant page. With
 `AiPermissions` set, the Assistant page also says that each agent's own permissions and the
 **Always allowed** answers don't apply. With `CheckForUpdates` set to `0`, **Check now** is
-unavailable too. A Donate or Discord button the policy shows has no way to hide it: its × says
-**Set by your organization** instead.
+unavailable too.
 
 An agent or a script sees the same through the control channel: the reply of `ui.prefs` has a
 `policy` object that lists the locked settings, their values in force (`settings`), the
@@ -247,7 +246,7 @@ The browser version of PencilCAD reads no policy.
 ## A settings profile for new people
 
 `SettingsProfile` deploys personal preferences that have no policy of their own, such as the
-toolbar buttons, the Donate and Discord buttons, shortcuts and the theme. Set them up in
+toolbar buttons, shortcuts and the theme. Set them up in
 PencilCAD, save them as a settings profile (Preferences, General, Settings profiles) and export
 it with `settings.profile.export` (or its Export button). Put the file where every computer can
 read it, for example `C:\ProgramData\ACME\solidcraft-profile.json`,
@@ -257,14 +256,12 @@ read it, for example `C:\ProgramData\ACME\solidcraft-profile.json`,
   saved settings. It locks nothing: people can change every setting afterwards, and what they
   changed is never overwritten. A changed profile file is not applied again to people who have
   already started PencilCAD; it reaches new people only.
-- **Mandatory policies win.** A setting that another policy sets (for example `ShowDonateButton`
-  or `Layout`) keeps the policy's value, whatever the profile says.
+- **Mandatory policies win.** A setting that another policy sets (for example `Layout`) keeps the policy's value, whatever the profile says.
 - **Not usable means not set.** A path that is empty, relative, longer than 4096 characters or has
   a line break, a file that is missing or cannot be read, and a file that is not a settings
   profile each count as not set. PencilCAD writes one line to its log and starts with the usual
   defaults.
-- A profile carries the Donate and Discord buttons as ordinary preferences, but not the usage
-  statistics choice: use the `UsageStatistics` policy for that.
+- A profile does not carry the usage statistics choice: use the `UsageStatistics` policy for that.
 
 ## A policy is not a launcher
 

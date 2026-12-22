@@ -102,39 +102,11 @@ Disabled or Not configured: PencilCAD's own default applies.
 
 The change applies the next time PencilCAD starts.</string>
       <string id="ShowDiscordButton">Show the Discord button</string>
-      <string id="ShowDiscordButton_Explain">Whether the application bar shows the button that opens PencilCAD's Discord community (Preferences, General, Community). The Help menu keeps the link.
-
-Enabled: the button shows, and people cannot hide it.
-
-Disabled: the button is hidden.
-
-Not configured: each person chooses in Preferences.
-
-In Preferences the setting shows as set by the organization. The person's own choice is kept and comes back when the policy is removed. The change applies the next time PencilCAD starts.</string>
-      <string id="RecommendedShowDiscordButton_Explain">Whether the application bar shows the button that opens PencilCAD's Discord community (Preferences, General, Community). The Help menu keeps the link.
-
-Enabled: the value chosen here is the starting value. People can still change it in Preferences, and a choice someone has saved comes before this recommendation.
-
-Disabled or Not configured: PencilCAD's own default applies.
-
-The change applies the next time PencilCAD starts.</string>
+      <string id="ShowDiscordButton_Explain">This setting changes nothing: PencilCAD has no Discord button. It is kept so that an existing policy still loads.</string>
+      <string id="RecommendedShowDiscordButton_Explain">This setting changes nothing: PencilCAD has no Discord button. It is kept so that an existing policy still loads.</string>
       <string id="ShowDonateButton">Show the Donate button</string>
-      <string id="ShowDonateButton_Explain">Whether the application bar shows the button that opens PencilCAD's donation page (Preferences, General, Community). The Help menu keeps the link.
-
-Enabled: the button shows, and people cannot hide it.
-
-Disabled: the button is hidden.
-
-Not configured: each person chooses in Preferences.
-
-In Preferences the setting shows as set by the organization. The person's own choice is kept and comes back when the policy is removed. The change applies the next time PencilCAD starts.</string>
-      <string id="RecommendedShowDonateButton_Explain">Whether the application bar shows the button that opens PencilCAD's donation page (Preferences, General, Community). The Help menu keeps the link.
-
-Enabled: the value chosen here is the starting value. People can still change it in Preferences, and a choice someone has saved comes before this recommendation.
-
-Disabled or Not configured: PencilCAD's own default applies.
-
-The change applies the next time PencilCAD starts.</string>
+      <string id="ShowDonateButton_Explain">This setting changes nothing: PencilCAD has no Donate button. It is kept so that an existing policy still loads.</string>
+      <string id="RecommendedShowDonateButton_Explain">This setting changes nothing: PencilCAD has no Donate button. It is kept so that an existing policy still loads.</string>
       <string id="AgentControl">Let AI agents connect</string>
       <string id="AgentControl_Explain">Whether AI agents may connect to PencilCAD through its control channel (MCP), which listens on a port of this computer only (Preferences, Assistant, Let AI agents connect).
 
@@ -236,7 +208,7 @@ Disabled: PencilCAD writes no crash report, so it keeps no copy of a design for 
 
 The change applies the next time PencilCAD starts.</string>
       <string id="SettingsProfile">Settings profile</string>
-      <string id="SettingsProfile_Explain">A settings profile file (.json) that gives each new person your preferred settings, such as the toolbar buttons and the Donate and Discord buttons. Export it in PencilCAD with the settings.profile.export command.
+      <string id="SettingsProfile_Explain">A settings profile file (.json) that gives each new person your preferred settings, such as the toolbar buttons and the shortcuts. Export it in PencilCAD with the settings.profile.export command.
 
 Enabled: enter the full path of the file, for example C:\ProgramData\ACME\solidcraft-profile.json or a file on a network share. PencilCAD applies it once, the first time a person starts it with no saved settings. It locks nothing: people can change every setting afterwards, and a change to the file is not applied again. A setting that another policy sets keeps that policy's value.
 

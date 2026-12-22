@@ -333,7 +333,7 @@ foreach ($f in 'user-install.log', 'user-machine.log') { Copy-Item (Join-Path $S
 # ---- the latest release, then this MSI over it ------------------------------------------------
 if ($FromRelease) {
   $released = Join-Path $Out 'released.msi'
-  Invoke-WebRequest "https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-windows-$Arch.msi" -OutFile $released
+  Invoke-WebRequest "https://github.com/frinaldi69/PencilCAD/releases/latest/download/solidcraft-windows-$Arch.msi" -OutFile $released
   Check ((Invoke-Msi @('/i', "`"$released`"", '/qn') 'released install') -eq 0) 'the latest release installs'
   Check ((Invoke-Msi @('/i', "`"$V1`"", '/qn') 'upgrade from release') -eq 0) 'this MSI upgrades it by default'
   Assert-Machine '99.0.1'

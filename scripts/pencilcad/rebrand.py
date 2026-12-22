@@ -8,10 +8,12 @@ the new texts carry PencilCAD's name too; running it twice changes nothing.
     python3 scripts/pencilcad/rebrand.py           rewrite the files
     python3 scripts/pencilcad/rebrand.py --check   only list what would change (exit code 1)
 
-It changes the app's texts (message catalogs, Rust string literals), the bundled agent skills, the
-user guide and the names the operating system shows. It leaves alone what is not shown or must
-stay: crate, module, environment variable and file format names, folder paths, code comments, the
-copyright and licence notices, and links to SolidCraft's own issues and pull requests.
+It changes the app's texts (message catalogs, Rust string literals, the descriptions of command
+parameters), the agent skills, the user guide and the names the operating system shows. It leaves
+alone what is not shown or must stay: crate, module, environment variable and file format names,
+folder paths, code comments, the copyright and licence notices, and links to SolidCraft's own
+issues and pull requests. The pictures and clips in docs/ show PencilCAD's title bar; a new one
+from SolidCraft needs taking again (examples/demo/doc_shots.py).
 """
 
 import re
@@ -32,6 +34,7 @@ NAME = re.compile(
       | \ Brand\ Licen[cs]e
       | \ Test\b                                    # the signer of a signed test design
       | \ Drawing\ Symbols                           # a font family's name, saved in designs
+      | \ --cli\b                                    # the macOS app's executable
     )""",
     re.VERBOSE,
 )
@@ -51,9 +54,12 @@ RUST_KEEP = {
     "crates/doc/src/appearance_pack.rs",
 }
 # Documents that tell SolidCraft's own history, or that a command writes.
-TEXT_KEEP = {"docs/kernel-cases.md", "docs/compatibility.md", "docs/features.md"}
+TEXT_KEEP = {"docs/kernel-cases.md", "docs/compatibility.md", "docs/features.md", "examples/studio/textures/ATTRIBUTION.md"}
 # Single literals to keep, by the code just before them: folder, keychain and file names.
 RUST_KEEP_AFTER = re.compile(r"""(?:storage_dir\(|Keychain\(|_WRAPPER_MARKER: &str =|SOLIDCRAFT_SYSTEM: &str =|const APP: &str = if cfg!\(target_os = "macos"\) \{)\s*$""")
+
+# A problem report on SolidCraft's private ticket server, named in a comment.
+TICKET = re.compile(r"\[(T-\d+)\]\(https://tickets\.solidcraft\.io/t/\d+\)")
 
 # SolidCraft's own online services. PencilCAD has none of these, and must never send its users'
 # reports or statistics to SolidCraft's: `.invalid` never resolves (RFC 2606).
@@ -61,12 +67,14 @@ SERVICES = re.compile(r"\b(tickets|metrics|workshop)\.solidcraft\.io\b", re.ASCI
 
 GUIDE = re.compile(r"https://docs\.solidcraft\.io/((?:guide|reference|dev)/[\w-]+)\.html")
 LINKS = [
+    (TICKET, r"\1"),
     (SERVICES, r"\1.pencilcad.invalid"),
     (GUIDE, FORK + r"/blob/main/docs/book/src/\1.md"),
     (re.compile(r"https://docs\.solidcraft\.io/?(?=[\s)\"'>\]]|$)", re.M), FORK + "/tree/main/docs/book/src"),
     (re.compile(r"https://github\.com/(?:tangency-labs|bherbruck)/solidcraft(?=/(?:blob|tree|edit|releases|security)\b|/issues(?!/\d)|[\s)\"'>#\]]|$)", re.M), FORK),
     (re.compile(r"https://api\.github\.com/repos/tangency-labs/solidcraft(?=/)"), "https://api.github.com/repos/frinaldi69/PencilCAD"),
-    (re.compile(r"(?<=-R )tangency-labs/solidcraft\b"), "frinaldi69/PencilCAD"),
+    (re.compile(r"(?:(?<=-R )|(?<=--repo )|(?<=repo fork ))tangency-labs/solidcraft\b"), "frinaldi69/PencilCAD"),
+    (re.compile(r"https://github\.com/(?:tangency-labs|bherbruck)/solidcraft\.git\b"), FORK + ".git"),
 ]
 # In prose only: the Rust tests use solidcraft.io as an example address.
 PROSE_LINKS = [
@@ -84,6 +92,8 @@ TEXT = [
     "assets/platforms/windows/*.wxl",
     "packaging/windows/policies/*.adml",
     "skills/*.md",
+    ".agents/skills/*.md",
+    "AGENTS.md",
     "docs/book/src/*.md",
     "docs/book/book.toml",
     "docs/*.md",
@@ -91,9 +101,17 @@ TEXT = [
     "DISCLAIMER.md",
     ".github/release-notes.md",
     "SECURITY.md",
+    "python/README.md",
+    "python/pyproject.toml",
+    "examples/studio/*.md",
     ".github/ISSUE_TEMPLATE/*.yml",
 ]
 CODE = ["crates/*.rs", "apps/*.rs"]
+PYTHON = ["python/src/*.py"]
+# The name in the Python package's messages and docs, not a folder of an installed app.
+PYTHON_NAME = re.compile(r"""(?<!["/\\\w])SolidCraft(?!\w|"|\.app\b| --cli\b)""")
+# Only the links of these: the name in them is a package's or a comment's.
+LINKED = ["flake.nix", "typescript/package.json", "packaging/windows/check-msi-scopes.ps1"]
 
 
 def files(patterns):
@@ -101,11 +119,14 @@ def files(patterns):
     return [f for f in out.decode().split("\0") if f]
 
 
-def shown(text):
-    text = NAME.sub("PencilCAD", text)
+def linked(text):
     for old, new in LINKS:
         text = old.sub(new, text)
     return text
+
+
+def shown(text):
+    return linked(NAME.sub("PencilCAD", text))
 
 
 def prose(text):
@@ -115,10 +136,22 @@ def prose(text):
     return text
 
 
+def python(text):
+    return linked(PYTHON_NAME.sub("PencilCAD", text))
+
+
 def rust(text):
+    # The comments of a command's parameters and results are their descriptions: MCP and the
+    # command reference show them.
+    described = "JsonSchema" in text
+
     def one(m):
         s = m.group(0)
-        if s.startswith(("//", "/*", "'")) or RUST_KEEP_AFTER.search(text[max(0, m.start() - 80) : m.start()]):
+        if s.startswith("///") and described:
+            return shown(s)
+        if s.startswith(("//", "/*")):
+            return SERVICES.sub(r"\1.pencilcad.invalid", TICKET.sub(r"\1", s))
+        if s.startswith("'") or RUST_KEEP_AFTER.search(text[max(0, m.start() - 80) : m.start()]):
             return s
         return shown(s)
 
@@ -128,7 +161,7 @@ def rust(text):
 def main():
     check = "--check" in sys.argv[1:]
     changed = []
-    for patterns, rewrite in ((TEXT, prose), (CODE, rust)):
+    for patterns, rewrite in ((TEXT, prose), (CODE, rust), (PYTHON, python), (LINKED, linked)):
         for name in files(patterns):
             path = ROOT / name
             if name in RUST_KEEP | TEXT_KEEP or not path.is_file():

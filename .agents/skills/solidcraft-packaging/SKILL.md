@@ -1,6 +1,6 @@
 ---
 name: solidcraft-packaging
-description: "Use when preparing or shipping a SolidCraft release, changing installers or packages (AppImage, MSI, dmg, Flatpak, Snap, WinGet, Nix, FreeBSD, web), release asset names, signing or the Pages deployment."
+description: "Use when preparing or shipping a PencilCAD release, changing installers or packages (AppImage, MSI, dmg, Flatpak, Snap, WinGet, Nix, FreeBSD, web), release asset names, signing or the Pages deployment."
 ---
 
 # Packaging and releases
@@ -32,4 +32,4 @@ Development pushes are not application releases. Pushing to `main` or pushing a 
 
 ## No integrations with other platforms
 
-Don't build someone's platform or service into SolidCraft (their cloud, sync, hosting, WebDAV, accounts, embedding the app elsewhere, host-page file bridges) without the maintainer's yes first; unasked PRs are closed. Flatpak, Snap, winget, Homebrew, AUR, OS keyrings and file dialogs are fine. The only official external host is the ArtCraft launcher, which downloads our release binaries.
+Don't build someone's platform or service into PencilCAD (their cloud, sync, hosting, WebDAV, accounts, embedding the app elsewhere, host-page file bridges) without the maintainer's yes first; unasked PRs are closed. Flatpak, Snap, winget, Homebrew, AUR, OS keyrings and file dialogs are fine. The only official external host is the ArtCraft launcher, which downloads our release binaries.

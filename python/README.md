@@ -17,7 +17,7 @@ with sc.session() as d:
 ```
 
 `sc.session()` uses a running session daemon (`solidcraft-session serve`) when there is one, so
-several scripts work on one design, and otherwise starts its own headless SolidCraft. It talks to
+several scripts work on one design, and otherwise starts its own headless PencilCAD. It talks to
 `solidcraft-cli mcp --structured`, the same MCP server agents use. Design notes: `docs/python-api.md`.
 
 ```sh
@@ -31,7 +31,7 @@ The `solidcraft` command runs `solidcraft-cli` with the same arguments and exit 
 The package is pure Python and carries no binary. The first run downloads this version's
 `solidcraft-cli` for your platform (100 to 250 MB, once) from the GitHub release, checks
 it against the release's `SHA256SUMS.txt`, and keeps it in your user cache. An installed
-SolidCraft of the same minor version or newer is used instead, with no second copy: a
+PencilCAD of the same minor version or newer is used instead, with no second copy: a
 `solidcraft-cli` on `PATH`, or the one the app installs beside itself (a small launcher that
 runs the app as the CLI, `SolidCraft --cli`). The places it looks: `/Applications` and `~/Applications` on macOS;
 `/usr/bin`, `/usr/local/bin`, `/snap/bin/solidcraft.cli`, `~/.local/bin` (the AppImage's

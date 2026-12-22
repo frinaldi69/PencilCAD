@@ -528,7 +528,7 @@ to the project would understand: what it does and who it's for. Don't assume any
 of your tool, project or feature. If there's anything to look at, show it in the description: a
 picture or video has to be visible there without opening the changed files. "The GIF is the change"
 doesn't count. A PR that doesn't do this waits until it does. For a PR that adds to
-`docs/showcase.md` or `docs/screenshots/`, the Picture check fails until the description shows one.
+`docs/screenshots/`, the Picture check fails until the description shows one.
 
 Help reviewers see what the words mean. For observable CAD, UI or model behavior, please
 include actual descriptive screenshots or a short recording in the issue or PR. This evidence
@@ -608,10 +608,8 @@ correct them freely and it won't put them back.
 
 ## Where help is wanted most
 
-**Kernel speed (slow fillets, booleans, STEP):** report slow cases with a file under the `kernel-perf` label, and put kernel effort into the vendored kernel, [solidcore](https://github.com/tangency-labs/solidcore) ([progress](https://tangency-labs.github.io/solidcore/)). See [#1597](https://github.com/tangency-labs/solidcraft/issues/1597).
+**Kernel speed (slow fillets, booleans, STEP):** report slow cases with a file under the `kernel-perf` label, and put kernel effort into the vendored kernel, [solidcore](https://github.com/tangency-labs/solidcore) ([progress](https://tangency-labs.github.io/solidcore/)). See #1597.
 
-See the [`help wanted`](https://github.com/tangency-labs/solidcraft/labels/help%20wanted) and
-[`good first issue`](https://github.com/tangency-labs/solidcraft/labels/good%20first%20issue) labels.
 In order of how much they'd help users:
 
 1. **Fillet and blend robustness.** Fillets are the vendored kernel's code (`solidcore`).

@@ -6,6 +6,11 @@ GitHub Release. Publishing that verified draft is a separate operation. Pushing 
 pushing a tag does not start the release workflow. There is no automatic commit-message-based
 version bump and no patch release for every merge.
 
+> PencilCAD has published no release yet. This guide came with the code: the workflows below exist
+> here, but they run on machines and with accounts (signing, stores, package registries) that
+> PencilCAD does not have. Before you give a build to other people, read
+> [LICENSE-BRAND](../LICENSE-BRAND): the interface icons need permission first.
+
 ## Names and deployment
 
 Every release asset, binary, installer product name and package uses the PencilCAD name
@@ -148,7 +153,7 @@ and every other package is staged as usual. To add the Flatpak while the release
 re-run the run's failed jobs:
 
 ```sh
-gh run rerun <run-id> --repo tangency-labs/solidcraft --failed
+gh run rerun <run-id> --repo frinaldi69/PencilCAD --failed
 ```
 
 That rebuilds the Flatpak and runs the release job again, which replaces the draft's asset set
@@ -230,17 +235,6 @@ change release infrastructure does not itself request publication of the applica
 
 5. Confirm that the release is public and its tag resolves to the recorded SHA. Report the
    release URL, version, checks performed, and any remaining limitations.
-6. When a release becomes Latest (published as one, or a pre-release flipped to a release), update
-   solidcraft.io's download links. The website builds its pages from a checked-in snapshot of the
-   latest release; its Release sync workflow refreshes it on a schedule, but start it right away:
-
-   ```sh
-   gh workflow run release-sync.yml -R tangency-labs/website
-   ```
-
-   When the run has pushed and Cloudflare Pages has deployed, `curl -s https://solidcraft.io/download/`
-   (no JavaScript) shows the new version in its links. A failed run leaves the site on the older
-   release, so check it rather than assume.
 
 ## Dry runs and retries
 
@@ -311,7 +305,8 @@ without it they are skipped and the `.snap` files are still attached to the rele
   `latest/candidate` to `latest/stable`. As with the Flatpak repository, a publication made with
   `GITHUB_TOKEN` doesn't trigger it: then run `gh workflow run snap-store.yml`.
 
-To enable the Snap Store once (owner):
+To enable the Snap Store once (owner), under a snap name of PencilCAD's own instead of `solidcraft`
+(here, in `packaging/linux/snap` and in `snap-store.yml`):
 
 1. Sign in at <https://snapcraft.io> with an Ubuntu One account and register the name at
    <https://snapcraft.io/register-snap> (or `snapcraft login` then `snapcraft register solidcraft`).
@@ -328,7 +323,7 @@ To enable the Snap Store once (owner):
 3. Store them as the repository secret and delete the file:
 
    ```sh
-   gh secret set SNAPCRAFT_STORE_CREDENTIALS -R bherbruck/solidcraft < solidcraft-store-credentials.txt
+   gh secret set SNAPCRAFT_STORE_CREDENTIALS -R frinaldi69/PencilCAD < solidcraft-store-credentials.txt
    rm solidcraft-store-credentials.txt
    ```
 
@@ -344,60 +339,20 @@ connect with `sudo snap connect solidcraft:removable-media` (getting-started.md)
 
 ## WinGet (Windows Package Manager)
 
-PencilCAD is not in [winget-pkgs](https://github.com/microsoft/winget-pkgs) yet: its first
-version, as `bherbruck.PencilCAD`, has to be submitted and merged there once (by hand, with
-Komac or `wingetcreate`) before `winget install bherbruck.PencilCAD` finds it. A first
-submission, for 0.21.0, is already open as
-[microsoft/winget-pkgs#452486](https://github.com/microsoft/winget-pkgs/pull/452486) (flagged
-`Validation-Executable-Error`): take that one up rather than opening another. Until then the
-README and [downloads](downloads.md) don't offer the command (#5734); add it back when the
-package is listed. After that first version, publishing a non-prerelease
-GitHub release runs `winget.yml`, which uses [Komac](https://github.com/russellbanks/Komac)
-(a pinned, checksum-verified binary) to open a pull request at microsoft/winget-pkgs from the
-owner's fork `bherbruck/winget-pkgs`. It submits the three versioned MSIs
-(`solidcraft-<version>-windows-{x64,x86,arm64}.msi`, never the fixed-name copies), reads their
-product codes, links the release notes and keeps the other fields from the previous version's
-manifest. The winget-pkgs bots validate it and a moderator merges it, usually within a day or two.
-
-The job does nothing, successfully, while the `WINGET_TOKEN` repository secret is missing or
-before the package's first version is merged into winget-pkgs. Like `snap-store.yml`, a
-publication made with `GITHUB_TOKEN` doesn't trigger it: then run
-`gh workflow run winget.yml -R bherbruck/solidcraft -f tag=v<version>`.
-
-To enable it once (owner):
-
-1. Create a **classic** personal access token at <https://github.com/settings/tokens/new>
-   (Settings > Developer settings > Personal access tokens > Tokens (classic)): note
-   "solidcraft winget", an expiry such as one year, and only the **`public_repo`** scope.
-   Fine-grained tokens can't open pull requests on microsoft/winget-pkgs.
-2. Store it as the repository secret (paste the token when asked):
-
-   ```sh
-   gh secret set WINGET_TOKEN -R bherbruck/solidcraft
-   ```
-
-3. Keep the fork `bherbruck/winget-pkgs` (Komac pushes its branches there). Its default branch
-   doesn't need syncing.
+PencilCAD is not in [winget-pkgs](https://github.com/microsoft/winget-pkgs), and no workflow
+submits it. Its manifest would list the three versioned MSIs
+(`solidcraft-<version>-windows-{x64,x86,arm64}.msi`, never the fixed-name copies).
 
 **Install scope.** The MSI installs for all users by default and just for the user with
 `ALLUSERS=2 MSIINSTALLPERUSER=1`. WinGet doesn't pass either by itself: a manifest that only
-says `Scope: machine` (as the winget-pkgs one does) keeps installing for all users, unchanged.
-To offer `winget install --scope user`, the manifest needs a second installer entry per
-architecture, with the same URL, hash and product code, plus:
+says `Scope: machine` installs for all users. To offer `winget install --scope user`, the manifest
+needs a second installer entry per architecture, with the same URL, hash and product code, plus:
 
 ```yaml
   Scope: user
   InstallerSwitches:
     Custom: ALLUSERS=2 MSIINSTALLPERUSER=1
 ```
-
-and the existing entries `Scope: machine`. That first edit is made by hand in the winget-pkgs
-pull request of the first release with the scope choice. Komac copies the other fields from the
-previous manifest, so later updates should keep both entries; check the next one does.
-
-When the token expires, create a new one the same way and run step 2 again. If a release was
-published while the secret was missing or expired, submit it afterwards with
-`gh workflow run winget.yml -R bherbruck/solidcraft -f tag=v<version>`.
 
 ## Python packages
 
@@ -431,7 +386,7 @@ other asset. Wheel versions follow PEP 440: `0.52.0`, `0.52.0rc1`, and
 Publishing a pre-release sends its wheels to TestPyPI only. The release reaches PyPI when it becomes
 a full release: flipping the pre-release to a release (or publishing one as a release) uploads its
 wheels to PyPI with no manual run, and the flip doesn't upload to TestPyPI again. A pre-release
-never goes to PyPI. Like `winget.yml`, an event made with `GITHUB_TOKEN` (every nightly) doesn't
+never goes to PyPI. An event made with `GITHUB_TOKEN` (every nightly) doesn't
 trigger it, so flip the release as yourself;
 to upload one by hand, run `gh workflow run pypi.yml -R frinaldi69/PencilCAD --ref v<version> -f tag=v<version>`
 (from the tag: the environments deploy from `v*` tags only, step 2).
@@ -441,8 +396,9 @@ partial upload sends only the missing ones.
 
 The workflow does nothing until the owner turns it on, once:
 
-1. Create the `solidcraft` project's trusted publisher on <https://pypi.org/manage/account/publishing/>
-   (a "pending publisher" before the first upload): owner `tangency-labs`, repository `solidcraft`,
+1. Choose a project name of PencilCAD's own (`solidcraft` is taken) and create its trusted
+   publisher on <https://pypi.org/manage/account/publishing/>
+   (a "pending publisher" before the first upload): owner `frinaldi69`, repository `PencilCAD`,
    workflow `pypi.yml`, environment `pypi`. Do the same on <https://test.pypi.org> with environment
    `testpypi`.
 2. Create the repository environments `pypi` and `testpypi` (Settings > Environments), and under
@@ -549,20 +505,6 @@ that every file came back signed. Without the secret (forks) the jobs build unsi
   runs on Blacksmith, so SignPath stays off (`WINDOWS_SIGNING=off`) until Azure Artifact Signing
   replaces it.
 
-## Homebrew tap
-
-macOS users install with `brew install --cask tangency-labs/tap/solidcraft` from the tap repository
-[tangency-labs/homebrew-tap](https://github.com/tangency-labs/homebrew-tap) (`Casks/solidcraft.rb`).
-Homebrew's own cask repository only takes signed and notarized apps, so the tap stays until the
-macOS signing work lands.
-
-After publishing a stable release, bump the cask: set `version`, and the `sha256` of
-`solidcraft-<version>-macos-aarch64.dmg` under `on_arm` and of
-`solidcraft-<version>-macos-x86_64.dmg` under `on_intel` (their lines in the release's
-`SHA256SUMS.txt`), run `brew style Casks/solidcraft.rb`, and push to the tap's `main`. The cask's
-`livecheck` follows the latest GitHub release, so `brew livecheck --cask tangency-labs/tap/solidcraft`
-shows when the tap is behind. Skip prereleases and nightlies.
-
 ## Update signing
 
 The app's **Update now** (docs/book/src/guide/updates.md) only installs a package whose SHA-256
@@ -588,7 +530,7 @@ To turn it on once (owner):
    means a new key and an app release that carries it; a leaked key means the same, quickly):
 
    ```sh
-   gh secret set UPDATE_SIGNING_KEY -R bherbruck/solidcraft < solidcraft-update.key
+   gh secret set UPDATE_SIGNING_KEY -R frinaldi69/PencilCAD < solidcraft-update.key
    ```
 
 3. Put the public key (the second line of `solidcraft-update.pub`, starting with `RW`) into

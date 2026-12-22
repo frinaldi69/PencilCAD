@@ -99,11 +99,11 @@ def _endpoint(path: Path | None) -> tuple[int, str]:
         if isinstance(port, str) and port.isascii() and port.isdecimal():
             port = int(port)
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        raise SolidCraftError(f"cannot read SolidCraft session file {path}") from exc
+        raise SolidCraftError(f"cannot read PencilCAD session file {path}") from exc
     if type(port) is not int or not 1 <= port <= 65535:
-        raise SolidCraftError(f"invalid port in SolidCraft session file {path}")
+        raise SolidCraftError(f"invalid port in PencilCAD session file {path}")
     if not isinstance(token, str) or not token or not token.isascii():
-        raise SolidCraftError(f"invalid token in SolidCraft session file {path}")
+        raise SolidCraftError(f"invalid token in PencilCAD session file {path}")
     return port, token
 
 
@@ -128,7 +128,7 @@ class Remote:
         self._file.flush()
         line = self._file.readline()
         if not line:
-            raise SolidCraftError("the SolidCraft session daemon closed the connection")
+            raise SolidCraftError("the PencilCAD session daemon closed the connection")
         reply = json.loads(line)
         if "error" in reply:
             raise SolidCraftError(reply["error"])

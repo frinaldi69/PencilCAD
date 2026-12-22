@@ -135,7 +135,7 @@ fn rounds_or_says_why(s: &mut Session, body: &str, params: Value) {
 /// A 4 mm round on a block's top edge where a 10 mm boss stands across that edge (its axis 1 mm
 /// inside it) runs along the edge and ends at the boss wall. Today SMLib's corner fails
 /// ("Fillet Corner Error: Corner Geometry Computation Failure", status 1001)
-/// ([T-95](https://tickets.solidcraft.io/t/95), #17590).
+/// (T-95, #17590).
 #[test]
 fn a_round_on_an_edge_a_boss_stands_across_ends_at_the_boss() {
     let mut s = Session::default();
@@ -149,7 +149,7 @@ fn a_round_on_an_edge_a_boss_stands_across_ends_at_the_boss() {
 /// +X, splits the tube's wall and its rim there; it is the surface's parameterisation, not an
 /// edge of the part, so the round follows the rim across it with the tangent chain on or off.
 /// Both rounds stop at the pipe's sharp crossings
-/// ([T-96](https://tickets.solidcraft.io/t/96), #17591, #26811).
+/// (T-96, #17591, #26811).
 #[test]
 fn a_tube_to_flange_round_crosses_the_tube_seam_with_the_tangent_chain() {
     use std::f64::consts::{FRAC_PI_2, TAU};
@@ -195,7 +195,7 @@ fn a_tube_to_flange_round_crosses_the_tube_seam_with_the_tangent_chain() {
 /// it builds. With it the tangent chain takes the pocket wall's edge above the floor too, and the
 /// two rounds meet at the floor in a step, which the kernel does not build yet: it is refused in
 /// words (it failed with "Fillet Corner Error: Unable to Make Topology", status 1001)
-/// ([T-103](https://tickets.solidcraft.io/t/103), #17600).
+/// (T-103, #17600).
 #[test]
 fn a_round_on_an_outline_edge_ending_at_a_pocket_floor_builds() {
     let mut s = outline_with_pocket();
@@ -556,7 +556,7 @@ fn revolved_shaft_shoulder_round_rolls_over_narrow_annulus_onto_torus() {
     assert!((after - 527.490_965_506_658).abs() < 1e-6, "volume {after}");
 }
 
-/// [T-4536](https://tickets.solidcraft.io/t/4536): a rim that is one tangent chain with a sliver
+/// T-4536: a rim that is one tangent chain with a sliver
 /// edge in it, as a spline rim built over a rounded one was left with an edge 0.15 µm long. Here a
 /// stadium, two half circles of radius 5 joined by straight sides 0.1 µm long, extruded 10. A
 /// sliver's middle, which is all an app can record for it (the Fillet dialog's tangent chain lists

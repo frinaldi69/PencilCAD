@@ -97,7 +97,7 @@ pub struct Summary {
     pub command: Option<String>,
     /// Times it happened.
     pub count: u64,
-    /// The version of SolidCraft it happened in.
+    /// The version of PencilCAD it happened in.
     pub version: String,
     /// The report's folder.
     pub path: String,
@@ -848,7 +848,7 @@ fn write_panic_now(state: &State, p: &Panic) {
 
 /// A panic inside wgpu that unwraps the driver's `Lost`: a graphics device reset (Windows' TDR)
 /// met first by a queue write or a present, which wgpu-core unwraps instead of losing the device
-/// (`PendingWrites::activate`, #10240). It is the device loss, not a SolidCraft bug.
+/// (`PendingWrites::activate`, #10240). It is the device loss, not a PencilCAD bug.
 fn graphics_device_lost(message: &str, location: &str, thread: Option<&str>) -> bool {
     let unwrapped = location.contains("wgpu-core") && message.ends_with(": Lost");
     // wgpu's own panic for a poll error it can't return, whose cause is the lost device, on the

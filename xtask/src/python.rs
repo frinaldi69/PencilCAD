@@ -524,8 +524,8 @@ pub fn wheel_entries(root: &Path, version: &str, platform: &str, cli: Option<(&s
     }
     let readme = std::fs::read_to_string(root.join("python/README.md")).map_err(|e| format!("python wheel: python/README.md: {e}"))?;
     let mut metadata = format!(
-        "Metadata-Version: 2.4\nName: solidcraft\nVersion: {version}\nSummary: Drive SolidCraft, the parametric CAD app, from Python: every command and MCP tool, typed.\n\
-         License-Expression: MIT OR Apache-2.0\nRequires-Python: >=3.10\nProject-URL: Source, https://github.com/tangency-labs/solidcraft\n"
+        "Metadata-Version: 2.4\nName: solidcraft\nVersion: {version}\nSummary: Drive PencilCAD, the parametric CAD app, from Python: every command and MCP tool, typed.\n\
+         License-Expression: MIT OR Apache-2.0\nRequires-Python: >=3.10\nProject-URL: Source, https://github.com/frinaldi69/PencilCAD\n"
     );
     for l in &licences {
         metadata += &format!("License-File: {l}\n");

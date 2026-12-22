@@ -21,7 +21,7 @@ PROTOCOL = "2025-06-18"
 
 
 class SolidCraftError(RuntimeError):
-    """A tool or command that SolidCraft refused or that failed; the message is SolidCraft's."""
+    """A tool or command that PencilCAD refused or that failed; the message is PencilCAD's."""
 
 
 def _version_tuple(text: str) -> tuple[int, int] | None:
@@ -46,7 +46,7 @@ def path_cli_ok(path: str, version: str, where: str = "found on PATH") -> tuple[
 
 
 def installed_app_clis() -> list[str]:
-    """Where an installed SolidCraft app keeps its ``solidcraft-cli``, best first. That file is a
+    """Where an installed PencilCAD app keeps its ``solidcraft-cli``, best first. That file is a
     small launcher beside the app that runs the app itself as the CLI (``SolidCraft --cli``), so an
     installed app needs no second copy.
     Places a package puts on ``PATH`` anyway (``/usr/bin``) are listed too, for a ``PATH`` that
@@ -71,7 +71,7 @@ def installed_app_clis() -> list[str]:
 def locate_cli() -> tuple[str, str]:
     """``(path, where it came from)`` of the ``solidcraft-cli`` to run: ``$SOLIDCRAFT_CLI``, one
     bundled in the package, the one downloaded earlier for this version, one on ``PATH`` of the same
-    minor version or newer, then the installed SolidCraft app's of the same minor version or newer
+    minor version or newer, then the installed PencilCAD app's of the same minor version or newer
     (``installed_app_clis``), then a download of this version's own (``_download``)."""
     env = os.environ.get("SOLIDCRAFT_CLI")
     if env:
@@ -91,9 +91,9 @@ def locate_cli() -> tuple[str, str]:
             return found, "found on PATH"
     for app in installed_app_clis():
         if os.path.isfile(app) and os.access(app, os.X_OK) and app != found:
-            ok, why = path_cli_ok(app, version, "the installed SolidCraft app")
+            ok, why = path_cli_ok(app, version, "the installed PencilCAD app")
             if ok:
-                return app, "the installed SolidCraft app"
+                return app, "the installed PencilCAD app"
             skipped = f"{skipped}; {why}" if skipped else why
     if not version:
         raise SolidCraftError(f"solidcraft-cli not found; {skipped + '; ' if skipped else ''}{_download.HINT}")
@@ -141,7 +141,7 @@ class Client:
 
     def _send(self, msg: dict) -> None:
         if self._p.stdin is None:
-            raise SolidCraftError("the SolidCraft MCP server has no input")
+            raise SolidCraftError("the PencilCAD MCP server has no input")
         self._p.stdin.write(json.dumps(msg) + "\n")
         self._p.stdin.flush()
 
@@ -153,7 +153,7 @@ class Client:
             while True:
                 line = self._p.stdout.readline() if self._p.stdout else ""
                 if not line:
-                    raise SolidCraftError("the SolidCraft MCP server exited")
+                    raise SolidCraftError("the PencilCAD MCP server exited")
                 msg = json.loads(line)
                 if msg.get("id") != n:
                     continue
@@ -167,7 +167,7 @@ class Client:
         r = self._rpc("tools/call", {"name": name, "arguments": arguments})
         if "structuredContent" not in r and not r.get("isError"):
             raise SolidCraftError(
-                f"solidcraft-cli {self.server_version} sends no structured results (`mcp --structured` needs a newer SolidCraft); "
+                f"solidcraft-cli {self.server_version} sends no structured results (`mcp --structured` needs a newer PencilCAD); "
                 "set SOLIDCRAFT_CLI to a newer solidcraft-cli"
             )
         data = r.get("structuredContent") or {}

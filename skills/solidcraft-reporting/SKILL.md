@@ -49,22 +49,8 @@ Shrink while the same failure, with the same message, still happens. Re-run afte
 - Search before writing: `gh issue list -R frinaldi69/PencilCAD --state all --search "fillet radius"` with two or three words from the error and the command. If one matches, add the minimal script and your version to it as a comment, instead of filing a new one.
 - Write the report with `reference/report-template.md`. Title `<Area>: <what fails>`, such as `Fillet: a radius above half the edge's face fails with "…"`.
 - Show the user the finished report. File it only after they approve, in one of these ways:
-  - **From the app**, when you drive it (the control channel, or MCP through `solidcraft-cli mcp --connect`): `diagnostics.report_issue`, below.
-  - **By the user**, with **Report a bug** in the app's title bar: it opens a public GitHub issue draft, where they paste your report.
+  - **By the user**, with **Report a bug** in the app's title bar: it opens a public GitHub issue draft, where they paste your report. (`diagnostics.report_issue` answers with an error: PencilCAD has no report service.)
   - **As a GitHub issue**, headless or when the user prefers it: `gh issue create -R frinaldi69/PencilCAD --label bug --title "…" --body-file report.md`.
-
-## 7. Filing from the app
-`call_command {"id":"diagnostics.report_issue","params":{"title":"…","description":"…","design":false}}`
-
-- `title` is required (at most 200 characters). Put your report in `description` (Markdown). `type` is `bug` (default), `feature` or `question`. `app` is the app the ticket is for (default `solidcraft`).
-- **Ask before you call it:** the call opens a public GitHub issue draft with the report in their browser. Tell the user what goes with it.
-- **Sent unless you pass `false`:** `screenshot` (a picture of the 3D view), `log` (the end of the app's log: commands and messages), `system` (version, commit, graphics card, window size, language) and `repro` (recent commands and the failed one with its parameters and error).
-- `repro` sends the failed command's parameters unredacted, even without the design. If they may hold a private file path or name, pass `"repro": false`.
-- **`design`** is the user's `.sc` file. When you leave it out, it follows their saved choice for **Include your model (.sc file)**: if they last left that box ticked, even in a dialog they cancelled, the design is sent. Pass `"design": false` unless they agreed to send it now. `"design": true` without that saved choice sends nothing yet: the report dialog opens for the user to decide.
-- **`crash`** (the crash report) is off by default. `"crash": true` also opens the dialog for the user to decide. In that dialog the model box is as the user left it, even if you passed `"design": false`: ask them to check it before they send.
-- The attachments describe what is open in the app now, so reproduce the problem there before you call it.
-- It returns `{report, status: "pending"}`. Follow it with `call_command {"id":"diagnostics.report_issue_status","params":{"report":"…"}}`: `awaiting_user` (the dialog waits for the user), `sending`, `opened` (the draft is in their browser, with its `url`: they sign in and click **File ticket**), `queued` (the server could not be reached; the user can press Retry) or `failed` (`message` says why). `opened` is not filed yet.
-- A headless session refuses the command.
 
 ## Traps
 - **The wrong version.** The CLI on `PATH` can be older or newer than the app the user ran. Reproduce with the user's version and say which one you used.

@@ -2,7 +2,7 @@
 //! grouped by kind, and a page for each with a live example in its real states, what it is for,
 //! how to call it and its do's and don'ts; a light/dark switch and a Theme panel that edits the
 //! tokens every example draws with. Desktop (`cargo run -p ui-kit-gallery`) and browser
-//! (docs.solidcraft.io/kit/).
+//! (the docs site's /kit/).
 //!
 //! The gallery is SolidCraft's own reference for contributors; it is not a library for other programs.
 // Display only: drawing, colour and interaction maths that never reaches a design, so the
