@@ -39,4 +39,4 @@ def plain(value: Any, where: str = "argument") -> Any:
         return plain(float(value), where)
     if hasattr(value, "__iter__"):
         return [plain(v, f"{where}[{i}]") for i, v in enumerate(value)]
-    raise EncodeError(f"{where}: a {type(value).__name__} cannot be sent to SolidCraft")
+    raise EncodeError(f"{where}: a {type(value).__name__} cannot be sent to PencilCAD")

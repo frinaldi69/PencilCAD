@@ -1,4 +1,4 @@
-"""Accept a sealed SolidCraft Opus frame plan and an exported delivery directory."""
+"""Accept a sealed PencilCAD Opus frame plan and an exported delivery directory."""
 import argparse
 import hashlib
 import json
@@ -24,7 +24,7 @@ def raw_pixels(path, width, height):
     require(len(image.parts) == 1, "multipart EXR")
     header = image.header()
     require(header.get("comments", "").startswith("Raw scene-linear sRGB/D65;"), "linear provenance")
-    require(header.get("software") == "SolidCraft native GPU path", "EXR producer")
+    require(header.get("software") == "PencilCAD native GPU path", "EXR producer")
     require(np.allclose(header["chromaticities"], [.64,.33,.30,.60,.15,.06,.3127,.3290], atol=1e-5), "primaries")
     for key in ("displayWindow", "dataWindow"):
         require(np.array_equal(header[key], [[0,0],[width-1,height-1]]), key)
