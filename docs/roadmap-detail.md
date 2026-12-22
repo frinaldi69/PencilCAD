@@ -16,7 +16,7 @@ to check the status of an area, its tested limits or the version in which a chan
 ## Milestones
 
 The [GitHub milestones](https://github.com/tangency-labs/solidcraft/milestones) list open and
-closed work by area. The [user roadmap](../ROADMAP.md#in-progress-now) links directly to the
+closed work by area. The [user roadmap](../ROADMAP.md) links directly to the
 modelling, assembly, sheet metal, drawing, rendering, interchange and app milestones.
 
 PencilCAD can send selected bodies to a slicer today. For CNC machining, the plan is
