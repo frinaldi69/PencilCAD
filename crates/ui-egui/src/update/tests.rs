@@ -1141,7 +1141,7 @@ fn release_note_links_keep_their_web_targets() {
 }
 
 #[test]
-fn releases_under_either_owner_are_accepted() {
+fn only_releases_of_this_repository_are_accepted() {
     let parse = |owner: &str| {
         let base = format!("https://github.com/{owner}/releases");
         Release::parse(
@@ -1153,20 +1153,18 @@ fn releases_under_either_owner_are_accepted() {
         )
         .unwrap()
     };
-    for owner in ["bherbruck/solidcraft", "tangency-labs/solidcraft"] {
-        let r = parse(owner);
-        assert_eq!(r.page, format!("https://github.com/{owner}/releases/tag/v1.0.0"));
-        assert_eq!(r.assets.len(), 1, "{owner}");
-    }
+    let r = parse(REPO);
+    assert_eq!(r.page, format!("https://github.com/{REPO}/releases/tag/v1.0.0"));
+    assert_eq!(r.assets.len(), 1);
     // Any other owner, repository, host or scheme is dropped.
-    for owner in ["evil/solidcraft", "tangency-labs/solidcraft-evil", "tangency-labs.evil/solidcraft", "bherbruck/other"] {
+    for owner in ["evil/PencilCAD", "frinaldi69/PencilCAD-evil", "frinaldi69.evil/PencilCAD", "tangency-labs/solidcraft"] {
         let r = parse(owner);
         assert_eq!(r.page, RELEASES_PAGE, "{owner}");
         assert!(r.assets.is_empty(), "{owner}");
     }
-    assert!(!is_release_url("http://github.com/tangency-labs/solidcraft/releases/x"));
-    assert!(!is_release_url("https://github.com.evil.example/tangency-labs/solidcraft/releases/x"));
-    assert!(!is_release_url("https://github.com/tangency-labs/solidcraft/issues/1"));
+    assert!(!is_release_url("http://github.com/frinaldi69/PencilCAD/releases/x"));
+    assert!(!is_release_url("https://github.com.evil.example/frinaldi69/PencilCAD/releases/x"));
+    assert!(!is_release_url("https://github.com/frinaldi69/PencilCAD/issues/1"));
 }
 
 #[test]

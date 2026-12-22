@@ -28,7 +28,7 @@ FORK = "https://github.com/frinaldi69/PencilCAD"
 # SolidCraft in a path, an identifier or a credit is not the product's displayed name. ASCII: in
 # Japanese and Chinese the name stands between letters.
 NAME = re.compile(
-    r"""(?:(?<![/\\\w])|(?<=\\n))(?<!id=")(?<!LicenseRef-)(?<!written\ by\ the\ )(?<!\w\.)(?<!based\ on\ )(?<!modified\ version\ of\ )SolidCraft(?!
+    r"""(?:(?<![/\\\w])|(?<=\\n))(?<!id=")(?<!LicenseRef-)(?<!written\ by\ the\ )(?<!trusted\ comment:\ )(?<!\w\.)(?<!based\ on\ )(?<!modified\ version\ of\ )SolidCraft(?!
         \.(?:app|AppImage|exe|EXE|sym|icns|icon)\b   # files of the desktop packages
       | [\\/](?!\s)(?!")(?=[A-Za-z]*[\\/.])          # a folder in a path
       | [A-Z_]\w*                                    # an identifier
