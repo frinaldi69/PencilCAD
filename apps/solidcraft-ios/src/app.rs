@@ -101,9 +101,15 @@ impl App {
         }
         let pipelines = cc.wgpu_render_state.as_ref().and_then(|rs| start_pipelines(&mut solve, rs, &ctx));
         prefs::apply_new_design(&mut solve);
-        if solve.preferences.home_on_launch(false, false, false) {
+        // Files named when the app starts, as on the desktop. Only a simulator can name them
+        // (`xcode/try-simulator.sh`): iOS starts an app without arguments.
+        let files: Vec<String> = std::env::args_os().skip(1).filter_map(|file| file.into_string().ok()).collect();
+        if solve.preferences.home_on_launch(!files.is_empty(), false, false) {
             let revision = solve.session.revision;
             solve.home.show(revision);
+        }
+        for file in &files {
+            solve.open_path_async(file);
         }
         // iOS ends a suspended app without telling it: the copies follow every change.
         if let Some(dir) = solidcraft_engine::recovery::default_dir() {
@@ -186,13 +192,12 @@ impl eframe::App for App {
         self.solve.raw_input_hook_with_input(ctx, raw, frame);
     }
 
-    /// The app inside the safe area; the application bar's colour runs under the status bar.
+    /// The app inside the safe area; the application bar's colour runs under the status bar and the
+    /// home indicator.
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         solidcraft_ui_egui::view_windows::prepare(&mut self.solve, ui.ctx());
-        let whole = ui.max_rect();
         let content = ui.ctx().content_rect();
-        let above = egui::Rect::from_min_max(whole.min, egui::pos2(whole.right(), content.top()));
-        ui.painter().rect_filled(above, 0.0, solidcraft_theme::Tokens::get().app_bar);
+        ui.painter().rect_filled(ui.max_rect(), 0.0, solidcraft_theme::Tokens::get().app_bar);
         ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| self.solve.ui(ui));
         solidcraft_ui_egui::view_windows::show(&mut self.solve, ui.ctx(), frame.wgpu_render_state());
         self.solve.retain_view_pictures(frame.wgpu_render_state());
