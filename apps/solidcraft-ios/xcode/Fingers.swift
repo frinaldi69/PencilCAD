@@ -60,14 +60,15 @@ final class Fingers: XCTestCase {
     }
 
     /// Presses the first of these buttons that iOS shows, in its own dialogs and keyboard. They come
-    /// from other programs, which a slow Mac takes long to start.
+    /// from other programs, which a slow Mac takes long to start. By its place, since XCTest's own tap
+    /// ends the test where it can't tell what covers a button.
     @MainActor private func press(_ names: [String], in place: XCUIElement, within seconds: TimeInterval = 40) {
         let end = Date(timeIntervalSinceNow: seconds)
         repeat {
             for name in names {
                 let button = place.buttons[name].firstMatch
                 if button.exists {
-                    button.tap()
+                    tap(button.frame.midX, button.frame.midY)
                     return
                 }
             }
@@ -80,7 +81,7 @@ final class Fingers: XCTestCase {
     @MainActor private func pick(_ ending: String) {
         let file = app.cells.matching(NSPredicate(format: "identifier CONTAINS[c] %@ OR label CONTAINS[c] %@", ending, ending)).firstMatch
         if file.waitForExistence(timeout: 40) {
-            file.tap()
+            tap(file.frame.midX, file.frame.midY)
         } else {
             missing(ending)
             press(["Cancel", "Close"], in: app)
@@ -102,28 +103,26 @@ final class Fingers: XCTestCase {
         write(Data(app.debugDescription.utf8), String(format: "finger-%02d-has-no-%@.txt", pictures, name))
     }
 
-    @MainActor func testFingers() {
-        continueAfterFailure = true
+    /// Starts the app with a STEP file: the options, then the part.
+    @MainActor private func openPart() {
         app.launchArguments = [environment["PART"]].compactMap { $0 }
         app.launch()
         Thread.sleep(forTimeInterval: 10)
         picture("upright")
-
-        // A STEP file: the options, then the part. XCTest can tap with two fingers only while the iPad
-        // stands upright, where the options' Open is elsewhere.
         tap(564, 717)
         Thread.sleep(forTimeInterval: 10)
         picture("part")
-        app.twoFingerTap()
-        picture("two-fingers")
-        tap(330, 900)
-        tap(330, 900)
+    }
+
+    @MainActor func testFingers() {
+        continueAfterFailure = true
+        openPart()
         XCUIDevice.shared.orientation = .landscapeLeft
         Thread.sleep(forTimeInterval: 2)
-        tap(547, 739)
-        picture("sideways")
 
         // Fitted to the view, picked and turned.
+        tap(547, 739)
+        picture("sideways")
         tap(737, 466)
         picture("tap")
         tapNothing()
@@ -207,6 +206,17 @@ final class Fingers: XCTestCase {
         picture("back")
         XCUIDevice.shared.orientation = .portrait
         picture("upright-again")
+    }
+
+    /// Goes on where the other test ended, with what XCTest may fail at. Its two-finger tap finds no
+    /// place in an app that draws all of its interface itself; a pinch that hardly moves is one too.
+    @MainActor func testTwoFingers() {
+        continueAfterFailure = true
+        if app.state != .runningForeground { openPart() }
+        app.pinch(withScale: 1.01, velocity: 0.1)
+        picture("two-fingers")
+        tap(330, 900)
+        tap(330, 900)
         // Drawn in by its corner, to a window among others.
         at(829, 1205).press(forDuration: 0.1, thenDragTo: at(620, 900))
         picture("window")
