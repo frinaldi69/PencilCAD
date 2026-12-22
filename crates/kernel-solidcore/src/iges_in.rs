@@ -1650,7 +1650,7 @@ fn translate(bytes: &[u8], decode: &dyn Fn(&[u8]) -> String) -> std::result::Res
     // The global section's native system ID (field 5) is the file's originating system.
     let native = header_system(&f.native_system).replace('\'', "''");
     let mut s = format!(
-        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('IGES import'),'2;1');\nFILE_NAME('','',(''),(''),'SolidCraft IGES','{}','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n",
+        "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('IGES import'),'2;1');\nFILE_NAME('','',(''),(''),'PencilCAD IGES','{}','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n",
         native.trim()
     );
     for (i, l) in t.o.lines.iter().enumerate() {

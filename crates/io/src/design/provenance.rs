@@ -670,7 +670,7 @@ pub(super) fn verify_with_contents<R: Read + Seek>(reader: &mut PackageReader<R>
         Err(why) => return invalid_report(format!("the entry is not a version {VERSION} provenance log: {why}")),
     };
     if envelope.kind != KIND {
-        return invalid_report("the entry is not a SolidCraft provenance log".to_owned());
+        return invalid_report("the entry is not a PencilCAD provenance log".to_owned());
     }
     let content = match read_content(reader) {
         Ok(content) => content,
@@ -1128,7 +1128,7 @@ mod tests {
             // Made long ago, as a real key is, so a test can renew it.
             let made = pgp::types::Timestamp::from_secs(days_ago(400));
             params.key_type(key_type.clone()).can_certify(false).can_sign(true).created_at(made);
-            params.primary_user_id("SolidCraft Test <test@solidcraft.invalid>".into());
+            params.primary_user_id("PencilCAD Test <test@solidcraft.invalid>".into());
             if subkey {
                 params.subkey(pgp::composed::SubkeyParamsBuilder::default().key_type(key_type).can_sign(true).created_at(made).build().unwrap());
             }
@@ -1515,7 +1515,7 @@ mod tests {
     fn gnupg_ed25519_detached_signature_verifies() {
         let (fingerprint, user_id) = verify_openpgp(&hex_bytes(GNUPG_KEY), &hex_bytes(GNUPG_SIGNATURE), GNUPG_MANIFEST).unwrap();
         assert_eq!(fingerprint, "900D0FC44F3044C168362CB200187B908ED1DAB4");
-        assert_eq!(user_id.as_deref(), Some("SolidCraft Test <test@solidcraft.invalid>"));
+        assert_eq!(user_id.as_deref(), Some("PencilCAD Test <test@solidcraft.invalid>"));
     }
 
     #[test]
@@ -1548,7 +1548,7 @@ mod tests {
         match &record.signer {
             ProvenanceSigner::OpenPgp { fingerprint, user_id } => {
                 assert_eq!(fingerprint.len(), 40, "a v4 fingerprint is 40 hex digits");
-                assert_eq!(user_id.as_deref(), Some("SolidCraft Test <test@solidcraft.invalid>"));
+                assert_eq!(user_id.as_deref(), Some("PencilCAD Test <test@solidcraft.invalid>"));
             }
             other => panic!("expected an OpenPGP signer, got {other:?}"),
         }
@@ -1562,7 +1562,7 @@ mod tests {
         let chain = reader.provenance_chain().unwrap();
         let summary = summarize_chain(&chain).unwrap();
         assert_eq!(summary.records, 1);
-        assert!(summary.signer.as_deref().is_some_and(|signer| signer.contains("SolidCraft Test")), "{:?}", summary.signer);
+        assert!(summary.signer.as_deref().is_some_and(|signer| signer.contains("PencilCAD Test")), "{:?}", summary.signer);
     }
 
     #[test]

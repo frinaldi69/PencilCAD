@@ -6,7 +6,7 @@
 
 fn main() {
     if let Err(error) = solidcraft_3dx_client::start(
-        "SolidCraft dump",
+        "PencilCAD dump",
         |event| println!("{event:?}"),
         |connected| {
             if let Err(error) = connected {

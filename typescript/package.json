@@ -9,7 +9,7 @@
     "url": "git+https://github.com/tangency-labs/solidcraft.git",
     "directory": "typescript"
   },
-  "homepage": "https://solidcraft.io",
+  "homepage": "https://github.com/frinaldi69/PencilCAD",
   "bin": {
     "solidcraft-ts": "./src/bin.ts"
   },

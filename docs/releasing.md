@@ -1,4 +1,4 @@
-# Releasing SolidCraft
+# Releasing PencilCAD
 
 Releases are deliberate operations that an agent can complete end to end. Development lands
 on `main`; pushing the selected commit to `release` builds all packages and creates a **draft**
@@ -8,24 +8,24 @@ version bump and no patch release for every merge.
 
 ## Names and deployment
 
-Every release asset, binary, installer product name and package uses the SolidCraft name
+Every release asset, binary, installer product name and package uses the PencilCAD name
 (`solidcraft-<version>-linux-<arch>.AppImage`, `solidcraft-<version>-windows-x64.msi`,
 `solidcraft-cli` archives, …). The old name survives only in the shims listed in
 [compatibility.md](compatibility.md) (the end-of-life Flatpak refs of the old Linux app ID, the legacy `.zsync` and `.flatpakrepo`
 copies, the deprecated old-name CLI alias); keep them until that document says they can go. Do not
 rewrite published assets, checksums, tags or historical release notes of earlier versions.
 
-The raw `SolidCraft-<version>-windows-x64.exe` (about 400 MB uncompressed) is no longer published,
+The raw `PencilCAD-<version>-windows-x64.exe` (about 400 MB uncompressed) is no longer published,
 from 0.58.0 on. From 0.54 the updater updates a standalone `.exe` from the same `solidcraft.exe` in
 `solidcraft-windows-x64-portable.zip`, and reads the raw `.exe` only from older releases that have
-no zip; keep that fallback. SolidCraft 0.53 and older look only for the raw `.exe`, so their
+no zip; keep that fallback. PencilCAD 0.53 and older look only for the raw `.exe`, so their
 Download button opens the release page: those installs download a newer version once by hand
 (the `.msi`, or the portable zip's `solidcraft.exe`). The 0.58.0 release notes say so.
 
 The main installers (`.msi`, portable `.zip`, `.dmg`, `.AppImage`, `.deb`, `.rpm`, `.flatpak`, `.snap`) are
 also attached without the version in their names, for example `solidcraft-windows-x64.msi` and
 `solidcraft-linux-x86_64.AppImage`, and listed in `SHA256SUMS.txt`. The README's Download section
-links to `https://github.com/bherbruck/solidcraft/releases/latest/download/<name>`, which follows
+links to `https://github.com/frinaldi69/PencilCAD/releases/latest/download/<name>`, which follows
 the release marked latest; nightlies never are. Keep these names stable: renaming one breaks the
 README links and the in-app update check, which picks them by name (`crates/ui-egui/src/update.rs`;
 [updates and privacy](book/src/guide/updates.md)).
@@ -86,7 +86,7 @@ deployment. The stable Flatpak repository is not automatically updated with nigh
    `cargo update --workspace --offline` to refresh the workspace packages' versions in
    `Cargo.lock` (it changes only our own crates, never dependency versions, and needs no
    network). Inspect the diff: only `version = ` lines of workspace crates should change.
-   SolidCraft does not currently implement `cargo xtask version set`.
+   PencilCAD does not currently implement `cargo xtask version set`.
 3. Fix the file format numbers: run `scripts/fold-format-pending.sh`. It moves the pending
    format changes of designs (`crates/doc/src/format/pending/*.rs`) and of drawings
    (`crates/doc/src/drawing/format/pending/*.rs`) into each one's next `v<N>/` folder, so the
@@ -140,7 +140,7 @@ fast-forward fails, inspect and resolve the divergence through the normal review
 Find the `release.yml` Actions run for the recorded SHA and `release` branch, and monitor that
 specific run. The workflow builds Linux (both architectures, including Flatpak), macOS,
 Windows, FreeBSD, and web packages. Once every required job succeeds it creates a draft
-`SolidCraft v<version>` with the artifacts, `SHA256SUMS.txt`, install notes, and generated changes.
+`PencilCAD v<version>` with the artifacts, `SHA256SUMS.txt`, install notes, and generated changes.
 
 The Flatpak is not required. A failed Flatpak job (a Flathub outage, an aarch64 failure) leaves
 that bundle out of the draft: the run shows the Flatpak job red and a "Flatpak left out" warning,
@@ -344,9 +344,9 @@ connect with `sudo snap connect solidcraft:removable-media` (getting-started.md)
 
 ## WinGet (Windows Package Manager)
 
-SolidCraft is not in [winget-pkgs](https://github.com/microsoft/winget-pkgs) yet: its first
-version, as `bherbruck.SolidCraft`, has to be submitted and merged there once (by hand, with
-Komac or `wingetcreate`) before `winget install bherbruck.SolidCraft` finds it. A first
+PencilCAD is not in [winget-pkgs](https://github.com/microsoft/winget-pkgs) yet: its first
+version, as `bherbruck.PencilCAD`, has to be submitted and merged there once (by hand, with
+Komac or `wingetcreate`) before `winget install bherbruck.PencilCAD` finds it. A first
 submission, for 0.21.0, is already open as
 [microsoft/winget-pkgs#452486](https://github.com/microsoft/winget-pkgs/pull/452486) (flagged
 `Validation-Executable-Error`): take that one up rather than opening another. Until then the
@@ -433,7 +433,7 @@ a full release: flipping the pre-release to a release (or publishing one as a re
 wheels to PyPI with no manual run, and the flip doesn't upload to TestPyPI again. A pre-release
 never goes to PyPI. Like `winget.yml`, an event made with `GITHUB_TOKEN` (every nightly) doesn't
 trigger it, so flip the release as yourself;
-to upload one by hand, run `gh workflow run pypi.yml -R tangency-labs/solidcraft --ref v<version> -f tag=v<version>`
+to upload one by hand, run `gh workflow run pypi.yml -R frinaldi69/PencilCAD --ref v<version> -f tag=v<version>`
 (from the tag: the environments deploy from `v*` tags only, step 2).
 A release with no wheels uploads nothing. PyPI refuses to replace a file it already has, so a
 version is uploaded once; the upload skips files PyPI already has, so running it again after a
@@ -452,7 +452,7 @@ The workflow does nothing until the owner turns it on, once:
    dispatch a changed `pypi.yml` from it and publish under the project's name. A release event runs
    from its tag, so releases are unaffected. Requiring a reviewer on `pypi` adds a manual approval
    before each upload.
-3. Set the repository variable: `gh variable set PYTHON_PUBLISH -R tangency-labs/solidcraft --body true`.
+3. Set the repository variable: `gh variable set PYTHON_PUBLISH -R frinaldi69/PencilCAD --body true`.
 
 A platform wheel holds the whole `solidcraft-cli`. PyPI's default limit is 100 MB per file, and the
 macOS binary may come close to it: the `python` job's log lists every wheel's size. If one
@@ -538,11 +538,11 @@ that every file came back signed. Without the secret (forks) the jobs build unsi
 - **Policy:** `test-signing` (a self-signed test certificate) unless the dispatch input
   `signpath_signing_policy` or the repository variable `SIGNPATH_SIGNING_POLICY` says otherwise.
   Switch to the real certificate with `gh variable set SIGNPATH_SIGNING_POLICY -b release-signing
-  -R tangency-labs/solidcraft` once SignPath has issued it. Requests under `release-signing` wait
+  -R frinaldi69/PencilCAD` once SignPath has issued it. Requests under `release-signing` wait
   for approval in SignPath; the workflow waits up to an hour for each.
 - **Artifact configuration:** `packaging/windows/signpath-artifact-configuration.xml`. When it
   changes, paste the new version into the SignPath project's artifact configuration when it lands.
-- **Test-sign without publishing:** `gh workflow run release.yml -R tangency-labs/solidcraft --ref
+- **Test-sign without publishing:** `gh workflow run release.yml -R frinaldi69/PencilCAD --ref
   <branch> -f draft=false`, then check the Windows jobs' summaries and the `release-assets`
   artifact.
 - SignPath only signs runs whose jobs all ran on GitHub-hosted runners. Every release job now
@@ -570,7 +570,7 @@ matches the release's `SHA256SUMS.txt`, fetched over HTTPS. That protects agains
 tampered downloads in transit, but not against someone who can upload release assets. Signing
 the checksum list closes that gap: once `PUBLIC_KEY` in `crates/ui-egui/src/update/install.rs`
 is set, the app also requires `SHA256SUMS.txt.minisig`, a [minisign](https://jedisct1.github.io/minisign/)
-signature by that key whose trusted comment names the release (`SolidCraft v<version>`), and
+signature by that key whose trusted comment names the release (`PencilCAD v<version>`), and
 refuses to update in place otherwise. The release workflow signs the list when the
 `UPDATE_SIGNING_KEY` secret exists, and fails when the app expects signatures but the secret is
 missing.

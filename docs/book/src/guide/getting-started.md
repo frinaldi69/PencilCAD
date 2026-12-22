@@ -1,18 +1,17 @@
 # Getting started
 
-SolidCraft runs on your desktop (Windows, macOS and Linux) or in a web browser. Designs are saved
+PencilCAD runs on your desktop (Windows, macOS and Linux) or in a web browser. Designs are saved
 as `.sc` files.
 
 ## Desktop
 
-Download the installer for your system from the
-[Download section of the README](https://github.com/tangency-labs/solidcraft#download) or the
-[releases page](https://github.com/tangency-labs/solidcraft/releases), then follow the steps for
-your system below.
+PencilCAD has no published packages yet: [build it yourself](#building-it-yourself). When there are
+some, they will be on the [releases page](https://github.com/frinaldi69/PencilCAD/releases); the steps for each
+system are below.
 
 ### The start page
 
-SolidCraft opens on the start page; the house at the top left brings it back.
+PencilCAD opens on the start page; the house at the top left brings it back.
 
 <img class="dark-ui" src="../media/getting-started/start.png" alt="The start page, numbered 1 to 6">
 <img class="light-ui" src="../media/getting-started/start.light.png" alt="The start page, numbered 1 to 6">
@@ -30,7 +29,7 @@ From there, [A tour of the window](ui-tour.md) shows what's where, and
 
 ### Installing on Windows
 
-The installer (`solidcraft-windows-x64.msi`, also for ARM64 and 32-bit PCs) asks who SolidCraft
+The installer (`solidcraft-windows-x64.msi`, also for ARM64 and 32-bit PCs) asks who PencilCAD
 is for:
 
 - **Install for all users (needs admin)**, the default: into `C:\Program Files\SolidCraft`, with
@@ -45,80 +44,32 @@ Silent installs, updates and having both kinds on one computer are covered in th
 
 ### macOS
 
-Open the release `.dmg` for your Mac (`aarch64` for Apple silicon, `x86_64` for Intel) and drag
+Open the `.dmg` for your Mac (`aarch64` for Apple silicon, `x86_64` for Intel) and drag
 `SolidCraft.app` onto Applications.
 
-The release `.dmg` is signed with a Developer ID and notarized by Apple, and the app and the disk
-image carry the notarization ticket, so macOS opens SolidCraft normally, even offline.
-
-A copy you build yourself, or one from a fork that has no signing keys, is signed ad hoc and not
-notarized, so macOS blocks its first launch with "SolidCraft can't be opened, because Apple can't
+PencilCAD is signed ad hoc and not notarized, so macOS blocks its first launch with "PencilCAD can't be opened, because Apple can't
 verify if the app is vulnerable". Open **System Settings › Privacy & Security**, scroll down to the
-message about SolidCraft, click **Open Anyway** and confirm: the app opens normally from then on.
+message about PencilCAD, click **Open Anyway** and confirm: the app opens normally from then on.
 
 ### Linux AppImage
 
-Make the downloaded `.AppImage` file executable and open it. The first time, it adds SolidCraft
+Make the downloaded `.AppImage` file executable and open it. The first time, it adds PencilCAD
 to your desktop's menu. If it doesn't start, see the
 [installing reference](install-reference.md#linux-appimage).
 
-### Linux apt repository
+### Linux Snap and Flatpak
 
-On Debian, Ubuntu, Mint, Pop!_OS and other Debian-based distributions (x86-64 and ARM64, glibc
-2.35 or newer: Ubuntu 22.04, Debian 12 and later), add SolidCraft's apt repository once, and
-`sudo apt update && sudo apt upgrade` brings each new release like any other package:
-
-```sh
-sudo apt install -y curl gpg
-curl -fsSL https://apt.solidcraft.io/solidcraft.gpg | sudo gpg --dearmor --yes -o /usr/share/keyrings/solidcraft.gpg
-echo "deb [signed-by=/usr/share/keyrings/solidcraft.gpg] https://apt.solidcraft.io stable main" | sudo tee /etc/apt/sources.list.d/solidcraft.list
-sudo apt update
-sudo apt install solidcraft
-```
-
-### Linux Flatpak
-
-Install Flatpak using your distribution's package manager. For an installation that receives
-updates, add Flathub for the required Freedesktop runtime and the SolidCraft application feed
-to the same user installation:
-
-```sh
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists solidcraft https://docs.solidcraft.io/flatpak/solidcraft.flatpakrepo
-flatpak install --user solidcraft io.tangencylabs.solidcraft
-flatpak run io.tangencylabs.solidcraft
-```
-
-### Linux Snap
-
-On Ubuntu and other distributions with snapd, download the latest release's
-[Snap package for x86-64](https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-x86_64.snap)
-or [Snap package for ARM64](https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-linux-aarch64.snap).
-Open a terminal in the download folder and install the package for your computer.
-
-For x86-64:
-
-```sh
-sudo snap install --dangerous ./solidcraft-linux-x86_64.snap
-```
-
-For ARM64:
-
-```sh
-sudo snap install --dangerous ./solidcraft-linux-aarch64.snap
-```
-
-Snap installs don't update automatically; the [installing reference](install-reference.md#linux-snap)
-has the details.
+A `.snap` or `.flatpak` file you built is installed from the file: see the
+[installing reference](install-reference.md#linux-snap).
 
 ### Building it yourself
 
-To build SolidCraft from source, install
+To build PencilCAD from source, install
 [rustup](https://rustup.rs/), which installs the Rust version the repository pins
 (`rust-toolchain.toml`, 1.99.1) the first time you run `cargo` in it:
 
 ```sh
-git clone https://github.com/tangency-labs/solidcraft && cd solidcraft
+git clone https://github.com/frinaldi69/PencilCAD && cd PencilCAD
 cargo run --release -p solidcraft -- --sample   # opens with a sample part
 ```
 
@@ -128,13 +79,13 @@ cargo run --release -p solidcraft -- --sample   # opens with a sample part
 
 ## Web
 
-The same app runs in the browser: [open SolidCraft on the web](../app/). Designs are saved in the
+The same app runs in the browser: there is no public address yet, so [host it yourself](install-reference.md#web-app). Designs are saved in the
 browser's private file storage, which needs HTTPS or localhost. After the first visit it works
 offline too.
 
-Browsers that can install web apps add **Install app…** to the File menu: it installs SolidCraft
+Browsers that can install web apps add **Install app…** to the File menu: it installs PencilCAD
 as an app with its own window and launcher icon, working offline like the page. In Chrome, Edge
-and other Chromium browsers it shows the browser's install prompt, and once SolidCraft is
+and other Chromium browsers it shows the browser's install prompt, and once PencilCAD is
 installed the item is gone. Safari has no such prompt, so the item shows its steps instead:
 Share › Add to Home Screen on iPhone and iPad, File › Add to Dock on a Mac (Safari 17 or later).
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the SolidCraft disk image window background (background.tiff).
+"""Draw the PencilCAD disk image window background (background.tiff).
 
 A blueprint sheet: deep blue with a drafting grid, a double border with ticks, a circle round each
 icon, dash-dot centre lines, a leader arrow from the app to Applications and a small title block.
@@ -7,7 +7,7 @@ Every line stops short of text. The window geometry comes from layout.json, shar
 settings.py, so the art and the icons agree.
 
 Authoring tool only (assets/AGENTS.md): run it after editing, commit the TIFF. Packaging never
-runs it. Needs Python 3.11+, Pillow and macOS `tiffutil`:
+runs it. Needs Python 3.11+ and Pillow:
 
     python3 -m venv target/dmg-art && target/dmg-art/bin/pip install pillow
     target/dmg-art/bin/python assets/platforms/macos/dmg/make_background.py [--preview DIR]
@@ -16,7 +16,6 @@ All coordinates are points; the TIFF holds a 1x and a 144 dpi 2x representation.
 """
 import argparse
 import json
-import subprocess
 import tempfile
 from pathlib import Path
 
@@ -114,7 +113,7 @@ def draw_sheet():
         d.line([(px(t), px(H - 15)), (px(t), px(H - 10))], fill=(*LINE, 255), width=px(0.8))
 
     # Title, top left. The left icon's centre line sits to its right and starts below it.
-    text(d, (30, 24), "SolidCraft", sans(20, 600), (*LINE, 255))
+    text(d, (30, 24), "PencilCAD", sans(20, 600), (*LINE, 255))
     text(d, (31, 49), "PARAMETRIC 3D CAD", mono(7), (*PALE, 255), tracking=0.9)
 
     # A circle round each icon, with centre lines that stop short of circles, plates and text.
@@ -161,12 +160,13 @@ def main():
     big = draw_sheet()
     with tempfile.TemporaryDirectory() as tmp:
         one, two = Path(tmp, "bg.png"), Path(tmp, "bg@2x.png")
-        big.resize((W, H), Image.LANCZOS).save(one, dpi=(72, 72))
-        big.resize((W * 2, H * 2), Image.LANCZOS).save(two, dpi=(144, 144))
+        small = big.resize((W, H), Image.LANCZOS)
+        double = big.resize((W * 2, H * 2), Image.LANCZOS)
+        small.save(one, dpi=(72, 72))
+        double.save(two, dpi=(144, 144))
         # A multi-representation TIFF: Finder picks the 2x one on Retina screens.
-        raw = Path(tmp, "bg.tiff")
-        subprocess.run(["tiffutil", "-cat", str(one), str(two), "-out", str(raw)], check=True)
-        subprocess.run(["tiffutil", "-lzw", str(raw), "-out", args.out], check=True)
+        double.encoderinfo, double.encoderconfig = {"dpi": (144, 144), "compression": "tiff_lzw"}, ()
+        small.save(args.out, dpi=(72, 72), compression="tiff_lzw", save_all=True, append_images=[double])
         if args.preview:
             out = Path(args.preview)
             out.mkdir(parents=True, exist_ok=True)

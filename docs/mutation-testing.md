@@ -1,6 +1,6 @@
 # Mutation testing
 
-SolidCraft runs on solidcore. The tests that have to catch kernel regressions are the ones that don't depend on the kernel: the reference tests
+PencilCAD runs on solidcore. The tests that have to catch kernel regressions are the ones that don't depend on the kernel: the reference tests
 ([docs/oracle.md](oracle.md)) and the engine's command tests. The reference for what the kernel
 builds is the kernel-cases ladder (`tests/kernel-cases/ladder/`,
 [docs/kernel-ladder.md](kernel-ladder.md)).

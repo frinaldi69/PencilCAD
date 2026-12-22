@@ -442,7 +442,7 @@ fn manifest_checks_the_host_version_before_unknown_fields_and_capabilities() {
     let refused = parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").unwrap_err();
     assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
     let text = refused.to_string();
-    assert!(text.contains("SolidCraft") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+    assert!(text.contains("PencilCAD") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
 }
 
 #[test]
@@ -604,7 +604,7 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     let mut bytes = serde_json::to_vec(&panel["layout"]).unwrap();
     bytes.resize(craft_plugin::ui::MAX_LAYOUT_FILE_BYTES, b' ');
     let parse = |m: &Value| {
-        craft_plugin::parse_manifest_with_layouts(&serde_json::to_vec(m).unwrap(), "sample", "SolidCraft", env!("CARGO_PKG_VERSION"), |_| {
+        craft_plugin::parse_manifest_with_layouts(&serde_json::to_vec(m).unwrap(), "sample", "PencilCAD", env!("CARGO_PKG_VERSION"), |_| {
             Ok(bytes.clone())
         })
     };
@@ -633,7 +633,7 @@ fn layout_file_budgets_are_separate_from_manifest_and_count_distinct_files() {
     assert!(parse(&m).is_ok());
     let mut oversized = serde_json::to_vec(&m).unwrap();
     oversized.resize(MAX_MANIFEST_BYTES + 1, b' ');
-    assert!(craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "SolidCraft", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new())).is_err());
+    assert!(craft_plugin::parse_manifest_with_layouts(&oversized, "sample", "PencilCAD", env!("CARGO_PKG_VERSION"), |_| Ok(Vec::new())).is_err());
 }
 
 fn design_host(session: Session) -> SolidCraftHost {
@@ -1102,8 +1102,8 @@ fn capability_refusals_are_plain_and_name_solidcraft() {
         m["capabilities"] = capabilities;
         parse_manifest(&serde_json::to_vec(&m).unwrap(), "sample").unwrap_err().to_string()
     };
-    assert_eq!(refusal(json!(["commands@0.3"])), "plugin: needs commands 0.3; update SolidCraft or the plugin");
-    assert!(refusal(json!(["commands@0.1", "viewport@0.1"])).contains("needs viewport 0.1, which this version of SolidCraft does not have"));
+    assert_eq!(refusal(json!(["commands@0.3"])), "plugin: needs commands 0.3; update PencilCAD or the plugin");
+    assert!(refusal(json!(["commands@0.1", "viewport@0.1"])).contains("needs viewport 0.1, which this version of PencilCAD does not have"));
     let mut old = manifest();
     old["runtime"]["api"] = json!("solidcraft:plugin@1.0.0");
     let old = parse_manifest(&serde_json::to_vec(&old).unwrap(), "sample").unwrap_err().to_string();
@@ -5876,7 +5876,7 @@ mod importers {
             let error = s.execute("doc.open", &json!({"path": put(&root, "work.smp", &work)})).unwrap_err();
             // It ran to the end: what it wrote (a W before the design) is what SolidCraft refuses.
             assert!(error.host_error().is_none_or(|e| !matches!(e, HostError::Exhausted { .. })), "{stopped}: {error}");
-            assert!(error.to_string().contains("a design SolidCraft can't read"), "{stopped}: {error}");
+            assert!(error.to_string().contains("a design PencilCAD can't read"), "{stopped}: {error}");
         }
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -7239,10 +7239,10 @@ mod exporters {
         }
         // The flat-face mode is SolidCraft's mesh control too: refused, not dropped (#24520).
         let e = s.execute("file.export", &json!({"path": at(&root, "c.smp"), "flat_faces": "compact"})).unwrap_err().to_string();
-        assert!(e.contains("`flat_faces` is for SolidCraft's own formats"), "{e}");
+        assert!(e.contains("`flat_faces` is for PencilCAD's own formats"), "{e}");
         // So is the curved-face mode (#25950): refused, not dropped; absent or null is accepted.
         let e = s.execute("file.export", &json!({"path": at(&root, "c.smp"), "curved_faces": "chord"})).unwrap_err().to_string();
-        assert!(e.contains("`curved_faces` is for SolidCraft's own formats"), "{e}");
+        assert!(e.contains("`curved_faces` is for PencilCAD's own formats"), "{e}");
         assert_eq!(files(&root), ["bracket.smp", "copy.json", "own.json"]);
         // A disabled plugin writes nothing.
         s.disabled_plugins.insert("smp".into());
@@ -7395,7 +7395,7 @@ mod install_zip {
         s.plugin_state.plugins_dir = Some(root.join("plugins"));
         let limit = crate::plugin::install::MAX_ZIP_BYTES;
         // An app's .zip: one stored entry just past the limit, and no plugin.json.
-        let app = root.join("SolidCraft-app.zip");
+        let app = root.join("PencilCAD-app.zip");
         {
             let mut zip = zip::ZipWriter::new(std::fs::File::create(&app).unwrap());
             let stored = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
@@ -7411,7 +7411,7 @@ mod install_zip {
         std::fs::File::create(&data).unwrap().set_len(limit as u64 + 1).unwrap();
         for (path, says) in [(&app, "the .zip has no plugin.json"), (&data, "it is not a .zip file")] {
             let path = path.to_string_lossy();
-            let expected = format!("{path} is not a SolidCraft plugin package: {says}");
+            let expected = format!("{path} is not a PencilCAD plugin package: {says}");
             let installed = s.execute("plugin.install", &json!({"path": path})).unwrap_err().to_string();
             assert!(installed.contains(&expected), "{installed}");
             assert!(!installed.contains("too large"), "{installed}");
@@ -8033,7 +8033,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
             let refused = s.execute("plugin.install", &json!({"path":path,"dry_run":dry_run})).unwrap_err();
             assert!(matches!(refused.host_error(), Some(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{refused}");
             let text = refused.to_string();
-            assert!(text.contains("SolidCraft") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
+            assert!(text.contains("PencilCAD") && text.contains("999999.0.0") && text.contains(env!("CARGO_PKG_VERSION")), "{text}");
             assert!(!root.join("plugins").exists() && s.plugin_state.grants.is_empty());
         }
         std::fs::remove_dir_all(root).unwrap();
@@ -8457,7 +8457,7 @@ fn background(px: ScPixel) -> vec4<f32> { return sc.top; }
         assert_eq!(unpack(&deep).unwrap_err(), InstallError::NotOnePlugin);
         let newer = unpack(&zip(&[("plugin.json", &manifest_bytes("gears", json!(["commands@0.3"]))[..]), ("plugin.wasm", b"x")])).unwrap_err();
         assert!(matches!(&newer, InstallError::Manifest(HostError::UnsupportedCapability { .. })), "{newer}");
-        assert_eq!(newer.to_string(), "needs commands 0.3; update SolidCraft or the plugin");
+        assert_eq!(newer.to_string(), "needs commands 0.3; update PencilCAD or the plugin");
         // Through the command: refused, and the plugins folder is never created.
         let (mut s, root) = session("refused");
         let path = put(&root, "slip.zip", &zip(&[("plugin.json", good), ("plugin.wasm", b"x"), ("../evil", b"x")]));

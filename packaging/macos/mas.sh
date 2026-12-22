@@ -109,7 +109,6 @@ echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/Licenses"
 cp "$WORK/bin/solidcraft" "$APP/Contents/MacOS/SolidCraft"
 cp "$WORK/bin/solidcraft-cli-bundle" "$APP/Contents/MacOS/solidcraft-cli"
-cp "$ROOT/assets/icons/app/macos/exports/Assets.car" "$APP/Contents/Resources/Assets.car"
 cp "$ROOT/assets/icons/app/macos/exports/icon.icns" "$APP/Contents/Resources/SolidCraft.icns"
 # The file types' document icons (CFBundleTypeIconFile and UTTypeIconFile in Info.plist).
 for kind in part:Part assembly:Assembly drawing:Drawing drawing-template:DrawingTemplate; do

@@ -270,7 +270,7 @@ before each one.
 material name or the look keys. The entry's values are copied into the design in the same undo step,
 with a receipt: the library, the entry, its revision and a hash of the values copied. The design
 owns the copy, so it opens and computes the same without the library. One of the 14 materials
-SolidCraft has always had (Steel, ABS Plastic, ...) is named, never copied. The same entry again
+PencilCAD has always had (Steel, ABS Plastic, ...) is named, never copied. The same entry again
 reuses its copy; another material of that name is refused.
 
 `library.entry.status` lists each copy with a receipt (design materials, then each look once with

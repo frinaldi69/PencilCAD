@@ -1,12 +1,12 @@
 # Generators: interface (version 2)
 
 A generator turns a manufacturer's ordering code (`MGN15CH2R600`) into a **parametric part** and
-back. It is a parametric `.sc` modelled once in SolidCraft, a configuration table of catalogue
+back. It is a parametric `.sc` modelled once in PencilCAD, a configuration table of catalogue
 rows, and a short ordering-code template. Inserted parts stay parametric. No third-party program
 runs; logic is sandboxed Rhai. Part of #22331 (RFC 0017). This replaces the version 1 JSON
 package (`generator-package.md`), which is removed when the new backend lands.
 
-This page is the interface the parts session models against. Section 1 states what SolidCraft
+This page is the interface the parts session models against. Section 1 states what PencilCAD
 has today and what this work adds; sections 2 to 8 define the new pieces.
 
 ## 1. What exists today, and what is missing

@@ -129,11 +129,11 @@ fn the_version_resource_reads_as_explorer_and_launchers_expect() {
     let values: Vec<(String, String)> = table.children.iter().map(|s| (s.key.clone(), text(&s.value))).collect();
     let expected = [
         ("CompanyName", "SolidCraft contributors"),
-        ("FileDescription", "SolidCraft, parametric 3D CAD"),
+        ("FileDescription", "PencilCAD, parametric 3D CAD"),
         ("FileVersion", "0.26.0-rc.1"),
         ("InternalName", "solidcraft"),
         ("OriginalFilename", "solidcraft.exe"),
-        ("ProductName", "SolidCraft"),
+        ("ProductName", "PencilCAD"),
         // A launcher parses this one as semver: the package version verbatim, no fourth number.
         ("ProductVersion", "0.26.0-rc.1"),
     ];

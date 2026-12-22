@@ -1,4 +1,4 @@
-# RFC 0022: PDM requirements, what people need from data management in and around SolidCraft
+# RFC 0022: PDM requirements, what people need from data management in and around PencilCAD
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Discussion | [#24799](https://github.com/tangency-labs/solidcraft/issues/24799) |
 | Related | [RFC 0017](0017-workshop.md) (the Workshop), [RFC 0018](0018-send-to-app.md) (Send to App), [RFC 0002](0002-plugins.md) (plugins), File → Package ([#23178](https://github.com/tangency-labs/solidcraft/issues/23178)) |
 
-One or two paragraphs: who manages design data today with SolidCraft (solo makers, small shops, teams, schools), and what breaks or hurts as projects grow.
+One or two paragraphs: who manages design data today with PencilCAD (solo makers, small shops, teams, schools), and what breaks or hurts as projects grow.
 
 ## 1. Who this is for
 For each group, one line on how they work and what they share:
@@ -34,7 +34,7 @@ Describe each as steps a person takes, not features:
 |---|---|---|---|
 | | | | |
 
-## 4. What it must look like inside SolidCraft
+## 4. What it must look like inside PencilCAD
 - Where status shows (Browser, title bar, file dialogs)
 - What happens when you open a file someone else has checked out
 - Linked designs and assemblies: how references stay valid across revisions

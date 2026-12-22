@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>SolidCraft Preview</string>
+  <string>PencilCAD Preview</string>
   <key>CFBundleName</key>
-  <string>SolidCraft Preview</string>
+  <string>PencilCAD Preview</string>
   <key>CFBundleExecutable</key>
   <string>solidcraft-preview-extension</string>
   <key>CFBundleIdentifier</key>

@@ -2,10 +2,10 @@
 
 Report a bug (the title bar's button), Help › Report an Issue, a dialog's Create Issue and the
 Crash Reports window open **Report a problem**: an in-app form for a ticket on
-[tickets.solidcraft.io](https://tickets.solidcraft.io). Only the reporter, triagers and admins
+[tickets.pencilcad.invalid](https://tickets.pencilcad.invalid). Only the reporter, triagers and admins
 can see a ticket unless the reporter makes it public.
 
-The form has the app (SolidCraft unless another is picked), the type (bug, feature or question),
+The form has the app (PencilCAD unless another is picked), the type (bug, feature or question),
 a title and a description. From a failed operation it arrives filled in: the title is
 "<Command>: <error>", the description names the failed command, its key settings and the error,
 and ends with "What were you trying to do?" (dropped on Send when nothing was written after it).
@@ -24,12 +24,12 @@ attachment is a checkbox with what it holds, shown before it goes:
 | Attachment | Default | What it holds |
 | --- | --- | --- |
 | Screenshot of the 3D view | on | The view as it was when the report opened. Retake sets the report aside so the view can be changed; Take screenshot brings it back with the new picture, Cancel with the old one. |
-| Log | on | The last 500 lines (at most 128 KB) of the app's log file, `<data folder>/logs/solidcraft.log` (or the folder an organization's `LogFolder` policy names), after the end of the run before's (`solidcraft.previous.log`) when this run has fewer; the home folder shown as `~`. A report made from a crash report sends the end of the crashed run's own log instead, from the last 5 runs' logs the app keeps. The log has SolidCraft's info lines and other libraries' warnings: every command and how it went, and every message shown. The web build, which has no log file, sends the command log and the Messages. |
+| Log | on | The last 500 lines (at most 128 KB) of the app's log file, `<data folder>/logs/solidcraft.log` (or the folder an organization's `LogFolder` policy names), after the end of the run before's (`solidcraft.previous.log`) when this run has fewer; the home folder shown as `~`. A report made from a crash report sends the end of the crashed run's own log instead, from the last 5 runs' logs the app keeps. The log has PencilCAD's info lines and other libraries' warnings: every command and how it went, and every message shown. The web build, which has no log file, sends the command log and the Messages. |
 | System info | on | App version, commit, target, renderer, graphics card and driver, window size, language. Nothing about the design. A report made from a crash report names the crashed run's graphics card, driver and graphics API, and this run's under `reported_from`. |
 | Failed operation details | on | `session_start` (new, opened, recovered or crashed), the attached design's SHA-256 (not the file) or why there is none, its format version, undo and redo steps, the recent `steps` (the last 50 commands of the session, or the crash report's, with whether each worked; their parameters, which name things in the design, go only when the model is included, and a command about files keeps only the file's name) and the failed command with its exact parameters and error. |
 | Crash report | on | Offered for a report made from a crash report: its `report.json` (the internal error, where it happened, the startup step, the native module and offset, the renderer, the commands before it). Untick it to leave it out. The minidump is never sent; it stays in the crash folder. |
 
-When SolidCraft detects an unclean exit while computing on a copy of the design, the ticket names
+When PencilCAD detects an unclean exit while computing on a copy of the design, the ticket names
 the command. Its exact parameters are kept in the local replay when one is available.
 
 The ticket carries a `consent` record listing exactly which boxes were ticked.
@@ -45,7 +45,7 @@ link), or the exact reason it failed with Retry and Copy details. Each step is w
 log. Send is never refused for an empty title: the description's first line, or "Problem report",
 stands in.
 
-SolidCraft keeps no account details: no sign-in and no token. A keyring entry "SolidCraft
+PencilCAD keeps no account details: no sign-in and no token. A keyring entry "PencilCAD
 tickets" left by a test build is deleted once at startup.
 
 A report that cannot reach the server (offline, a timeout, a busy or failing server) is kept in
@@ -54,7 +54,7 @@ Retry. A report the server refuses leaves no files behind.
 
 ## From an agent
 
-An agent driving SolidCraft (MCP or the control channel) files a report with
+An agent driving PencilCAD (MCP or the control channel) files a report with
 `diagnostics.report_issue {title, description?, type?, app?, system?, repro?, log?, screenshot?,
 design?, crash?}`; it should ask the person first. The app gathers what the dialog would (the
 screenshot is a render of the view), sends it as a draft, opens it in the person's browser and

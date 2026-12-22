@@ -1,8 +1,8 @@
-# Troubleshooting: SolidCraft won't start
+# Troubleshooting: PencilCAD won't start
 
 ## 0.10.0 closes a few seconds after it starts (Windows)
 
-SolidCraft 0.10.0 crashes at startup on Windows PCs that draw with Direct3D 12 and the system
+PencilCAD 0.10.0 crashes at startup on Windows PCs that draw with Direct3D 12 and the system
 shader compiler. That covers older Intel graphics, PCs without a graphics driver (the
 "Microsoft Basic Display Adapter"), virtual machines and Remote Desktop sessions. **Install
 0.10.1 or later**, which fixes it. Versions before 0.10.0 don't have this problem.
@@ -16,7 +16,7 @@ the next normal start offers what it kept.
 
 - Windows: run `solidcraft.exe --safe-mode` from a terminal in the install folder, or add
   ` --safe-mode` to the end of a shortcut's *Target*.
-- macOS: `open -a SolidCraft --args --safe-mode`
+- macOS: `open -a PencilCAD --args --safe-mode`
 - Linux: `solidcraft --safe-mode` (Flatpak: `flatpak run io.tangencylabs.solidcraft --safe-mode`)
 
 Setting `SOLIDCRAFT_SAFE_MODE=1` does the same. From 0.10.2, if two launches in a row stop
@@ -33,7 +33,7 @@ path tracer. The view says "Started in safe graphics mode"; **Try full graphics*
 full graphics at the next start and offers a restart.
 
 The launch after a single failure tries full graphics again. If two full-graphics launches in a
-row fail, safe graphics mode stays on until you click **Try full graphics**, or until SolidCraft or
+row fail, safe graphics mode stays on until you click **Try full graphics**, or until PencilCAD or
 a graphics driver is updated: a new version or driver tries full graphics again. The log says
 why a launch is in safe graphics mode. A full-graphics
 launch that runs a minute without losing its device clears the failures. To try it yourself, tick
@@ -41,10 +41,10 @@ Preferences › Graphics › **Start in safe graphics mode**; it applies to the 
 
 ## The window misbehaves after an update (window runner)
 
-SolidCraft now runs its window on its own window runner, which keeps pop-out windows smooth.
+PencilCAD now runs its window on its own window runner, which keeps pop-out windows smooth.
 Safe graphics mode, and the software renderer it falls back to, use the earlier runner. If
 the window misbehaves in a way it didn't before (a key or text input that no longer works, a
-pop-out window, the title bar, the window's size or place), start SolidCraft with
+pop-out window, the title bar, the window's size or place), start PencilCAD with
 `SOLIDCRAFT_WINDOW_RUNNER=eframe` to run the earlier runner, and please report what you saw:
 
 ```sh
@@ -56,14 +56,14 @@ later launches: `powershell -NoProfile -Command '$env:SOLIDCRAFT_WINDOW_RUNNER="
 
 ## "Using software rendering because the graphics driver failed a start-up test"
 
-Before the window opens, SolidCraft tests the graphics driver in a separate, hidden process: it
+Before the window opens, PencilCAD tests the graphics driver in a separate, hidden process: it
 makes the same graphics device the window would use, draws a small picture and reads it back. If
 that process crashes, hangs for a few seconds or draws the wrong colour, the driver could have
-taken SolidCraft down with it, so this launch opens on the software renderer instead and says so
+taken PencilCAD down with it, so this launch opens on the software renderer instead and says so
 over the view. **Try again** tests the driver again and restarts. A test that only ran out of
 time is tried again at the next launch; a second one in a row is kept like a crash.
 
-The result is kept (in `gpu-probe.json` beside your settings) until SolidCraft or a graphics
+The result is kept (in `gpu-probe.json` beside your settings) until PencilCAD or a graphics
 driver is updated, or a launch fails, so later launches don't wait for the test. The test uses
 your chosen graphics API. It doesn't run when there is nothing to test or it can't test what the
 window gets: in safe mode, with the software renderer chosen, with OpenGL chosen on Linux, and
@@ -73,12 +73,12 @@ it and `SOLIDCRAFT_GPU_PROBE=always` runs it every launch.
 The test has 6 seconds. Some drivers, often a laptop's discrete GPU waking up, are slower than that
 to start but work: the log then says the driver "did not finish its start-up test in 6 s". Give it
 longer with `SOLIDCRAFT_GPU_PROBE_TIMEOUT_MS`, in milliseconds from 500 to 60000 (on Windows,
-`setx SOLIDCRAFT_GPU_PROBE_TIMEOUT_MS 20000`, then start SolidCraft again), and press **Try again**
+`setx SOLIDCRAFT_GPU_PROBE_TIMEOUT_MS 20000`, then start PencilCAD again), and press **Try again**
 so the kept result is tested again.
 
 ## A design won't open or hangs while opening
 
-- **A design that stopped the app while it was being reopened is skipped once.** If SolidCraft
+- **A design that stopped the app while it was being reopened is skipped once.** If PencilCAD
   crashes or hangs while reopening the designs from the last session, the next start does not
   reopen them: it says which design the last session stopped on and opens the start page
   instead, so the app stays usable. Open the design yourself if you want it; the skip clears
@@ -87,7 +87,7 @@ so the kept result is tested again.
   `<file>.bak` (see [Files](files.md)). Copy it to a new name ending in `.sc`, for
   example `bracket-previous.sc`, and open that. Work saved after the previous save is
   not in it.
-- **Check the crash reports.** If SolidCraft crashed while the design was open, the newest report
+- **Check the crash reports.** If PencilCAD crashed while the design was open, the newest report
   in the `crashes` folder (see the table below) usually holds a `design.sc` with the
   design as it was. `solidcraft-cli crashes` lists the reports.
 - **Unsaved designs** are in the `recovery` folder, not next to the file.
@@ -97,7 +97,7 @@ so the kept result is tested again.
 ## After an update, a large design rebuilds its features
 
 A saved design usually holds the finished model next to its history, so it opens without
-rebuilding. Another version of SolidCraft has to rebuild the features in that history
+rebuilding. Another version of PencilCAD has to rebuild the features in that history
 (fillets, joins and so on). Each feature takes its own time, which can add up to minutes in
 a design with hundreds of bodies.
 
@@ -106,19 +106,19 @@ a design with hundreds of bodies.
   design is then saved without it, and may have to be rebuilt again.
 - **From 0.61.0, the app usually lets you work while it rebuilds.** It opens the model the
   other version saved and rebuilds it in the background once the app is idle. If a body comes
-  out differently, SolidCraft keeps the saved one and tells you; Undo shows the rebuilt one.
+  out differently, PencilCAD keeps the saved one and tells you; Undo shows the rebuilt one.
   If it can't keep a body's saved shape, it shows that body as rebuilt and warns you.
   When it can't work from the saved model, it shows it view only until the rebuild is done.
   If there is no saved model it can read, you have to wait for the rebuild.
 - **`solidcraft-cli` and scripts wait for the rebuild.** Save the design with the new version
   before you use it in a script.
-- **A signed design** doesn't open from a saved model: SolidCraft rebuilds it from its history.
+- **A signed design** doesn't open from a saved model: PencilCAD rebuilds it from its history.
 
 ## Reset the settings
 
-SolidCraft keeps its settings and its data in the folders below. All installed versions share
+PencilCAD keeps its settings and its data in the folders below. All installed versions share
 them. No version changes anything outside them: no system settings, drivers or registry
-entries. Quit SolidCraft, then **rename** (don't delete) the folders. SolidCraft starts with
+entries. Quit PencilCAD, then **rename** (don't delete) the folders. PencilCAD starts with
 defaults and makes new ones. Rename them back to restore your settings, or send them to us
 with a bug report.
 
@@ -137,19 +137,19 @@ folder.
   with File > Open.
 - The **`crashes`** folder holds crash reports. Please attach the newest one to a bug report.
 
-From 0.10.2, SolidCraft also checks the settings files at start. A file it can't read is renamed
-to `app.ron.bad-<time>` or `graphics.json.bad-<time>`, and SolidCraft starts with defaults
+From 0.10.2, PencilCAD also checks the settings files at start. A file it can't read is renamed
+to `app.ron.bad-<time>` or `graphics.json.bad-<time>`, and PencilCAD starts with defaults
 instead.
 
 ## "No graphics adapter" or nothing happens at all
 
-SolidCraft needs Direct3D 12 or Vulkan on Windows, Metal on macOS, and Vulkan or OpenGL on
+PencilCAD needs Direct3D 12 or Vulkan on Windows, Metal on macOS, and Vulkan or OpenGL on
 Linux. Without a graphics driver it falls back to the system's software renderer (WARP on
 Windows, llvmpipe or lavapipe on Linux), which is slow but works. From 0.10.2, if no window can
-be opened at all, SolidCraft tries the software renderer once and otherwise shows a message
+be opened at all, PencilCAD tries the software renderer once and otherwise shows a message
 saying what failed (earlier versions closed without a word).
 
-On Windows, if the graphics API cannot create the window's renderer, SolidCraft tries the
+On Windows, if the graphics API cannot create the window's renderer, PencilCAD tries the
 remaining APIs in order: Vulkan → Direct3D 12 → OpenGL, then software rendering. The status
 message and **Preferences › Graphics** say which API failed and why. The saved graphics
 preference stays unchanged. With an explicit `WGPU_BACKEND`, a failed start shows the error
@@ -163,39 +163,39 @@ Things to try:
   issue.
 - On an Intel Mac, "Parent device is lost" at start can come from the Metal compiler failing on
   wgpu's indirect-call validation shader (reported with Intel Iris graphics on macOS 12, and Intel
-  HD Graphics 5000 on macOS 11). SolidCraft 0.51 turned that validation off on Intel Macs by itself;
-  0.52.0 and later don't, so turn it off yourself by starting SolidCraft from Terminal:
+  HD Graphics 5000 on macOS 11). PencilCAD 0.51 turned that validation off on Intel Macs by itself;
+  0.52.0 and later don't, so turn it off yourself by starting PencilCAD from Terminal:
 
   ```sh
   WGPU_VALIDATION_INDIRECT_CALL=0 SOLIDCRAFT_GPU_PROBE=always /Applications/SolidCraft.app/Contents/MacOS/SolidCraft
   ```
 
   `SOLIDCRAFT_GPU_PROBE=always` tests the graphics driver again instead of using a failed result
-  kept from an earlier launch. Opening SolidCraft from Finder or the Dock doesn't pass these
-  settings on, so use the command each time. If SolidCraft is installed somewhere else, such as
+  kept from an earlier launch. Opening PencilCAD from Finder or the Dock doesn't pass these
+  settings on, so use the command each time. If PencilCAD is installed somewhere else, such as
   `~/Applications`, change the path in the command to match.
 
 ## "There was no valid format for the surface at all" on a 10-bit Linux display
 
 Some Linux displays set to 10-bit colour offer Vulkan only one surface format,
-`A2R10G10B10_UNORM_PACK32`. wgpu 30, the graphics library SolidCraft uses, knows the other
-10-bit order (`A2B10G10R10`) but not this one, so it finds no format to draw in and SolidCraft
+`A2R10G10B10_UNORM_PACK32`. wgpu 30, the graphics library PencilCAD uses, knows the other
+10-bit order (`A2B10G10R10`) but not this one, so it finds no format to draw in and PencilCAD
 can't open its window.
 
-This has not been tested yet. Setting the display to 8-bit colour may let SolidCraft start; try
+This has not been tested yet. Setting the display to 8-bit colour may let PencilCAD start; try
 it at your own risk. To check which formats your display offers, run `vulkaninfo` and look for the
 `SurfaceFormat` entries.
 
-## The desktop stutters or freezes while SolidCraft builds bodies
+## The desktop stutters or freezes while PencilCAD builds bodies
 
-Some graphics drivers hang on the shader SolidCraft uses to build bodies on the GPU, and the
-system then resets the GPU. SolidCraft already builds bodies on the CPU on the AMD FirePro
-D300/D500/D700 (Mac Pro 2013). On another GPU that does this, start SolidCraft with
+Some graphics drivers hang on the shader PencilCAD uses to build bodies on the GPU, and the
+system then resets the GPU. PencilCAD already builds bodies on the CPU on the AMD FirePro
+D300/D500/D700 (Mac Pro 2013). On another GPU that does this, start PencilCAD with
 `SOLIDCRAFT_CPU_TESS=1` set to build bodies on the CPU, and open an issue with the GPU's name.
 
 ## The interface looks blurry on Linux with display scaling
 
-On Linux, SolidCraft runs through XWayland whenever an X display is available, because file
+On Linux, PencilCAD runs through XWayland whenever an X display is available, because file
 drag and drop from a file manager only works there (niri and Hyprland stay on native Wayland
 when Automatic is selected). A compositor that doesn't let X11 apps scale themselves draws an
 XWayland window at 100 % and stretches it to the monitor's scale, so text and icons look soft.
@@ -204,7 +204,7 @@ at any scale, 200 % included. The diagnostics in a bug report show it as about 1
 per point at a scale of 200 %. On Hyprland with `force_zero_scaling` and `GDK_SCALE` set, an
 XWayland UI can instead look ~2.5× oversized relative to the desktop (#10480).
 
-Run SolidCraft on native Wayland instead: Preferences › Graphics › **Window system** ›
+Run PencilCAD on native Wayland instead: Preferences › Graphics › **Window system** ›
 Wayland, which applies at the next start (Automatic already picks Wayland on niri and Hyprland).
 Versions without that setting (0.21.0 and earlier) take `SOLIDCRAFT_WAYLAND=1` in the
 environment:
@@ -215,30 +215,30 @@ SOLIDCRAFT_WAYLAND=1 solidcraft
 
 On native Wayland, dropping files onto the window doesn't work; use File > Open or pass the file
 on the command line.
-[Wayland, XWayland, niri and Hyprland](https://github.com/tangency-labs/solidcraft/blob/main/docs/nix.md#wayland-xwayland-niri-and-hyprland)
+[Wayland, XWayland, niri and Hyprland](https://github.com/frinaldi69/PencilCAD/blob/main/docs/nix.md#wayland-xwayland-niri-and-hyprland)
 has the details.
 
 ## Trackpad pinch does nothing on Linux
 
 A Wayland compositor reports touchpad gestures only to native Wayland windows. Through
-XWayland there is no gesture protocol, so a pinch never reaches SolidCraft at all (two-finger
-scrolling still works there, because X11 reports it as a wheel). Run SolidCraft on native
+XWayland there is no gesture protocol, so a pinch never reaches PencilCAD at all (two-finger
+scrolling still works there, because X11 reports it as a wheel). Run PencilCAD on native
 Wayland (see above) and pinch zooms the view at the cursor, as it already did on macOS and
 the browser.
 
-## SolidCraft closes right away on Windows
+## PencilCAD closes right away on Windows
 
-A graphics driver can crash the app while it starts, before SolidCraft can show anything (an
+A graphics driver can crash the app while it starts, before PencilCAD can show anything (an
 old Intel Vulkan driver, `igvk64.dll`, did). Windows' Event Viewer names the driver under
 *Windows Logs › Application* ("Faulting module name").
 
-SolidCraft lets wgpu, its graphics library, choose the graphics card. On Windows it starts
+PencilCAD lets wgpu, its graphics library, choose the graphics card. On Windows it starts
 Direct3D 12 alone, as Firefox does with the same library, so the Vulkan and OpenGL drivers are
 not loaded unless you choose them; on macOS it uses Metal, on Linux Vulkan, then OpenGL.
 Choosing the API in **Preferences > Graphics > Graphics API**, or setting `WGPU_BACKEND`,
 starts only that one.
 
-If the window can't open, SolidCraft starts once more on the software renderer, which doesn't
+If the window can't open, PencilCAD starts once more on the software renderer, which doesn't
 depend on the graphics driver. After a launch that failed to come up or lost its graphics device,
 the next one starts in safe graphics mode on the software renderer.
 
@@ -247,7 +247,7 @@ The page shows the current API separately from the saved choice. **Automatic** i
 Direct3D 12 on Windows. **Vulkan** enables GPU path tracing when the graphics device
 supports it. **Direct3D 12** and **OpenGL** remain available for compatibility.
 
-Use **Restart now** to apply the saved choice. SolidCraft asks about unsaved designs
+Use **Restart now** to apply the saved choice. PencilCAD asks about unsaved designs
 before it closes and reopens saved designs after restarting. Canceling that save prompt
 keeps the app open; the selected API remains saved for the next start. Canceling
 Preferences restores the setting from when the dialog opened.
@@ -265,7 +265,7 @@ Preferences does not require commands, environment variables or editing settings
 
 ## GPU path tracing is unavailable in a Direct3D 12 session
 
-On Windows, GPU path tracing needs a Vulkan session. SolidCraft does not load Vulkan
+On Windows, GPU path tracing needs a Vulkan session. PencilCAD does not load Vulkan
 behind a Direct3D 12 window, because initializing another installed driver can crash
 the process.
 
@@ -278,33 +278,33 @@ A successful Vulkan window does not guarantee that every GPU supports the path t
 If shader setup or a device capability still fails, Render reports that reason.
 The API switch does not reduce shader compiler memory use.
 
-With OpenGL on Windows, SolidCraft presents the OpenGL surface inside a borderless child window
+With OpenGL on Windows, PencilCAD presents the OpenGL surface inside a borderless child window
 so the application bar stays the window's title bar without older Intel drivers shifting the
 picture down by a system title bar's height. If the eframe runner is used
 (`SOLIDCRAFT_WINDOW_RUNNER=eframe`) or the child surface cannot be created, the window falls back
-to the Windows title bar above SolidCraft's application bar.
+to the Windows title bar above PencilCAD's application bar.
 
-## SolidCraft restarted, saying the graphics device was reset
+## PencilCAD restarted, saying the graphics device was reset
 
 When the graphics driver stops responding, the system resets it (on Windows, "Display driver
-stopped responding and has recovered"), and the graphics device SolidCraft draws with is gone
+stopped responding and has recovered"), and the graphics device PencilCAD draws with is gone
 for good: the window can't draw anything more. On Linux that is when the driver reports the
 device lost (Vulkan's `VK_ERROR_DEVICE_LOST`), as after a GPU reset or, with some drivers, after
-waking from sleep. SolidCraft then closes, writes the unsaved changes of every open design for
+waking from sleep. PencilCAD then closes, writes the unsaved changes of every open design for
 recovery, and starts again; the new window says what happened, with what the graphics driver
 reported, and offers the changes back. A design whose changes couldn't be written (no recovery
 folder, or the write failed) is named there instead. The old window
-closes on its own; SolidCraft doesn't wait for the driver to release it. If the device is reset
+closes on its own; PencilCAD doesn't wait for the driver to release it. If the device is reset
 again within ten minutes of that restart, the next start uses software rendering, which doesn't
 depend on the graphics driver. Updating the graphics driver from the GPU maker usually stops the
 resets. Laptops that lose the device on waking from sleep (often with an NVIDIA GPU that doesn't
-drive the screen) can keep SolidCraft on the integrated GPU instead: Preferences › Graphics.
+drive the screen) can keep PencilCAD on the integrated GPU instead: Preferences › Graphics.
 
-## SolidCraft closed while the GPU path tracer was being set up
+## PencilCAD closed while the GPU path tracer was being set up
 
 Choosing **GPU path tracing** in the Render workspace first has the graphics driver compile the
 path tracer, which can take minutes. A few drivers crash while compiling it, and the crash takes
-SolidCraft with it; nothing inside SolidCraft can catch a crash inside the driver. SolidCraft
+PencilCAD with it; nothing inside PencilCAD can catch a crash inside the driver. PencilCAD
 remembers that setup (`gpu-path-setup.json` in the settings folder) and doesn't run it again by
 itself on that graphics adapter and driver: the Render workspace says what happened and offers
 **Try again**. CPU ray tracing still works. A driver update also tries the setup again, and so
@@ -312,8 +312,8 @@ does deleting that file.
 
 ## A design saved by 0.10 won't open in an older version
 
-Designs saved by a newer SolidCraft use a newer file format. Older versions may refuse them with
-"this design was saved by a newer SolidCraft" and don't change the file: open them with the current
+Designs saved by a newer PencilCAD use a newer file format. Older versions may refuse them with
+"this design was saved by a newer PencilCAD" and don't change the file: open them with the current
 version. Recent versions open them with a notice, and a feature they can't read shows an error
 on the timeline; update to build it.
 
@@ -321,8 +321,8 @@ on the timeline; update to build it.
 
 If saving into *Documents* (or *Pictures*, *Desktop* and other protected folders) fails with a
 "File not found" message from the Windows save dialog and nothing is saved, Windows Security's
-*Controlled folder access* is probably blocking SolidCraft. Windows usually also shows an
+*Controlled folder access* is probably blocking PencilCAD. Windows usually also shows an
 "Unauthorized changes blocked" notification. Either save to a folder that isn't protected, or
-allow SolidCraft: *Windows Security › Virus & threat protection › Ransomware protection ›
+allow PencilCAD: *Windows Security › Virus & threat protection › Ransomware protection ›
 Controlled folder access › Allow an app through Controlled folder access*, then add
 `solidcraft.exe`.

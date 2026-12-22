@@ -203,7 +203,7 @@ fn clip(text: &str) -> String {
 }
 
 fn info_key(key: &str) -> String {
-    let mut out = String::from("SolidCraft");
+    let mut out = String::from("PencilCAD");
     for word in key.split('-') {
         let mut chars = word.chars();
         if let Some(first) = chars.next() {

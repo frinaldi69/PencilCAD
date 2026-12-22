@@ -259,7 +259,7 @@ the real gate.
   `ui_version != UI_VERSION`; that becomes "newer than the host", so v1 panels keep drawing.
 - **An older host never refuses a plugin for its version.** A plugin built for a newer version
   installs and loads. Each part of a tree the host doesn't know is drawn as the "needs a newer
-  SolidCraft" placeholder, with `ui.unknown-control` (naming the plugin's and the host's versions)
+  PencilCAD" placeholder, with `ui.unknown-control` (naming the plugin's and the host's versions)
   in the log; the rest of the panel works. A host can't know which version brought a control it has
   never seen, so it reports the two numbers, not a guess.
 - **A tree that claims a version the host has, yet names something unknown** (a typo, or a

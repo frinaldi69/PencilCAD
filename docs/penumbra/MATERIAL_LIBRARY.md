@@ -1,6 +1,6 @@
 # CAD material library: experimental batch workflow
 
-This is one native, runnable block for five editable starter finishes. It applies all assignments to a copy of the input design, stores one named setup, and writes a new self-contained SolidCraft container. The experimental renderer opens that container without any external texture dependency. It does not activate Penumbra in the shipping UI.
+This is one native, runnable block for five editable starter finishes. It applies all assignments to a copy of the input design, stores one named setup, and writes a new self-contained PencilCAD container. The experimental renderer opens that container without any external texture dependency. It does not activate Penumbra in the shipping UI.
 
 | Profile ID | What the batch authors | Specific limits |
 |---|---|---|
@@ -27,6 +27,6 @@ The example writes one scene containing all five finishes, a second wood coupon 
 cargo run -p solidcraft-gpu --example penumbra_material_library -- apply INPUT.sc plan.json ./finish-assets NEW_OUTPUT.sc
 ```
 
-The demo produces a complete reference `material-plan.json`. Its target IDs belong to the demonstration only. For a different design, use SolidCraft’s `render.scene` inventory to populate each exact body `name` and `stable_target`. Set the intended `kind`; only FDM and wood take a `frame` with `origin`, `u` and `v` in scene millimeters. The FDM U span must cover four physical layer periods (0.80 mm at 0.20 mm pitch). The wood frame spans one tile and controls the grain direction. A `pigment` override is optional for the scalar finishes and rejected for wood because its base-color map is authoritative.
+The demo produces a complete reference `material-plan.json`. Its target IDs belong to the demonstration only. For a different design, use PencilCAD’s `render.scene` inventory to populate each exact body `name` and `stable_target`. Set the intended `kind`; only FDM and wood take a `frame` with `origin`, `u` and `v` in scene millimeters. The FDM U span must cover four physical layer periods (0.80 mm at 0.20 mm pitch). The wood frame spans one tile and controls the grain direction. A `pigment` override is optional for the scalar finishes and rejected for wood because its base-color map is authoritative.
 
 The tool refuses stale targets, duplicate assignments, incompatible overrides, optical/per-face replacements, altered asset digests, and existing destination files. It does not overwrite the source project. It checks untouched bodies and visible geometry before export. Continue to treat this as a qualification path until the same behavior is exercised from the application’s renderer selector and on representative production designs.

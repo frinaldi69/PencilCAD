@@ -1372,13 +1372,13 @@ fn minimum_host_version_is_checked_before_fields_capabilities_and_legacy_api() {
     ] {
         let mut future = value.clone();
         change(&mut future);
-        let refusal = parse_manifest_for_version(future.to_string().as_bytes(), "sample", "SolidCraft", "2.0.9").unwrap_err();
+        let refusal = parse_manifest_for_version(future.to_string().as_bytes(), "sample", "PencilCAD", "2.0.9").unwrap_err();
         assert!(matches!(&refusal, HostError::InvalidManifest { field, .. } if field == "min_host_version"));
         let message = refusal.to_string();
-        assert!(message.contains("SolidCraft 2.1.0") && message.contains("SolidCraft is 2.0.9"), "{message}");
+        assert!(message.contains("PencilCAD 2.1.0") && message.contains("PencilCAD is 2.0.9"), "{message}");
         assert!(!message.contains("future_field") && !message.contains("future@") && !message.contains("future:plugin"), "{message}");
     }
-    assert!(parse_manifest_for_version(value.to_string().as_bytes(), "sample", "SolidCraft", "2.1.0").is_ok());
+    assert!(parse_manifest_for_version(value.to_string().as_bytes(), "sample", "PencilCAD", "2.1.0").is_ok());
     value["min_host_version"] = json!(env!("CARGO_PKG_VERSION"));
     assert!(parse(&value).is_ok(), "the default parser uses the crate's host version");
 }
@@ -1400,7 +1400,7 @@ fn minimum_host_versions_use_semantic_version_precedence() {
     ] {
         let mut value = manifest();
         value["min_host_version"] = json!(minimum);
-        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "SolidCraft", current);
+        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "PencilCAD", current);
         assert_eq!(parsed.is_ok(), supported, "minimum {minimum}, current {current}: {parsed:?}");
         if supported {
             assert_eq!(parsed.unwrap().min_host_version.as_deref(), Some(minimum));
@@ -1431,7 +1431,7 @@ fn minimum_host_version_requires_a_complete_semantic_version_string() {
         let mut value = manifest();
         value["min_host_version"] = minimum.clone();
         value["unknown_field"] = json!(true);
-        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "SolidCraft", "2.0.0");
+        let parsed = parse_manifest_for_version(value.to_string().as_bytes(), "sample", "PencilCAD", "2.0.0");
         assert!(matches!(parsed, Err(HostError::InvalidManifest { field, .. }) if field == "min_host_version"), "{minimum}");
     }
 }

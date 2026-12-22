@@ -12,7 +12,7 @@
     "report.kernel_case_cancel": "Cancelar",
     "report.kernel_case_elsewhere": "Vuelve a {name} para incluir su caso del kernel.",
     "report.kernel_case_none": "Este fallo no es del kernel de geometría (o la operación se construye ahora), así que no hay caso del kernel que incluir.",
-    "report.kernel_case_note": "Solo las formas que tomó la operación que falla, no todo tu diseño, para poder reproducir el fallo solo en el kernel de geometría. Se envía de forma privada al equipo de SolidCraft con tu informe.",
+    "report.kernel_case_note": "Solo las formas que tomó la operación que falla, no todo tu diseño, para poder reproducir el fallo solo en el kernel de geometría. Se envía de forma privada al equipo de PencilCAD con tu informe.",
     "ui.drawing_centre_line_tool.circle": "{count} agujeros: un círculo de paso que pasa por ellos.",
     "ui.drawing_centre_line_tool.holes": "{count} agujeros",
     "ui.drawing_centre_line_tool.line": "2 agujeros: una marca central en cada uno y una línea central entre ellos.",

@@ -166,7 +166,7 @@ pub fn run(
     surface_host: Option<std::sync::Arc<dyn solidcraft_window_gpu::SurfaceHost>>,
     kept: &mut Option<Box<crate::App>>,
 ) -> eframe::Result {
-    solidcraft_engine::note!("SolidCraft: the window runs on its own runner (SOLIDCRAFT_{ENV}=eframe runs eframe's)");
+    solidcraft_engine::note!("PencilCAD: the window runs on its own runner (SOLIDCRAFT_{ENV}=eframe runs eframe's)");
     let renderer = eframe::egui_wgpu::RendererOptions {
         msaa_samples: u32::from(options.multisampling.max(1)),
         depth_stencil_format: eframe::egui_wgpu::depth_format_from_bits(options.depth_buffer, options.stencil_buffer),

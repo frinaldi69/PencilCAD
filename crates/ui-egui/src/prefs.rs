@@ -15751,11 +15751,11 @@ mod tests {
 
         let mut app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         app.open_path(&path);
-        assert!(app.stand_up.is_none(), "SolidCraft's own exports already have Z up");
+        assert!(app.stand_up.is_none(), "PencilCAD's own exports already have Z up");
         // Another originating system is offered (asked in the dialog, without looking at how the
         // flat box rests).
         let text = std::fs::read_to_string(&path).unwrap();
-        std::fs::write(&path, text.replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'")).unwrap();
+        std::fs::write(&path, text.replace("'PencilCAD','PencilCAD'", "'PencilCAD','Example CAD'")).unwrap();
         app.preferences.stand_up_unknown = StandUpUnknown::Ask;
         app.open_path(&path);
         let offered = app.stand_up.clone().unwrap_or_default();
@@ -15790,7 +15790,7 @@ mod tests {
         let mut src = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         src.run("solid.box", json!({"length": 10, "width": 40, "height": 5})).unwrap();
         src.run("file.export", json!({"path": path})).unwrap();
-        let text = std::fs::read_to_string(&path).unwrap().replace("'SolidCraft','SolidCraft'", "'SolidCraft','Example CAD'");
+        let text = std::fs::read_to_string(&path).unwrap().replace("'PencilCAD','PencilCAD'", "'PencilCAD','Example CAD'");
         std::fs::write(&path, &text).unwrap();
         let mut app = SolveApp::new(solidcraft_engine::Session::default(), Default::default());
         app.preferences.stand_up_unknown = StandUpUnknown::Ask;
@@ -17166,7 +17166,7 @@ mod settings_search_tests {
         (10, "Slot 7"),
         (11, "Ctrl + modifiers"),
         (11, "Filter commands or keys"),
-        (11, "SolidCraft (default)"),
+        (11, "PencilCAD (default)"),
         (12, "Changes per message"),
         (12, "Speed"),
         (13, "Max plugin fuel"),
@@ -18177,7 +18177,7 @@ mod appearance_kit_tests {
         for key in FIELDS {
             let page = FIELD_PAGES.iter().find(|(field, _)| field == key).map(|(_, page)| *page);
             assert_eq!(page, Some(Some(PAGE_APPEARANCE)), "{key} is a preference of the Appearance page");
-            assert_eq!(saved.get(*key), kit.get(*key), "{key}: the kit's default is SolidCraft's, stored the same way");
+            assert_eq!(saved.get(*key), kit.get(*key), "{key}: the kit's default is PencilCAD's, stored the same way");
         }
         assert!(!saved.as_object().is_some_and(|o| o.contains_key("appearance")), "no nested key: the fields stay at the top level");
     }
@@ -18202,7 +18202,7 @@ mod appearance_kit_tests {
         let p = &app.preferences;
         assert_eq!((p.theme.as_str(), p.theme_night.as_str(), p.ui_font.as_str()), ("system", "gruvbox-dark", "Test Sans"));
         assert_eq!((p.color_vision, p.ui_scale), (ColorVision::Tritan, 1.25));
-        assert!(p.logo_accent && p.viewport_background == Some([1, 2, 3]), "SolidCraft's own settings are kept");
+        assert!(p.logo_accent && p.viewport_background == Some([1, 2, 3]), "PencilCAD's own settings are kept");
     }
 
     /// One appearance value this version cannot read costs only that value: the other appearance
@@ -18226,7 +18226,7 @@ mod appearance_kit_tests {
         assert_eq!((p.theme.as_str(), p.theme_day.as_str(), p.theme_night.as_str()), ("light", "light", "gruvbox-dark"));
         // The retired global accent is folded into the theme's own accent option on load.
         assert_eq!((p.ui_font.as_str(), p.color_vision), ("Test Sans", ColorVision::Deutan));
-        assert!(p.logo_accent, "SolidCraft's own Appearance setting loads");
+        assert!(p.logo_accent, "PencilCAD's own Appearance setting loads");
         assert_eq!(p.default_units, "in", "a preference of another page loads");
     }
 }

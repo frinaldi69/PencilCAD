@@ -12,7 +12,7 @@
     "report.kernel_case_cancel": "Utzi",
     "report.kernel_case_elsewhere": "Itzuli {name} diseinura bere nukleo-kasua sartzeko.",
     "report.kernel_case_none": "Hutsegite hau ez da geometria-nukleoarena (edo eragiketa orain eraikitzen da), beraz ez dago sartzeko nukleo-kasurik.",
-    "report.kernel_case_note": "Huts egiten duen eragiketak hartu dituen formak soilik, ez zure diseinu osoa, hutsegitea geometria-nukleoan bakarrik errepikatu ahal izateko. SolidCraft taldeari bidaltzen zaio pribatuki zure txostenarekin.",
+    "report.kernel_case_note": "Huts egiten duen eragiketak hartu dituen formak soilik, ez zure diseinu osoa, hutsegitea geometria-nukleoan bakarrik errepikatu ahal izateko. PencilCAD taldeari bidaltzen zaio pribatuki zure txostenarekin.",
     "ui.drawing_centre_line_tool.circle": "{count} zulo: haietatik igarotzen den zirkulu primitibo bat.",
     "ui.drawing_centre_line_tool.holes": "{count} zulo",
     "ui.drawing_centre_line_tool.line": "2 zulo: zentro-marka bat bakoitzean eta erdiko lerro bat haien artean.",

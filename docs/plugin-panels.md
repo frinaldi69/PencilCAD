@@ -1,12 +1,12 @@
 # Plugin shaders: panels (`shaders@0.2`)
 
 A plugin can draw the background of the app's see-through panels: frosted glass, a lens at the
-rim, a tinted sheet. It ships one small WGSL function as text. SolidCraft checks the shader when the
+rim, a tinted sheet. It ships one small WGSL function as text. PencilCAD checks the shader when the
 plugin is installed and again when it is drawn, wraps it in its own entry points and bindings, caps
 how long any pixel may loop, and compiles it for the graphics card. If anything fails, the panels
 keep the app's plain blur and the status bar says why.
 
-SolidCraft draws no glass of its own, and a theme file's `glass` key is not read. A glass look is a
+PencilCAD draws no glass of its own, and a theme file's `glass` key is not read. A glass look is a
 plugin that uses this hook.
 
 A panel shader needs no WebAssembly component and runs no code on the CPU. It works the same way
@@ -207,7 +207,7 @@ restarts. Nothing is drawn halfway.
 
 - `plugin.install {"path": "frost.zip", "dry_run": true}` checks the package and compiles the
   shader without installing it; a refusal names the line.
-- A test copy of SolidCraft started with `SOLIDCRAFT_SETTINGS_DIR` and `SOLIDCRAFT_RECOVERY_DIR`
+- A test copy of PencilCAD started with `SOLIDCRAFT_SETTINGS_DIR` and `SOLIDCRAFT_RECOVERY_DIR`
   set to scratch folders tries a panel shader without touching your own preferences.
 - `naga` or `wgsl-analyzer` catch most mistakes before you zip, if you paste the declarations from
   [`crates/craft-plugin/src/shader.rs`](../crates/craft-plugin/src/shader.rs) (`PANEL_PRELUDE`)
@@ -216,4 +216,4 @@ restarts. Nothing is drawn halfway.
 ## Versions
 
 `shaders@0.2` is a superset of `shaders@0.1`: backgrounds work the same under it, and 0.1
-plugins keep working unchanged. While it is 0.x, a later minor version may change it, and SolidCraft then asks you to update the plugin rather than drawing it wrongly.
+plugins keep working unchanged. While it is 0.x, a later minor version may change it, and PencilCAD then asks you to update the plugin rather than drawing it wrongly.

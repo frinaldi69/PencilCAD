@@ -140,7 +140,7 @@ form tools screwed along shafts (threads, worms), then generating gears. brep-be
 stage:
 
 brep-bench (bmander/brep-bench, `cases/swept/`, 98 cases at 9ea87614) has 57 swept cases that
-SolidCraft's runner does not pass (54 refused on the 11-28 board, one built but unmeasured, two
+PencilCAD's runner does not pass (54 refused on the 11-28 board, one built but unmeasured, two
 newer). By what they need:
 
 | Group | Cases | Needs |

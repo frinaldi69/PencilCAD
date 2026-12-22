@@ -462,14 +462,14 @@ fn either_reader_names_the_program_and_its_up_axis() {
     run(&mut source, "solid.box", json!({"length": 10, "width": 40, "height": 5}));
     run(&mut source, "file.export", json!({"path": step.to_string_lossy()}));
     let text = std::fs::read_to_string(&step).unwrap();
-    let (named, described) = ("'SolidCraft','SolidCraft'", "FILE_DESCRIPTION((");
+    let (named, described) = ("'PencilCAD','PencilCAD'", "FILE_DESCRIPTION((");
     assert!(text.contains(named) && text.contains(described), "{text}");
     let iges = String::from_utf8(two_boxes_iges()).unwrap();
-    let native = "10HSolidCraft,19H";
+    let native = "9HPencilCAD,19H";
     assert!(iges.contains(native), "{iges}");
     let mut files = Vec::new();
     for (preprocessor, system, description, want) in [
-        ("SolidCraft", "SolidCraft", "", ("SolidCraft", Some(("z", "SolidCraft")))),
+        ("PencilCAD", "PencilCAD", "", ("PencilCAD", Some(("z", "PencilCAD")))),
         ("SwSTEP 2.0", "SolidWorks 2021", "", ("SolidWorks 2021", Some(("y", "SolidWorks")))),
         ("Example CAD", "Example CAD", "SolidWorks export", ("Example CAD", Some(("y", "SolidWorks")))),
         ("Example CAD", "Example CAD", "", ("Example CAD", None)),
@@ -479,7 +479,7 @@ fn either_reader_names_the_program_and_its_up_axis() {
         files.push(("step", header, want));
     }
     for (system, want) in [
-        ("SolidCraft", ("SolidCraft", Some(("z", "SolidCraft")))),
+        ("PencilCAD", ("PencilCAD", Some(("z", "PencilCAD")))),
         ("SolidWorks", ("SolidWorks", Some(("y", "SolidWorks")))),
         ("ExampleCAD", ("ExampleCAD", None)),
     ] {

@@ -24,7 +24,7 @@ pub const APP_BAR: Page = Page {
     what: "The bar across the top of the window: the mark and name, Home, File, the file actions, search, help, settings and Report a bug. The app describes it each frame and runs the actions it returns.",
     usage: r#"
 let out = ui_kit::app_bar::show(ui, &ui_kit::app_bar::AppBar {
-    name: "SolidCraft", file: "File", home, actions: vec![save, undo], help, settings, report, /* â€¦ */
+    name: "PencilCAD", file: "File", home, actions: vec![save, undo], help, settings, report, /* â€¦ */
 }, bar_rect, content_rect);
 for action in out.actions { /* BarAction::Home, File { rect }, Button { id }, â€¦ */ }
 "#,
@@ -38,7 +38,7 @@ for action in out.actions { /* BarAction::Home, File { rect }, Button { id }, â€
             items: None,
             quick_ids: &[],
             mark: &|painter, at| solidcraft_look::glyphs::brand_mark(painter, at),
-            name: "SolidCraft",
+            name: "PencilCAD",
             leading: None,
             home: app_bar::BarButton { narrow: false, ..button("home", "home", "Home") },
             file: "File",
@@ -56,7 +56,7 @@ for action in out.actions { /* BarAction::Home, File { rect }, Button { id }, â€
             search: false,
             search_shortcut: None,
             assistant: false,
-            version: Some(app_bar::Version { text: "v0.40", url: "https://docs.solidcraft.io/" }),
+            version: Some(app_bar::Version { text: "v0.40", url: "https://github.com/frinaldi69/PencilCAD/tree/main/docs/book/src" }),
             handles: app_bar::Handles {
                 home: &["gallery:bar:home"],
                 home_rect: &["gallery:bar:home"],

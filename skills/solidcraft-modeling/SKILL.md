@@ -1,9 +1,9 @@
 ---
 name: solidcraft-modeling
-description: Use when building a new part, enclosure, bracket, plate, flange or any other 3D solid in SolidCraft through its MCP server (tools such as find_commands, call_command, batch, measure, screenshot), or when a SolidCraft session is using many tool calls or tokens.
+description: Use when building a new part, enclosure, bracket, plate, flange or any other 3D solid in PencilCAD through its MCP server (tools such as find_commands, call_command, batch, measure, screenshot), or when a PencilCAD session is using many tool calls or tokens.
 ---
 
-# SolidCraft modeling
+# PencilCAD modeling
 
 ## Overview
 Work the part out as numbers first. Then build it and check each stage against values you computed yourself. Pick the tool by the work: **`run_script`** (one TypeScript program, see "Code mode" below) when the part has loops, a pattern of computed positions (bolt circles, fin or rib arrays, grids), or many features or parts in one go; **`batch`** for a short fixed list of steps and quick edits; `call_command` for one change. A clean build takes 3-4 build batches, about 10-13 calls with the checks. Command shapes, plane axes, ids, reply sizes and known traps are in `reference.md` next to this file, so you do not need to explore the command catalog.
@@ -25,17 +25,17 @@ with sc.session() as d:
     print(d.changes())  # + Plate: vol 18596.8142  bbox [0, 0, 0]..[60, 40, 8]  faces 12
 ```
 
-It runs SolidCraft's CLI: an installed SolidCraft app (`SolidCraft --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer; without one it downloads its own version's CLI once. `sc.find("fillet")` lists command ids with their parameters. More: [docs/python-api.md](https://github.com/tangency-labs/solidcraft/blob/main/docs/python-api.md).
+It runs PencilCAD's CLI: an installed PencilCAD app (`PencilCAD --cli`) or `solidcraft-cli` on `PATH`, the same minor version or newer; without one it downloads its own version's CLI once. `sc.find("fillet")` lists command ids with their parameters. More: [docs/python-api.md](https://github.com/frinaldi69/PencilCAD/blob/main/docs/python-api.md).
 
 ## Code mode: one script over MCP
 With only the MCP tools, a part with many steps, computed positions or loops goes in one `run_script` call, not a `batch` you write out by hand: a loop of 12 holes or 9 fins is three lines, each step is checked as it runs, and a wrong step stops the run before anything is built on it. It is a TypeScript program whose commands are functions (`solid.box({...})`), with an expectation on any step (`{expect: {bodies: 1, volume_mm3: ...}}`) and `check(ok, "what")` for your own numbers. The run stops at the first wrong step, names its line, and puts the design back. `dry_run: true` tries a change without keeping it. Guide and tested examples: `skill_reference {"skill":"solidcraft-modeling","file":"code-mode.md"}`.
 
 ## Before the first call
-1. In SolidCraft's own chat or any MCP client, call `skill_reference {"skill":"solidcraft-modeling"}`. From a shell with no MCP session, run `solidcraft-cli skill solidcraft-modeling reference.md` and read its "Command scripts" section. Elsewhere, read `reference.md`.
+1. In PencilCAD's own chat or any MCP client, call `skill_reference {"skill":"solidcraft-modeling"}`. From a shell with no MCP session, run `solidcraft-cli skill solidcraft-modeling reference.md` and read its "Command scripts" section. Elsewhere, read `reference.md`.
 2. Run `inspect_design {"measure":false,"sketches":false}`, even when you think the session is empty.
-   - The SolidCraft server's instructions end with `Backend: connected to the SolidCraft app` when it drives the user's open app, and with `Backend: headless` otherwise.
+   - The PencilCAD server's instructions end with `Backend: connected to the PencilCAD app` when it drives the user's open app, and with `Backend: headless` otherwise.
    - If the design has timeline features, ask before calling `file.new` or `doc.open`, because both discard unsaved work. You can also build into the open design.
-3. The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it. It is a text block at the end of a reply (`[Selected in SolidCraft right now: ...]`), left out when nothing is selected; faces and edges come with the names and indices the tools take.
+3. The user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it. It is a text block at the end of a reply (`[Selected in PencilCAD right now: ...]`), left out when nothing is selected; faces and edges come with the names and indices the tools take.
 4. Write a plan:
    - the parameters
    - the placement: centre the part on the origin so patterns and mirrors can work from the planes

@@ -1,4 +1,4 @@
-# SolidCraft with Nix
+# PencilCAD with Nix
 
 The flake supports `x86_64-linux`, `aarch64-linux` and `aarch64-darwin`. Enable Nix's `nix-command`
 and `flakes` experimental features. The committed `flake.lock` pins nixpkgs and
@@ -10,7 +10,7 @@ floor in `Cargo.toml`.
 Run the current app without installing it:
 
 ```sh
-nix run github:bherbruck/solidcraft#solidcraft -- --sample
+nix run github:frinaldi69/PencilCAD#solidcraft -- --sample
 ```
 
 Inside a checkout, `nix run .` and `nix run .#solidcraft` launch the desktop app.
@@ -21,7 +21,7 @@ older executable already on your shell's `PATH`.
 Build without installing:
 
 ```sh
-nix build github:bherbruck/solidcraft#solidcraft
+nix build github:frinaldi69/PencilCAD#solidcraft
 ./result/bin/solidcraft --version
 ./result/bin/solidcraft --sample
 ```
@@ -31,11 +31,11 @@ The result contains `solidcraft`, `solidcraft-cli` and the deprecated old-name C
 profile installation, run:
 
 ```sh
-nix profile install github:bherbruck/solidcraft#solidcraft
+nix profile install github:frinaldi69/PencilCAD#solidcraft
 solidcraft --sample
 ```
 
-On Linux, this installs the SolidCraft desktop entry, MIME definition and generated icon
+On Linux, this installs the PencilCAD desktop entry, MIME definition and generated icon
 sizes alongside the commands. On macOS the package contains the binaries only; for a bundled
 `SolidCraft.app`, use the release `.dmg`. NixOS/Home Manager can instead put the flake's
 `packages.${system}.solidcraft` in `environment.systemPackages`/`home.packages`.
@@ -50,7 +50,7 @@ Check which executable a plain terminal command would run:
 type -a solidcraft
 readlink -f "$(command -v solidcraft)"
 solidcraft --version
-nix run github:bherbruck/solidcraft#solidcraft -- --version
+nix run github:frinaldi69/PencilCAD#solidcraft -- --version
 ```
 
 An unrelated old executable on `PATH` is not updated by `nix build`.

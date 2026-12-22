@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>SolidCraft Thumbnail</string>
+  <string>PencilCAD Thumbnail</string>
   <key>CFBundleName</key>
-  <string>SolidCraft Thumbnail</string>
+  <string>PencilCAD Thumbnail</string>
   <key>CFBundleExecutable</key>
   <string>solidcraft-thumbnail-extension</string>
   <key>CFBundleIdentifier</key>

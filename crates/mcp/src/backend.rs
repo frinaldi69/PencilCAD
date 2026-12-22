@@ -201,7 +201,7 @@ pub use remote::{Auto, Remote};
 
 /// How a tool error starts when no app listens at the bridged address. The agent reads it, and
 /// `batch` uses it to tell "never sent" from "sent, reply lost".
-pub(crate) const NOT_RUNNING: &str = "no SolidCraft app is listening at";
+pub(crate) const NOT_RUNNING: &str = "no PencilCAD app is listening at";
 
 pub(crate) const BODY_LABELS_NOT_ADVERTISED: &str = "screenshot: the connected app does not advertise body labels; update it and try again";
 
@@ -432,7 +432,7 @@ impl Headless {
                 _ => false,
             };
             if !matches_self {
-                return Err("targeting another design via `document` requires the SolidCraft desktop app with open tabs".into());
+                return Err("targeting another design via `document` requires the PencilCAD desktop app with open tabs".into());
             }
         }
         let own = self.session.param_check;
@@ -460,7 +460,7 @@ impl Backend for Headless {
         false
     }
     fn describe(&self) -> String {
-        "headless in-process SolidCraft session".into()
+        "headless in-process PencilCAD session".into()
     }
     fn design_path(&self) -> Option<String> {
         self.session.path.clone()

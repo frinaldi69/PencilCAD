@@ -1,6 +1,6 @@
 # solidcraft (Python)
 
-Drive [SolidCraft](https://github.com/tangency-labs/solidcraft) from Python. Every engine command
+Drive [PencilCAD](https://github.com/frinaldi69/PencilCAD) from Python. Every engine command
 and every MCP tool is a typed method, generated from the build, and NumPy, SciPy or pandas values
 can be passed straight in.
 

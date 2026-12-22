@@ -3,24 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>SolidCraft</title>
+  <title>PencilCAD</title>
   <meta name="description" content="Open-source parametric CAD built in Rust. Desktop, browser, and MCP for AI agents.">
   <meta name="robots" content="noindex">
-  <link rel="canonical" href="https://solidcraft.io/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="SolidCraft">
-  <meta property="og:title" content="SolidCraft: try it in your browser">
+  <meta property="og:site_name" content="PencilCAD">
+  <meta property="og:title" content="PencilCAD: try it in your browser">
   <meta property="og:description" content="Open-source parametric CAD built in Rust. Desktop, browser, and MCP for AI agents.">
-  <meta property="og:url" content="https://app.solidcraft.io/">
-  <meta property="og:image" content="https://docs.solidcraft.io/og.png">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="SolidCraft: open-source parametric CAD built in Rust">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SolidCraft: try it in your browser">
-  <meta name="twitter:description" content="Open-source parametric CAD built in Rust. Desktop, browser, and MCP for AI agents.">
-  <meta name="twitter:image" content="https://docs.solidcraft.io/og.png">
-  <meta name="twitter:image:alt" content="SolidCraft: open-source parametric CAD built in Rust">
   <link data-trunk rel="rust" data-bin="solidcraft-web" data-cargo-profile-release="web-release" data-wasm-opt="z" data-weak-refs />
   <!-- The Forms compute worker runs the app's own wasm (src/compute_worker.rs). -->
   <link data-trunk rel="copy-file" href="compute-worker.js" />
@@ -42,7 +31,7 @@
   <link data-trunk rel="copy-file" href="../../assets/fonts/noto-sans-tc/NotoSansTC-Regular.otf" data-target-path="fonts/noto-sans-tc" />
   <link data-trunk rel="copy-file" href="../../assets/fonts/noto-sans-tc/OFL.txt" data-target-path="fonts/noto-sans-tc" />
   <link data-trunk rel="css" href="../../assets/styles/web/loading.css" />
-  <link data-trunk rel="copy-file" href="../../assets/branding/logo/solidcraft-mark.svg" />
+  <link data-trunk rel="copy-file" href="../../assets/branding/logo/pencilcad-mark.svg" />
   <!-- Installable as an app (manifest.webmanifest); the icons are the Linux exports of the app mark. -->
   <meta name="theme-color" content="#343840">
   <meta name="color-scheme" content="dark light">
@@ -63,8 +52,8 @@
 <body>
   <canvas id="solidcraft_canvas"></canvas>
   <div id="solidcraft_loading">
-    <img src="solidcraft-mark.svg" alt="SolidCraft" width="160" height="183">
-    <div id="solidcraft_progress" role="progressbar" aria-label="Loading SolidCraft" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+    <img src="pencilcad-mark.svg" alt="PencilCAD" width="160" height="144">
+    <div id="solidcraft_progress" role="progressbar" aria-label="Loading PencilCAD" aria-valuemin="0" aria-valuemax="100"><div></div></div>
     <p id="solidcraft_progress_text" role="status">Loading&hellip;</p>
   </div>
   <script>
@@ -153,7 +142,7 @@
         failed = true;
         bar.hidden = true;
         const why = String(error && error.message ? error.message : error).replace(/\.+$/, "");
-        text.textContent = `SolidCraft failed to start: ${why}. Reload the page to try again.`;
+        text.textContent = `PencilCAD failed to start: ${why}. Reload the page to try again.`;
       };
       addEventListener("error", (e) => fail(e.error || e.message));
       addEventListener("unhandledrejection", (e) => fail(e.reason));

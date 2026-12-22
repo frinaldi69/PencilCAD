@@ -4,14 +4,14 @@
 |---|---|
 | Status | Draft, open for comment |
 | Started | 2026-11-25 |
-| Apps | SolidCraft (the index and the shared client crate are app-agnostic, so other Craft apps can use them) |
+| Apps | PencilCAD (the index and the shared client crate are app-agnostic, so other Craft apps can use them) |
 | Discussion | [#22331](https://github.com/tangency-labs/solidcraft/issues/22331) |
 | Extends | [RFC 0002](0002-plugins.md) (plugins; this RFC is its phase 6, "curated, signed index") |
 | Related | [RFC 0015](0015-plugin-ui-workspaces.md) (plugin UI), [#20425](https://github.com/tangency-labs/solidcraft/pull/20425) (`min_host_version` and `optional_capabilities`), [#5586](https://github.com/tangency-labs/solidcraft/pull/5586) (install from a GitHub link), [#7558](https://github.com/tangency-labs/solidcraft/issues/7558) (extras and accessory packs: what users want), [RFC 0018 / #22338](https://github.com/tangency-labs/solidcraft/pull/22338) (Send to App; the same `solidcraft://` link handler) |
 
-The **Workshop** is a community site for sharing SolidCraft models and plugins at <https://workshop.solidcraft.io>: an image grid with 3D previews. People publish there. The site is the index the app reads, and the review and the trust tiers live there. The index and its signing are ours (`tangency-labs`). The app's Workshop browser is a client of the site, and so is the "Open in SolidCraft" button on every model and plugin page. Custom is the "not in the Workshop" banner for a repository the user adds by hand in the app.
+The **Workshop** is a community site for sharing PencilCAD models and plugins at <https://workshop.pencilcad.invalid>: an image grid with 3D previews. People publish there. The site is the index the app reads, and the review and the trust tiers live there. The index and its signing are ours (`tangency-labs`). The app's Workshop browser is a client of the site, and so is the "Open in PencilCAD" button on every model and plugin page. Custom is the "not in the Workshop" banner for a repository the user adds by hand in the app.
 
-People should be able to find a plugin, a part generator, a theme or a model on the Workshop, read who made it and what it may do, and open it in SolidCraft in a few clicks, without us shipping every one of them and without us pretending to have vetted code we have not. This RFC says how, with three trust badges (Official, Community and Unverified) and a Custom banner for user-added repositories, on top of the sandbox, permissions and approval screen RFC 0002 already built. The site comes first. The in-app side has no rush until the site exists, and the phases say so (section 14).
+People should be able to find a plugin, a part generator, a theme or a model on the Workshop, read who made it and what it may do, and open it in PencilCAD in a few clicks, without us shipping every one of them and without us pretending to have vetted code we have not. This RFC says how, with three trust badges (Official, Community and Unverified) and a Custom banner for user-added repositories, on top of the sandbox, permissions and approval screen RFC 0002 already built. The site comes first. The in-app side has no rush until the site exists, and the phases say so (section 14).
 
 Today there is a plugin runtime, an install flow from a `.zip`, a "Update to x.y.z" check against a plugin's own GitHub releases, and Preferences > Plugins to enable, disable and remove. There is no place to discover anything, no signing, no list of who is trusted, and no way to pull a bad plugin back.
 
@@ -27,33 +27,33 @@ These are proposed here and are open for comment until the RFC is accepted.
 3a. **Models are not a fourth kind.** A model is a design: it is opened, not installed, and runs no code. The site has a separate publish and download flow for models, beside the three installable kinds (section 2.4).
 4. **Plugin, generator and theme packages stay on GitHub Releases** in the author's own repository, as RFC 0002 section 5 already prefers. The Workshop points at them and pins their hashes. The site hosts listing pages, pictures, the signed index and model files; it does not host packages in v1.
 5. **Everything needs the existing approval.** Nothing runs before the user approves the exact manifest and component (`package_hash`). A Workshop install never auto-approves, and a package whose manifest or component changed asks again (section 6). Other files are pinned by the archive hash (section 6).
-6. **Versions follow what #20425 built.** The index shows, and the installer picks, the newest release whose `min_host_version` and required capabilities this SolidCraft meets (section 5).
+6. **Versions follow what #20425 built.** The index shows, and the installer picks, the newest release whose `min_host_version` and required capabilities this PencilCAD meets (section 5).
 7. **Delisting and revocation are different.** Delisting hides an item from browse. Revocation switches an installed package off (section 9.1).
 8. **Offline is the normal case.** An installed package works with no network. The index is cached. Browsing offline shows the cache with its date (section 10).
 9. **Official, Community and Unverified items follow our clean-room and licence rules** (section 12). Custom items are the user's own risk, and the app says so.
 10. **No new Preferences rows.** Workshop settings live on the Workshop's own page.
-11. **An "Open in SolidCraft" button** on every model and plugin page (and in a repository README) opens the item in the app through one opt-in `solidcraft://` handler, shared with RFC 0018. The app shows the tier, the author and the permissions, and asks before it opens or installs anything. Loading the page installs and downloads nothing (section 13.1).
+11. **An "Open in PencilCAD" button** on every model and plugin page (and in a repository README) opens the item in the app through one opt-in `solidcraft://` handler, shared with RFC 0018. The app shows the tier, the author and the permissions, and asks before it opens or installs anything. Loading the page installs and downloads nothing (section 13.1).
 
 ## 1. Goals and non-goals
 
 **Goals**
-- A community-first website where people share SolidCraft work, with author profiles, likes, comments and "makes" on model and plugin pages, featured, trending and new lists, and categories in the MVP. The in-app Workshop reads the same index.
+- A community-first website where people share PencilCAD work, with author profiles, likes, comments and "makes" on model and plugin pages, featured, trending and new lists, and categories in the MVP. The in-app Workshop reads the same index.
 - Browsing, opening and installing need no account. Browsing needs no cookies. Publishing, liking, commenting and posting a make need a site sign-in with GitHub.
-- Browse, search, install, update and remove community work from inside SolidCraft, on desktop first, after the site exists.
+- Browse, search, install, update and remove community work from inside PencilCAD, on desktop first, after the site exists.
 - Let a person who does not know what a WebAssembly sandbox is tell a reviewed item from an unreviewed one at a glance.
 - Let an author publish on the site by naming their repository (or uploading a model), with automated checks that tell them what to fix.
 - Let an agent do all of it over the command surface, with no dialog (everything is a command).
-- Keep the user's designs opening without the Workshop and without the network (RFC 0002: SolidCraft never refuses to open a file).
+- Keep the user's designs opening without the Workshop and without the network (RFC 0002: PencilCAD never refuses to open a file).
 
 **Non-goals**
 - No payments, licence keys, paid listings or advertising. A free Workshop only.
-- Not a replacement for core features. If many people need something, it belongs in SolidCraft itself.
+- Not a replacement for core features. If many people need something, it belongs in PencilCAD itself.
 - Not hosting packages. The site stores listing pages, pictures, the index and model files, and serves authors' packages from their own GitHub Releases in v1 (the web build is the one question, section 11).
-- No native executables, no separate processes and no containers. A SolidCraft installable is sandboxed WebAssembly or data, and nothing else.
+- No native executables, no separate processes and no containers. A PencilCAD installable is sandboxed WebAssembly or data, and nothing else.
 
 ## 2. The three kinds
 
-SolidCraft starts with three kinds: plugins, generators and themes. Code runs inside the host as sandboxed WebAssembly, with a manifest the host reads before loading it. Themes contain data only. No installable runs as a separate program beside the host:
+PencilCAD starts with three kinds: plugins, generators and themes. Code runs inside the host as sandboxed WebAssembly, with a manifest the host reads before loading it. Themes contain data only. No installable runs as a separate program beside the host:
 
 | Kind | What it is | Runs code | Exists today |
 |---|---|---|---|
@@ -76,7 +76,7 @@ A theme is a package whose manifest has no `runtime` and one or both of two data
 | `themes` | `themes@0.1` (exists) | Colour themes for the theme picker |
 | `shaders` | `shaders@0.2` (exists) | View backgrounds and tints, shown with the theme |
 
-A theme is data: no code, no network, nothing to grant. Its approval screen is short: name, publisher, licence, what it adds, and nothing to grant. A host that predates a section refuses the package with a clear reason ("needs a newer SolidCraft"), because the manifest keeps its strict field set (`deny_unknown_fields`) and an unserved capability is refused before anything is used; the index records each release's required capabilities and `min_host_version`, so the Workshop does not offer such a package to an older host in the first place.
+A theme is data: no code, no network, nothing to grant. Its approval screen is short: name, publisher, licence, what it adds, and nothing to grant. A host that predates a section refuses the package with a clear reason ("needs a newer PencilCAD"), because the manifest keeps its strict field set (`deny_unknown_fields`) and an unserved capability is refused before anything is used; the index records each release's required capabilities and `min_host_version`, so the Workshop does not offer such a package to an older host in the first place.
 
 **Later kinds.** Materials and appearance libraries, drawing and design templates, and standard-size tables for the profile and fastener commands are not part of this RFC's first phases. Each becomes its own kind, with its own capability (`materials@0.1`, `samples@0.1`, `templates@0.1`, `tables@0.1` are placeholder names) and its own small proposal. A new kind follows the rules a theme follows: it is data, it adds no code, the host checks it against schemas and size caps before use, an older host refuses it with a reason, and the three tiers, the index, the install link (section 13.1) and the commands handle it with one new value of `kind`. The Workshop does not wait on them.
 
@@ -113,20 +113,20 @@ A catalog-only generator, which needs no code because a built-in parametric temp
 Every Workshop page for a generator shows where its numbers come from and how they were verified:
 
 - **Based on:** the vendor document, its edition, URL and the page for each dimension, and which numbers are printed and which were measured from a drawing.
-- **Verified by:** an automatic spec check (N of N dimensions match the datasheet, for every listed code, on SolidCraft version X, with a link to the CI run); an independent named reviewer, not the author, who signed off each dimension against the cited page; and, where the vendor allows it, a match against the vendor's drawing of a reference code.
+- **Verified by:** an automatic spec check (N of N dimensions match the datasheet, for every listed code, on PencilCAD version X, with a link to the CI run); an independent named reviewer, not the author, who signed off each dimension against the cited page; and, where the vendor allows it, a match against the vendor's drawing of a reference code.
 - **Not guaranteed:** everything tagged "appearance, approximate" (grooves, caps, colours), listed by name.
-- **Recipe on the placed part:** `{generator, version, code, sources hash}`, so anyone can see which generator and which datasheet edition made a part, and SolidCraft can warn when a newer verified version exists.
+- **Recipe on the placed part:** `{generator, version, code, sources hash}`, so anyone can see which generator and which datasheet edition made a part, and PencilCAD can warn when a newer verified version exists.
 
 The page shows one badge: **Checked** (the automatic check), **Reviewed** (plus the independent review) or **Drawing-matched** (plus the drawing match). The page's `PROVENANCE` file is generated by CI from the check results and the review record, never edited by hand, so it cannot claim more than was done. Nothing is published below **Checked**.
 
 ### 2.4 Models: a separate publish and download flow
 
 The site also hosts **models**, which are designs people share with pictures, 3D previews and download links. We decide that **a model is not a fourth kind of installable.** The reasons:
-- An installable is installed: it is stored, approved, enabled, updated and removed, and it adds commands, importers, generators or appearance to SolidCraft. A model is opened: it becomes a new unsaved design, and then it is the user's file.
+- An installable is installed: it is stored, approved, enabled, updated and removed, and it adds commands, importers, generators or appearance to PencilCAD. A model is opened: it becomes a new unsaved design, and then it is the user's file.
 - A model runs no code and asks for no permission. The approval screen, `package_hash`, the update check and revocation-by-hash do not apply to it, and putting it through them would only add words to the screen.
 - A model has different parts to its page: pictures, a description, the files, a licence, and the printing and use notes people want from a model site.
 
-So the site has a **publish a design** flow (the publisher uploads a `.sc` file or a STEP file with pictures and a licence) and a **download or open** flow. A model page has **Open in SolidCraft** (section 13.1) and a plain download. A model gets the same three badges where they apply (an Official sample, a Community model whose licence and attribution were checked, an Unverified one that passed the machine checks), the same clean-room and licence rules (section 12), the same reports and delisting, and its file is checked as hostile input like any file the app opens. What the app shows before opening a model: its name, author, tier, licence and size, and it asks before it opens. A model never installs anything and never runs a plugin by being opened.
+So the site has a **publish a design** flow (the publisher uploads a `.sc` file or a STEP file with pictures and a licence) and a **download or open** flow. A model page has **Open in PencilCAD** (section 13.1) and a plain download. A model gets the same three badges where they apply (an Official sample, a Community model whose licence and attribution were checked, an Unverified one that passed the machine checks), the same clean-room and licence rules (section 12), the same reports and delisting, and its file is checked as hostile input like any file the app opens. What the app shows before opening a model: its name, author, tier, licence and size, and it asks before it opens. A model never installs anything and never runs a plugin by being opened.
 
 The built-in samples on Start (under Samples) are models too. The "Get more in the Workshop" row under them opens model pages.
 
@@ -169,13 +169,13 @@ The repository behind the site (`tangency-labs/solidcraft-index`, name to confir
 - `developers.json`: trusted developers.
 - `delisted.json`: items hidden from browse and updates (section 9.1). Records are kept, never dropped, so a delisted item does not fall back to the per-repository update check.
 - `revoked.json`: revocations (section 9.1).
-- A build workflow that validates every file, fetches each item's releases, checks them (section 4.3), and writes one `index.json` plus a detached signature `index.json.sig`, published as a release asset and at `https://workshop.solidcraft.io/index.json` and `index.json.sig`.
+- A build workflow that validates every file, fetches each item's releases, checks them (section 4.3), and writes one `index.json` plus a detached signature `index.json.sig`, published as a release asset and at `https://workshop.pencilcad.invalid/index.json` and `index.json.sig`.
 
-SolidCraft downloads `index.json` and `index.json.sig`, verifies the signature with public keys built into the app (section 7), and reads the verified snapshot. A snapshot has an issue time, a sequence number that only increases, and an expiry. The app refuses an older sequence than it has already seen, so an old snapshot cannot be replayed to hide a revocation.
+PencilCAD downloads `index.json` and `index.json.sig`, verifies the signature with public keys built into the app (section 7), and reads the verified snapshot. A snapshot has an issue time, a sequence number that only increases, and an expiry. The app refuses an older sequence than it has already seen, so an old snapshot cannot be replayed to hide a revocation.
 
 The index is small: id, name, short description, kind, tier, publisher, licence, repository, tags, and per release the version, `min_host_version`, required and optional capabilities, size and hashes. It carries no package bytes and no pictures (a mirror may add `asset_url` and picture hashes, section 10). Pictures are loaded when the user opens an item's page (section 10).
 
-The index schema is generated from Rust types in a shared crate, `craft-workshop` (no SolidCraft dependency, builds for wasm; `cargo xtask layers` forbids otherwise), the way the plugin manifest schema is generated from `craft-plugin`.
+The index schema is generated from Rust types in a shared crate, `craft-workshop` (no PencilCAD dependency, builds for wasm; `cargo xtask layers` forbids otherwise), the way the plugin manifest schema is generated from `craft-plugin`.
 
 ### 4.2 The listing file
 
@@ -197,7 +197,7 @@ The site writes one file per item into the index repository when a publisher sub
 
 - `id` must equal the package manifest's `id`. `repo` is where the releases are. The two must also agree with the package's `updates.github` (RFC 0002 section 5), so a package cannot claim another repository's updates.
 - Everything else (name, version, description, capabilities, permissions, entries, `min_host_version`) is read from the released package by the index build and copied into the snapshot, never typed twice.
-- The listing lives in the index repository, not inside the package, for two reasons: reviewers and the revocation tooling edit it without the author's release, and the installed manifest keeps its current strict field set (`deny_unknown_fields`) so SolidCraft before this RFC still loads the package. The inert `extensions` map in the manifest can carry optional extra metadata, such as a long description file name, that the host ignores.
+- The listing lives in the index repository, not inside the package, for two reasons: reviewers and the revocation tooling edit it without the author's release, and the installed manifest keeps its current strict field set (`deny_unknown_fields`) so PencilCAD before this RFC still loads the package. The inert `extensions` map in the manifest can carry optional extra metadata, such as a long description file name, that the host ignores.
 - A listing for a theme names its sections in the build output, not the listing. The listing's `kind` is `plugin`, `generator` or `theme`.
 
 ### 4.3 What the index build checks
@@ -219,11 +219,11 @@ Every release the build sees is re-checked on every run, so a release whose dige
 
 **Per kind, what the host reads.** The installed package's manifest is the one in `crates/craft-plugin`: `id`, `name`, `version`, `min_host_version`, `description`, `capabilities`, `optional_capabilities`, `runtime`, `shaders`, `themes`, `updates` and the inert `extensions`. A plugin fills `runtime`; a theme fills only its data sections; a generator fills `runtime` and `generators`. The listing (section 4.2) adds the Workshop-only facts. Nothing in the listing can widen what the package may do.
 
-**`min_host_version`.** A complete semantic version, the oldest SolidCraft the package supports. The host already refuses a package that needs a newer SolidCraft, with that reason, before publishing it. The index build records it for every release.
+**`min_host_version`.** A complete semantic version, the oldest PencilCAD the package supports. The host already refuses a package that needs a newer PencilCAD, with that reason, before publishing it. The index build records it for every release.
 
 **`capabilities` and `optional_capabilities`.** Required capabilities must be served by this host, or the package is refused before any code runs. Optional ones are granted when supported and the plugin must provide a fallback. The index records both lists for every release, as `name@major.minor`.
 
-**Choosing the version.** For an item with several releases, the Workshop offers the newest release that this SolidCraft can run: `min_host_version` is not newer than the host, every required capability is served, and the release is not revoked. If the newest release needs a newer SolidCraft, the item page says so ("version 2.1 needs SolidCraft 0.54; version 2.0 is offered"). The installer re-checks on download and never trusts the index's reading of compatibility, because the host's own check is the authoritative one.
+**Choosing the version.** For an item with several releases, the Workshop offers the newest release that this PencilCAD can run: `min_host_version` is not newer than the host, every required capability is served, and the release is not revoked. If the newest release needs a newer PencilCAD, the item page says so ("version 2.1 needs PencilCAD 0.54; version 2.0 is offered"). The installer re-checks on download and never trusts the index's reading of compatibility, because the host's own check is the authoritative one.
 
 **Version rules.** Package versions are strict `major.minor.patch`, as the update check already requires. A pre-release is never offered unless the user turns on "show pre-releases" for that one item. A listed version cannot be reused with different contents: the index pins the hash of each version, and a hash mismatch is a revocation reason, not an update.
 
@@ -257,7 +257,7 @@ The approval screen's wording is plain: what the item can do, in the words the s
 
 Three separate things need to be true: the index is ours, the package is the one the index described, and the package is what the author built from the source they showed us.
 
-1. **The index is signed.** `index.json` has a detached signature with a project key (ed25519, with a permissively licensed Rust implementation, which the new dependency's PR names as the ground rules ask). The public keys are compiled into SolidCraft, with room for more than one so a key can be rotated: a new key is added to the app, the old one retired after a release cycle. The signing key is kept offline and used by the release process, not by the index repository's workflow, which uploads the unsigned file for a maintainer to sign. A signature that does not verify means the app uses its last good snapshot and says so. **An organization's own index.** An organization that mirrors the index signs its modified snapshot (with its mirror URLs and hashes added) with its own ed25519 key, and its policy sets `index_url` and lists that public key as the trusted key. In that mirror mode the app trusts only the organization's key, not ours, and the organization decides what is in the snapshot. The organization may re-sign our entries unchanged or drop some. The sequence number and expiry rules apply to the organization's snapshots the same way.
+1. **The index is signed.** `index.json` has a detached signature with a project key (ed25519, with a permissively licensed Rust implementation, which the new dependency's PR names as the ground rules ask). The public keys are compiled into PencilCAD, with room for more than one so a key can be rotated: a new key is added to the app, the old one retired after a release cycle. The signing key is kept offline and used by the release process, not by the index repository's workflow, which uploads the unsigned file for a maintainer to sign. A signature that does not verify means the app uses its last good snapshot and says so. **An organization's own index.** An organization that mirrors the index signs its modified snapshot (with its mirror URLs and hashes added) with its own ed25519 key, and its policy sets `index_url` and lists that public key as the trusted key. In that mirror mode the app trusts only the organization's key, not ours, and the organization decides what is in the snapshot. The organization may re-sign our entries unchanged or drop some. The sequence number and expiry rules apply to the organization's snapshots the same way.
 2. **The package matches the index.** The index pins the `archive` sha256 of every offered release, and the `package_hash` the reviewed manifest and component give. The download is checked against the hash GitHub lists for the asset and against the pin; both must match. In mirror mode (section 10) the GitHub digest is not consulted, because the app makes no request to GitHub; the pinned hash in the organization-signed index is the check. For Custom there is no pin, so GitHub's digest over TLS is the only check, which is the check the update flow already makes.
 3. **The package was built from the source.** Community requires that the release asset is built by public CI from the tagged commit, and records the repository, commit and workflow in a build attestation published with the release (GitHub's artifact attestations or an equivalent signed statement). The review reads the workflow. Verifying attestations inside the app is not in v1 (it needs a verifier we would have to trust and ship); v1 records them in the index, shows them on the item page, and checks them in the index build and in review. Verifying them in the app is a later phase.
 4. **Source must be public and reproducible enough to read.** Community plugins are open source (RFC 0002 section 5 already says so). A component with no public source is not eligible.
@@ -325,7 +325,7 @@ We remove content that breaks the site rules and restrict accounts that repeated
 
 The browser has no plugins folder, and RFC 0002 leaves plugin hosting in the web build to its phase 5. The Workshop follows it, in three steps:
 
-1. **Browse only.** The snapshot is a static file; the index build publishes it with permissive CORS headers at `workshop.solidcraft.io`, so the web build can read it, verify the signature (the verifier is plain Rust and builds for wasm) and show items. Install is replaced by "Open in the desktop app" and by a link to the item's repository.
+1. **Browse only.** The snapshot is a static file; the index build publishes it with permissive CORS headers at `workshop.pencilcad.invalid`, so the web build can read it, verify the signature (the verifier is plain Rust and builds for wasm) and show items. Install is replaced by "Open in the desktop app" and by a link to the item's repository.
 2. **Themes.** A theme is data, as later kinds will be. It can be stored in the browser's own storage and used. GitHub's release downloads do not allow cross-origin reads from a page, so themes for the web are mirrored by the index build onto the Workshop site, with their hashes in the signed snapshot. This is redistribution, which is why Community and Unverified themes must carry an open licence that allows it (section 12). Custom items cannot be installed on the web.
 3. **Plugins and generators** wait for the web plugin host (RFC 0002 phase 5) and use the same mirror and the same approvals.
 
@@ -336,19 +336,19 @@ The client crate follows the repository's wasm rules: no thread spawning or `std
 Unverified and Community items are shown under our name, so they must follow the rules the project follows. The rules are enforced by the index build for Unverified and by review for Community. Custom is not ours to enforce, and the app says that.
 
 **Licence**
-- The item's code and data are under an open licence from an allowed list: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unlicense, CC0-1.0, and for data and artwork CC-BY-4.0 with its attribution kept. MPL-2.0 is also allowed for Unverified and Custom items, and never inside SolidCraft itself.
+- The item's code and data are under an open licence from an allowed list: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unlicense, CC0-1.0, and for data and artwork CC-BY-4.0 with its attribution kept. MPL-2.0 is also allowed for Unverified and Custom items, and never inside PencilCAD itself.
 - No GPL, LGPL or AGPL, and no dependencies under those licences in a package we list, whether or not they are linked: AGENTS.md rules out GPL code in the project, and a listed plugin is something we put in front of users as part of it. The index build scans a plugin's dependency lock file when the source is public (the same check as `cargo xtask licences --check`, run on the author's repository), and a reviewer checks it for Community. A licence that restricts commercial use, derivatives or redistribution (for example "non-commercial" or "no derivatives" terms) is refused: the web mirror needs redistribution, and users need to be free to use the work.
 - The licence in the listing must match the licence file in the repository and the SPDX identifier a package declares. Mismatch fails the build.
 
 **Independence from commercial CAD**
 - The item must not contain, copy or derive from another product's code, icons, artwork, fonts, help text, tooltips, templates or materials. This is the first rule in AGENTS.md and applies to what we list.
 - It must not be built from data extracted from commercial CAD products, nor by driving or scripting them: no geometry, parameters, command lists or ids, test expectations or measurements taken from them. The publisher states this in the listing and the review asks.
-- Screenshots in the item's page are of the item running in SolidCraft, never of other products.
+- Screenshots in the item's page are of the item running in PencilCAD, never of other products.
 - Import and export converters follow public file-format specifications and the project's existing rule for formats.
 
 **Assets and attribution**
 - Every non-code file in a package (images, icons, fonts, sample designs, textures, tables) is original or openly licensed and has a row in the package's own `ATTRIBUTION.md` in the format the project uses: file, author, source, licence. The index build fails a package with an unlisted asset, the same way `cargo xtask assets` does for this repository.
-- Icons follow the project's icon rules for anything shown as part of SolidCraft's own interface; a plugin's icon passes the existing image checks.
+- Icons follow the project's icon rules for anything shown as part of PencilCAD's own interface; a plugin's icon passes the existing image checks.
 - Fonts and shaders count as assets.
 
 **Vendor data and part generators**
@@ -357,14 +357,14 @@ Unverified and Community items are shown under our name, so they must follow the
 - Generated geometry comes from the generator's own code and the cited dimensions, never from a downloaded model.
 
 **Names and wording**
-- The product is called SolidCraft. An item may not use our name or logo to suggest it is ours, except the "Community" mark we give it.
+- The product is called PencilCAD. An item may not use our name or logo to suggest it is ours, except the "Community" mark we give it.
 - Plain English in listings and the approval screen, with the terms from the project's glossary.
 
 **If a rule is broken.** A report in the "licence or clean-room concern" category is handled first, before ordinary reports. The result is delisting or revocation (section 9.1), the same for Community and Unverified.
 
 ## 13. Where it goes in the interface
 
-**What exists.** The Start page is drawn by one shared component, `ui_kit::start_page` (`crates/ui-kit/src/start_page.rs`): a **rail** of entries on the left beside a titled body. SolidCraft's rail (`rail()` in `crates/ui-egui/src/home.rs`) lists Start, New, Open, Recover, Save, Save As, Export, Properties, Settings, Shortcuts, Crash reports and About, then the support and community links, in groups divided by separators. Choosing a rail entry that has a `Section` (Start, Recover, Export) swaps the body. The Start body, built by `start_body()`, shows New tiles, Recent designs and then **Samples** (title `home.samples`), the built-in sample designs with their pictures. Items are chosen through one `FileAction` that the host runs. Plugins are managed in Preferences > Plugins (`crates/ui-egui/src/plugins.rs`), and the install confirmation is `crates/ui-egui/src/plugin_install.rs`.
+**What exists.** The Start page is drawn by one shared component, `ui_kit::start_page` (`crates/ui-kit/src/start_page.rs`): a **rail** of entries on the left beside a titled body. PencilCAD's rail (`rail()` in `crates/ui-egui/src/home.rs`) lists Start, New, Open, Recover, Save, Save As, Export, Properties, Settings, Shortcuts, Crash reports and About, then the support and community links, in groups divided by separators. Choosing a rail entry that has a `Section` (Start, Recover, Export) swaps the body. The Start body, built by `start_body()`, shows New tiles, Recent designs and then **Samples** (title `home.samples`), the built-in sample designs with their pictures. Items are chosen through one `FileAction` that the host runs. Plugins are managed in Preferences > Plugins (`crates/ui-egui/src/plugins.rs`), and the install confirmation is `crates/ui-egui/src/plugin_install.rs`.
 
 **Proposal.** Samples is the last block of the Start body, so the page has room beneath it, and the rail has room after its last groups. We use both, with one page behind them:
 
@@ -378,23 +378,23 @@ The Workshop page's own settings (index source, "show pre-releases for this item
 
 **Rules this follows (RFC 0015's shared rules):** the host draws every widget with theme tokens, so no item can draw its own page; every new widget exists in the web build before it is used; each widget kind and the new rail entry go through the one-time review with 1280x720 pictures; screenshots for the PR include a German locale one beside the English one, in landscape; all strings go in `assets/locales/pending/<slug>.json` with `cargo xtask lists`-sorted entries; the one outer UI container and the one camera path are untouched; no hard-coded colours.
 
-### 13.1 The "Open in SolidCraft" button
+### 13.1 The "Open in PencilCAD" button
 
-Every model and plugin page on the Workshop has an **Open in SolidCraft** button, and a repository's README can show the same button. It opens the item in SolidCraft, which shows what it is and asks before it opens or installs anything. A README badge links to a static web page that lets the visitor open the item in their own installation.
+Every model and plugin page on the Workshop has an **Open in PencilCAD** button, and a repository's README can show the same button. It opens the item in PencilCAD, which shows what it is and asks before it opens or installs anything. A README badge links to a static web page that lets the visitor open the item in their own installation.
 
 **The badge.** The project hosts one badge image, original artwork with a row in ATTRIBUTION.md, as a static file. The author copies one line of Markdown into their README:
 
 ```markdown
-[![Open in SolidCraft](https://workshop.solidcraft.io/badge/install.svg)](https://workshop.solidcraft.io/install?repo=owner/repo&kind=plugin)
+[![Open in PencilCAD](https://workshop.pencilcad.invalid/badge/install.svg)](https://workshop.pencilcad.invalid/install?repo=owner/repo&kind=plugin)
 ```
 
-The proposed home is `https://workshop.solidcraft.io`, which also hosts the browsable listing and the signed index snapshot. Who owns and runs it is a maintainer question (section 15). An item may use `id=` in place of `repo=`. An author who prefers the other wording may use the alt text "Open in SolidCraft Workshop".
+The proposed home is `https://workshop.pencilcad.invalid`, which also hosts the browsable listing and the signed index snapshot. Who owns and runs it is a maintainer question (section 15). An item may use `id=` in place of `repo=`. An author who prefers the other wording may use the alt text "Open in PencilCAD Workshop".
 
-**The redirect page.** `https://workshop.solidcraft.io/install` is one static page.
+**The redirect page.** `https://workshop.pencilcad.invalid/install` is one static page.
 - It has no tracking, no login, no cookies, no storage, no third-party script, font or image, and no server code: the parameters are read in the visitor's browser and never sent anywhere. It is served with `Referrer-Policy: no-referrer` and a content security policy that allows only itself. The badge image is fetched from the same host, and we do not count its requests.
 - It validates the parameters with the grammar below. An invalid link shows a plain message naming the problem and does nothing else.
-- For a valid link it shows what will be opened (the repository or id, the kind, the version if given) and three things: **Open in SolidCraft** (a button, never an automatic redirect, that opens the `solidcraft://` link below), **Open in the web app** (section 11: today only themes can be installed there; for a plugin or generator the web app shows the item's details and says it needs the desktop app), and **Get SolidCraft** (the download page). If SolidCraft is not installed the page offers the web app or the download, as in the next point.
-- If SolidCraft is not installed, nothing happens when the button is pressed. The page therefore also shows the manual steps: install SolidCraft, open the Workshop, choose Add custom source, paste `owner/repo`.
+- For a valid link it shows what will be opened (the repository or id, the kind, the version if given) and three things: **Open in PencilCAD** (a button, never an automatic redirect, that opens the `solidcraft://` link below), **Open in the web app** (section 11: today only themes can be installed there; for a plugin or generator the web app shows the item's details and says it needs the desktop app), and **Get PencilCAD** (the download page). If PencilCAD is not installed the page offers the web app or the download, as in the next point.
+- If PencilCAD is not installed, nothing happens when the button is pressed. The page therefore also shows the manual steps: install PencilCAD, open the Workshop, choose Add custom source, paste `owner/repo`.
 
 **The link.** The button opens `solidcraft://install?...` with the same parameters.
 
@@ -416,7 +416,7 @@ name         = 1*100( letter / digit / "-" / "_" / "." )     ; not "." or ".."
 
 **One handler for both RFCs.** The `solidcraft://` handler that [RFC 0018](0018-send-to-app.md) proposes for reporting back from a local program is the same operating-system registration this RFC needs. We register it once. It dispatches on the route in the link (`app-report` for RFC 0018, `install` here), and each route has its own rules:
 - RFC 0018's security rules apply to every route. The handler is opt-in (the installer asks, and the Workshop page has a button to register it later; no new Preferences row). Any web page or program can open such a link, so a link only ever asks the app to show something. It never runs a command, installs anything, opens a design or changes a setting. Links are rate limited (one pending install screen at a time, the rest dropped), and a link that fails validation is dropped with a message in the window.
-- The `app-report` route is ignored when SolidCraft is not running, as RFC 0018 says. The `install` route may start SolidCraft, or bring the running window forward, because opening the install screen is the whole point of the button and it only shows information. That difference is stated in the route table of the handler, not left to each route.
+- The `app-report` route is ignored when PencilCAD is not running, as RFC 0018 says. The `install` route may start PencilCAD, or bring the running window forward, because opening the install screen is the whole point of the button and it only shows information. That difference is stated in the route table of the handler, not left to each route.
 
 **What the app does with a valid link.** It opens the Workshop's item screen, ready to go: the item's name, its kind, its tier (Official, Community, Unverified or Custom, as the signed index says; a repository the index does not list is Custom), the version, the permissions it asks for, and **Install** and **Cancel**.
 - For an Official, Community or Unverified item the screen shows the tier, the author, the version and the permissions the item asks for, taken from the signed index (or its one small record, above). **Install** (or **Open**, for a model) asks first, and only then downloads the package, checks it against the pinned hashes, and shows the existing approval screen with the package's own manifest. If the package asks for more than the screen showed, the app stops and shows the difference.
@@ -446,8 +446,8 @@ The site comes first. The in-app Workshop is a client of it, and there is no rus
 | Phase | Delivers |
 |---|---|
 | 0 | The shared crate `craft-workshop`: index and listing types and schema, signature verification, snapshot rules (sequence, expiry), the compatibility chooser, tests with fixed snapshots, and `solidcraft-cli workshop check <dir>` for authors. The index repository, empty. |
-| 1 | **The site, `workshop.solidcraft.io`:** browsable pages for plugins, generators, themes and models, author profiles, likes, comments and makes on model and plugin pages, featured, trending and new lists, categories, moderation (section 9.2), GitHub sign-in for publishing and community actions, the publish flow and its automated checks (section 4.3), the signed index and its signing process (key held offline), the review queue and the tiers, reports, delisting and revocation, and the badge and install pages (section 13.1). Browsing needs no account or cookies and has no tracking. |
-| 2 | **The handler and the in-app Workshop on desktop:** the shared `solidcraft://` handler with RFC 0018, the "Open in SolidCraft" flow, the Workshop rail entry and browse, item and installed pages, install with tier headers and the second step for high-risk grants, index-based update checks, revocation applied at start and daily, `workshop.*` commands. Themes first, then plugins. |
+| 1 | **The site, `workshop.pencilcad.invalid`:** browsable pages for plugins, generators, themes and models, author profiles, likes, comments and makes on model and plugin pages, featured, trending and new lists, categories, moderation (section 9.2), GitHub sign-in for publishing and community actions, the publish flow and its automated checks (section 4.3), the signed index and its signing process (key held offline), the review queue and the tiers, reports, delisting and revocation, and the badge and install pages (section 13.1). Browsing needs no account or cookies and has no tracking. |
+| 2 | **The handler and the in-app Workshop on desktop:** the shared `solidcraft://` handler with RFC 0018, the "Open in PencilCAD" flow, the Workshop rail entry and browse, item and installed pages, install with tier headers and the second step for high-risk grants, index-based update checks, revocation applied at start and daily, `workshop.*` commands. Themes first, then plugins. |
 | 3 | Models in the app: open a model from the site, "Get more in the Workshop" under Samples. |
 | 4 | Part generators: the `generators` declaration, `generator.find`, the insert-by-code form, design records and fallbacks. Index checks for `sources`. |
 | 5 | Web build: browse, then themes from the site, then plugins and generators with RFC 0002 phase 5. |
@@ -460,12 +460,12 @@ Each phase is one topic and one PR or one group of PRs, per the project's rules.
 Two questions are for the maintainers:
 
 1. **Who reviews Community items, and who holds the offline signing key?** Community needs a named, small review team, a written checklist and a key policy.
-2. **What is the index repository called, and where does the site's code live?** The site is `https://workshop.solidcraft.io` and the index and its signing are owned by `tangency-labs`; `tangency-labs/solidcraft-index` is a placeholder name.
+2. **What is the index repository called, and where does the site's code live?** The site is `https://workshop.pencilcad.invalid` and the index and its signing are owned by `tangency-labs`; `tangency-labs/solidcraft-index` is a placeholder name.
 
 **Defaults this RFC takes.** The maintainers can override any of these in the pull request.
 
 - **Where it goes.** The Start page's left area under Samples, as found on main: the rail on the left gets a Workshop entry, and the area under the Samples block gets a "Get more in the Workshop" row (section 13). If a newer left sidebar replaces the Start page rail, the same two places move with it.
-- **MPL-2.0** is allowed for Unverified and Custom items, and never inside SolidCraft itself.
+- **MPL-2.0** is allowed for Unverified and Custom items, and never inside PencilCAD itself.
 - **Vendor data.** Dimensions and ordering codes from public datasheets are usable facts. Vendor CAD files and logos are not (section 12).
 - **Community features** are in the MVP, with site sign-in for publishing, likes, comments and makes (section 9).
 - **Per-author signing keys** come later. v1 identifies trusted developers by their GitHub account or organization (section 7).

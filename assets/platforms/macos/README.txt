@@ -1,4 +1,4 @@
-Install SolidCraft
+Install PencilCAD
 
 Drag SolidCraft.app onto Applications.
 

@@ -667,7 +667,7 @@ fn bead_base(bead: &solidcraft_doc::ModelBody) -> Result<solidcraft_doc::Feature
         Some(FrozenPayload::Records(records)) => ("".into(), Some(records)),
         _ => {
             let list = [solidcraft_kernel::ExportBody { name: bead.name.clone(), body: &bead.body, color: bead.body.color() }];
-            let header = solidcraft_kernel::StepHeader { organization: "SolidCraft".into(), ..Default::default() };
+            let header = solidcraft_kernel::StepHeader { organization: "PencilCAD".into(), ..Default::default() };
             (solidcraft_kernel::step_export_bodies(&list, &header)?.into(), None)
         }
     };

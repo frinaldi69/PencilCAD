@@ -1,6 +1,6 @@
 # HDRI lighting and reflections
 
-Penumbra accepts the existing SolidCraft HDR source as a captured,
+Penumbra accepts the existing PencilCAD HDR source as a captured,
 color-validated environment. Library choice, source rotation and intensity
 stay in the existing editor and saved input contract. No conflicting constant
 environment is added on top of a captured HDRI; absent explicit fixtures, the

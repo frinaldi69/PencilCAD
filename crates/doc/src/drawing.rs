@@ -668,7 +668,7 @@ impl Drawing {
     /// The effective profile for inspection, with a refusal when a newer file's profile was retained unread.
     pub fn readable_drafting_profile(&self) -> Result<&DraftingProfile> {
         if self.newer_file.as_ref().is_some_and(|file| file.has_unread_profile()) {
-            return Err(DocError::Invalid("the drafting profile was saved by a newer SolidCraft; update SolidCraft to read it".into()));
+            return Err(DocError::Invalid("the drafting profile was saved by a newer PencilCAD; update PencilCAD to read it".into()));
         }
         Ok(self.drafting_profile())
     }
@@ -702,7 +702,7 @@ impl Drawing {
         let header = crate::json_budget::peek_header(&DRAWING, s, false, false)?;
         if DRAWING.newer(header.version, header.applied.as_deref()).is_some() || DRAWING.needs_upgrade(header.version, header.applied.as_deref()) {
             let v = crate::json_budget::from_str_bounded(s, crate::json_budget::MAX_VALUE_MEMORY_BYTES)
-                .map_err(|e| DocError::Invalid(format!("not a SolidCraft drawing: {e}")))?;
+                .map_err(|e| DocError::Invalid(format!("not a PencilCAD drawing: {e}")))?;
             return Self::read_value(v, Some(s));
         }
         Self::check_raw_streaming(s)?;
@@ -776,7 +776,7 @@ impl Drawing {
         if let Some(err) = error {
             return Err(err);
         }
-        res.map_err(|e| DocError::Invalid(format!("not a SolidCraft drawing: {e}")))?;
+        res.map_err(|e| DocError::Invalid(format!("not a PencilCAD drawing: {e}")))?;
         if let Some(raw) = sketches {
             let val = crate::json_budget::from_str_bounded(raw.get(), 64 << 20).map_err(damaged)?;
             let mut wrapper = serde_json::Map::new();
@@ -872,7 +872,7 @@ impl Drawing {
             .and_then(|()| Self::decode_record(v))
             .map_err(|why| {
                 DocError::Invalid(format!(
-                    "this drawing was saved by a newer SolidCraft (format {}, this version reads up to {}) and this version can't read it: {why}. Update SolidCraft to open it",
+                    "this drawing was saved by a newer PencilCAD (format {}, this version reads up to {}) and this version can't read it: {why}. Update PencilCAD to open it",
                     file.format, file.reads_up_to
                 ))
             })?;

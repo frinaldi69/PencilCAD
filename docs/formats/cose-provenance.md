@@ -107,11 +107,11 @@ openpgp-record = {
   self-signatures and direct-key signatures, and every subkey binding and back-signature must use
   SHA-224, SHA-256, SHA-384, SHA-512, SHA3-256 or SHA3-512. MD5, SHA-1, RIPEMD-160 or an unknown
   hash algorithm in any of them makes the record invalid. A revocation counts whatever hash it
-  uses. SolidCraft asks GnuPG for SHA-256 when it signs. A key with SHA-1 self-signatures from an
+  uses. PencilCAD asks GnuPG for SHA-256 when it signs. A key with SHA-1 self-signatures from an
   old GnuPG gets new SHA-2 ones when its expiry is renewed with GnuPG 2.2 or later; designs signed
   after that verify. A design keeps the key as it was when it was signed, so an older signature
   stays invalid.
-- The private key never enters the file, SolidCraft or a temporary file: GnuPG signs the manifest
+- The private key never enters the file, PencilCAD or a temporary file: GnuPG signs the manifest
   where the key lives, and only the signature and the public key are copied out.
 - The key's fingerprint and user id are derived from the embedded key when the record is read;
   Neither the fingerprint nor the user id is stored in the record: both are read from the key.
@@ -137,7 +137,7 @@ manifest = {
   "prev": bstr .size 32 / absent, ; SHA-256 of the previous record's exact bytes
   "oldest": bstr .size 32 / absent, ; SHA-256 of the file's first record, when this one is not it
   "created": uint / absent,     ; Unix seconds from the signer's clock; unauthenticated
-  "app": text,                  ; the SolidCraft version that wrote the record
+  "app": text,                  ; the PencilCAD version that wrote the record
   "author": text / absent,      ; a display name; the key, not this text, is proven
   "tool": text / absent,        ; desktop, cli, mcp, ...
   "note": text / absent,
@@ -166,7 +166,7 @@ Not covered, by design:
 - `cache/…` — the evaluated model cache, provisional display meshes and thumbnails. They are
   derived and rebuilt from the document; a signature should not pretend to authenticate a
   shortcut. A recipient that trusts a signature should evaluate from the timeline rather than
-  adopt a cache from the file. SolidCraft itself does not adopt a model cache from a file that
+  adopt a cache from the file. PencilCAD itself does not adopt a model cache from a file that
   carries provenance, even when opening it without asking for a check: the displayed and exported
   geometry is then evaluated from the signed timeline.
 - `provenance/…` itself. The record chain is the signature; earlier records are bound by `prev`,
@@ -259,7 +259,7 @@ and small parts are hashed while writing.
   linked files it references.
 - **YubiKey / OpenPGP smartcard**: put the signing key in GnuPG's signing slot (the usual
   `gpg --card-status` setup) and leave the signing key empty or name its fingerprint. GnuPG, not
-  SolidCraft, talks to the card and asks for the PIN through its pinentry; the save runs on a
+  PencilCAD, talks to the card and asks for the PIN through its pinentry; the save runs on a
   worker thread so the window keeps drawing, and the PIN prompt appears as GnuPG's own window.
   The secret key never leaves GnuPG or the card.
 - **Browser**: signing needs the desktop app and GnuPG; verification runs in the browser too

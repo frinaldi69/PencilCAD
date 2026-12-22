@@ -29,7 +29,7 @@
     "cmd.weld.import_points": "Schweißpunkte importieren",
     "cmd.weld.size_up_to": "Nahtgröße bis Objekt",
     "cmd.weld.status": "Schweißstatus",
-    "file_load.provisional_waits": "{name} wird neu aufgebaut… Angezeigt wird das gespeicherte Modell. Was Sie inzwischen tun, wird ausgeführt, sobald diese SolidCraft-Version es neu aufgebaut hat.",
+    "file_load.provisional_waits": "{name} wird neu aufgebaut… Angezeigt wird das gespeicherte Modell. Was Sie inzwischen tun, wird ausgeführt, sobald diese PencilCAD-Version es neu aufgebaut hat.",
     "file_load.waits_for_rebuild": "Wartet, bis {name} neu aufgebaut ist, und wird dann ausgeführt.",
     "help.annotation.cancel": "Verlässt den Beschriftungsmodus, ohne die Änderungen darin zu behalten: Das Design ist wieder so wie zu Beginn des Modus. Rückgängig holt die Arbeit zurück.",
     "help.annotation.datum.add": "Kennzeichnet eine Fläche oder Kante des Modells als Bezugselement, mit einem Buchstaben auf einer Anmerkungsebene. Toleranzrahmen nennen diesen Buchstaben, um anzugeben, worauf sie sich beziehen.",

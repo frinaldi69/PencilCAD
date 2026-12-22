@@ -987,7 +987,7 @@ mod tests {
             }
         };
         let dirs = search_dirs_in(&env, true);
-        assert_eq!(dirs.first(), Some(&system), "the PATH SolidCraft was given comes first");
+        assert_eq!(dirs.first(), Some(&system), "the PATH PencilCAD was given comes first");
         for node in [program_files.join("nodejs"), x86.join("nodejs"), nvm.clone()] {
             assert!(dirs.contains(&node), "{} in {dirs:?}", node.display());
         }

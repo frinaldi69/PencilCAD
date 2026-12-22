@@ -9,9 +9,9 @@ import { homedir, platform, arch } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-export const REPO = "tangency-labs/solidcraft";
+export const REPO = "frinaldi69/PencilCAD";
 const EXE = platform() === "win32" ? "solidcraft-cli.exe" : "solidcraft-cli";
-export const HINT = "install SolidCraft from solidcraft.io or set SOLIDCRAFT_CLI to the path of solidcraft-cli";
+export const HINT = "install PencilCAD from github.com/frinaldi69/PencilCAD or set SOLIDCRAFT_CLI to the path of solidcraft-cli";
 
 export class SolidCraftError extends Error {
   override name = "SolidCraftError";

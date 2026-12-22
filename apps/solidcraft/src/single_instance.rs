@@ -760,7 +760,7 @@ mod tests {
             Ok(Handed::Links(vec!["solidcraft://workshop/plugin/maker/gears".into()]))
         );
         assert_eq!(parse_request(r#"{"token":"t","links":["a"],"files":["/a.sc"]}"#, "t"), Err("files and links together"));
-        assert_eq!(valid_links(&[link.clone(), "https://workshop.solidcraft.io/model/a/b".into()]), vec![link]);
+        assert_eq!(valid_links(&[link.clone(), "https://workshop.pencilcad.invalid/model/a/b".into()]), vec![link]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

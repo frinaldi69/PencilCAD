@@ -71,7 +71,7 @@
     "ui.agent_tool.agent_cursor": "Agenten-Cursor",
     "ui.agent_tool.documents": "Konstruktions-Tabs",
     "ui.agent_tool.preferences": "Einstellungen",
-    "ui.agent_tool.quit_app": "SolidCraft beenden",
+    "ui.agent_tool.quit_app": "PencilCAD beenden",
     "ui.ai_invalid_responses_reply": "Der Endpunkt hat eine ungültige Antwort der Responses API zurückgegeben.",
     "ui.ai_openai_responses": "OpenAI Responses API verwenden",
     "ui.ai_openai_responses_hint": "Sendet Anfragen an /responses. Verwenden Sie diese Option für OpenAI-Modelle, die für Schlussfolgerungen mit Werkzeugen die Responses API benötigen.",

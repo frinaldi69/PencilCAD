@@ -1,4 +1,4 @@
-# SolidCraft 英語・日本語 ローカライズ対照リスト (全 847 件)
+# PencilCAD 英語・日本語 ローカライズ対照リスト (全 847 件)
 
 | 英語 (English) | 日本語 (Japanese) | キー名 (Key) |
 | :--- | :--- | :--- |
@@ -25,8 +25,8 @@
 | 3D Sketch | 3D スケッチ | `ui.3d_sketch` |
 | 3D Spline | 3D スプライン | `cmd.sketch_spline3d` |
 | A new configuration, a copy of the active one | アクティブな構成をコピーして新しい構成を作成 | `A new configuration, a copy of the active one` |
-| About | SolidCraft について | `ui.about` |
-| About SolidCraft | SolidCraft について | `About SolidCraft` |
+| About | PencilCAD について | `ui.about` |
+| About PencilCAD | PencilCAD について | `About PencilCAD` |
 | Accessibility Analysis | アクセシビリティ解析 | `cmd.inspect_accessibility` |
 | Activate | アクティブ化 | `ui.activate` |
 | Activate Component | コンポーネントをアクティブ化 | `cmd.component_activate` |
@@ -60,7 +60,7 @@
 | Animation | アニメーション | `ui.animation` |
 | Animation speed | アニメーション速度 | `ui.animation_speed` |
 | Anti-aliasing | アンチエイリアス | `ui.anti_aliasing` |
-| Anti-aliasing applies the next time SolidCraft starts | アンチエイリアスは次回 SolidCraft を起動したときに適用されます | `settings.msaa_applies_on_restart` |
+| Anti-aliasing applies the next time PencilCAD starts | アンチエイリアスは次回 PencilCAD を起動したときに適用されます | `settings.msaa_applies_on_restart` |
 | Appearance | 外観 | `cmd.appearance_assign` |
 | Appearance Library | 外観ライブラリ | `cmd.appearance_library` |
 | Appearance name | 外観名 | `Appearance name` |
@@ -742,7 +742,7 @@
 | Snap Fit | スナップ フィット | `cmd.plastic_snap_fit` |
 | Snap Inference | スナップ推論 | `cmd.sketch_snap` |
 | SOLID | ソリッド | `ui.heading_solid` |
-| SolidCraft closed before these designs were saved. Their last autosave can be opened. | これらのデザインが保存される前にSolidCraftが終了しました。最後の自動保存ファイルを開くことができます。 | `SolidCraft closed before these designs were saved. Their last autosave can be opened.` |
+| PencilCAD closed before these designs were saved. Their last autosave can be opened. | これらのデザインが保存される前にSolidCraftが終了しました。最後の自動保存ファイルを開くことができます。 | `PencilCAD closed before these designs were saved. Their last autosave can be opened.` |
 | Solve Joints | ジョイントを解決 | `cmd.joint_solve` |
 | Solve Sketch | スケッチを解決 | `cmd.sketch_solve` |
 | Speed | 速度 | `Speed` |
@@ -786,7 +786,7 @@
 | Then | 次を実行 (Then) | `Then` |
 | These features will be deleted: | 以下のフィーチャーが削除されます: | `These features will be deleted:` |
 | These features will fail: | 以下のフィーチャーでエラーが発生します: | `These features will fail:` |
-| These settings don't work on this computer and would keep SolidCraft from starting, so they were changed: | 次の設定はこのコンピューターでは使用できず、SolidCraft が起動できなくなるため変更されました: | `settings.reset_intro` |
+| These settings don't work on this computer and would keep PencilCAD from starting, so they were changed: | 次の設定はこのコンピューターでは使用できず、PencilCAD が起動できなくなるため変更されました: | `settings.reset_intro` |
 | Thicken | 厚み付け | `cmd.surface_thicken` |
 | Thickness | 厚さ | `ui.thickness` |
 | This child is shared. Deleting it removes it from every copy of its parent. | この子要素は共有されています。削除すると親のすべてのコピーから削除されます。 | `This child is shared. Deleting it removes it from every copy of its parent.` |

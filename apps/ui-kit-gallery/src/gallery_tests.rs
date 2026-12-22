@@ -91,7 +91,7 @@ fn reports_gallery_has_four_crash_cards_one_expanded_and_translated_actions() {
     gallery.page = PAGES.iter().position(|page| page.id == "reports").unwrap();
     let titles = [
         "Fillet stopped unexpectedly",
-        "SolidCraft closed unexpectedly",
+        "PencilCAD closed unexpectedly",
         "Sketch offset failed, your design was restored",
         "Extrude stopped unexpectedly",
     ];

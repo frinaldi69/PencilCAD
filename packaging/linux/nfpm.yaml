@@ -12,7 +12,7 @@ section: graphics
 priority: optional
 maintainer: ${SOLIDCRAFT_MAINTAINER}
 vendor: SolidCraft contributors
-homepage: https://solidcraft.io/
+homepage: https://github.com/frinaldi69/PencilCAD
 license: MIT OR Apache-2.0
 description: |-
   Open-source, independent parametric 3D CAD

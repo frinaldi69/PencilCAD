@@ -1,6 +1,6 @@
 # 3D mouse
 
-On Windows, macOS and Linux, SolidCraft detects a connected 3D mouse through its HID multi-axis
+On Windows, macOS and Linux, PencilCAD detects a connected 3D mouse through its HID multi-axis
 controller interface: a 3Dconnexion SpaceNavigator or SpaceMouse, or a homemade device that
 declares itself one. Move the cap to pan and zoom, and tilt or twist it to rotate the 3D view.
 By default, zoom can pass through the model and orbit turns around the view's centre, as in earlier
@@ -44,14 +44,14 @@ switch; **Reverse zoom direction** under Wheel and trackpad reverses the wheel o
 it too, through the browser; Firefox needs a 3DxWare setting first (see
 [Getting started › 3D mouse in the browser](book/src/guide/install-reference.md#3d-mouse-in-the-browser)).
 
-With 3DxWare on Windows, SolidCraft follows 3DxWare's profile for it when there is one, and
+With 3DxWare on Windows, PencilCAD follows 3DxWare's profile for it when there is one, and
 3DxWare's object mode (tilt to roll, twist to spin) until there is. The mouse-wheel turns that
 3DxWare makes from the cap's motion are ignored, so the view doesn't zoom in steps as the cap tilts.
 
-On Linux SolidCraft reads the 3D mouse through `spacenavd` when that daemon runs (its socket
+On Linux PencilCAD reads the 3D mouse through `spacenavd` when that daemon runs (its socket
 `/var/run/spnav.sock`), so what you set in `spnavcfg` (swapped or inverted axes, sensitivity, dead
 zones) applies as it does in other programs, and no udev rule is needed. With nothing set there,
-the motion is the same as without the daemon. Without `spacenavd`, SolidCraft reads `/dev/hidrawN`
+the motion is the same as without the daemon. Without `spacenavd`, PencilCAD reads `/dev/hidrawN`
 directly, so the logged-in user needs access to the device. A udev rule that adds the `uaccess`
 tag does that, for example
 `/etc/udev/rules.d/70-3d-mouse.rules` for USB devices with 3Dconnexion's vendor id, and for its
@@ -76,7 +76,7 @@ measured (SpaceMouse Pro and SpaceMouse Enterprise) each row is named by the key
 in the order the keys are printed in groups (views, V1–V3, 1–12, keyboard keys, the lock key);
 others show **Button N** once it is pressed. The SpaceMouse Enterprise starts with
 the jobs printed on its keys, and T, R and F held give the bottom, left and back views. Its keys
-1–12 start with SolidCraft's commands: Create Sketch, Line, Rectangle, Circle, Dimension and
+1–12 start with PencilCAD's commands: Create Sketch, Line, Rectangle, Circle, Dimension and
 Finish Sketch on 1–6, Extrude, Revolve, Fillet and Hole on 7–10, Undo and Redo on 11 and 12. Read
 without smed, its keys start with no job, as before. Jobs saved before stay as they are; the
 Buttons section's reset gives these. The first time a device is read through smed,
@@ -87,7 +87,7 @@ rotation lock: its Lock key or **Rotation lock** in the Buttons section switches
 shows it, and the view then only pans and zooms.
 
 With smed 0.2 or later, the SpaceMouse Enterprise's display shows what keys 1–12 do on a press,
-with the command's icon where it has one, while SolidCraft's window has the focus; a change in the
+with the command's icon where it has one, while PencilCAD's window has the focus; a change in the
 Buttons section shows there straight away. When the window loses the focus, smed shows its own page
 again. The display only shows the jobs: the keys run them as before. While the keys do nothing
 (Preferences, a dialog, a menu or a text field is open), its header reads "Buttons · paused".
@@ -101,22 +101,22 @@ vendor and product id. Reload with `sudo udevadm control --reload && sudo udevad
 replug the device. The Flatpak sandbox does not expose hidraw devices, so the 3D mouse only works
 with native builds there for now.
 
-On Windows and macOS, with more than one 3D mouse connected, SolidCraft reads the one in use.
+On Windows and macOS, with more than one 3D mouse connected, PencilCAD reads the one in use.
 For example, a 3Dconnexion Universal Receiver with nothing paired may sit next to a SpaceMouse
 on a cable. The first device found is read until another one moves, and then that one is. The
 Navigation page names the device being read, and its calibration applies.
 
-SolidCraft finds the axes from the device's report descriptor, so it doesn't matter how a device
+PencilCAD finds the axes from the device's report descriptor, so it doesn't matter how a device
 lays them out: translation and rotation in separate reports (3Dconnexion's wired devices), all six
 in one (its wireless ones and most homemade devices), after the buttons, or narrower than 16 bits.
 Each axis is scaled from the range the descriptor declares.
 
-On macOS SolidCraft talks to the 3Dconnexion driver (3DxWare) when it is installed, through the
+On macOS PencilCAD talks to the 3Dconnexion driver (3DxWare) when it is installed, through the
 driver's client API (`crates/threedx-client`; the framework is loaded at run time, never bundled).
-The driver keeps the device to itself, and sends it only to a program it can identify: SolidCraft
-as an `.app` (the packaged app). Without the driver, or with its helper not running, SolidCraft reads the device through IOKit like on Windows.
+The driver keeps the device to itself, and sends it only to a program it can identify: PencilCAD
+as an `.app` (the packaged app). Without the driver, or with its helper not running, PencilCAD reads the device through IOKit like on Windows.
 
-SolidCraft does not follow 3DxWare's profile on macOS. Its default is 3DxWare's object mode.
+PencilCAD does not follow 3DxWare's profile on macOS. Its default is 3DxWare's object mode.
 
 ## How the cap's reading becomes motion
 
@@ -144,7 +144,7 @@ All six axes move the view together, as in other CAD programs:
 
 Some homemade input devices come with a program of their own that reads the device and turns its
 knobs, rings and buttons into navigation (profiles, sensitivity, button actions). Such a program can
-move SolidCraft's view directly instead of emulating mouse drags, so the mouse pointer stays the
+move PencilCAD's view directly instead of emulating mouse drags, so the mouse pointer stays the
 user's and both can be used at once. Turn on **Navigate with a device app on this computer** in
 Preferences › Input › 3D mouse (off by default) and set the port the program listens on
 (8765 unless the program says otherwise). The desktop app then connects to `127.0.0.1:<port>`,
@@ -157,9 +157,9 @@ Motion model, Orbit (Classic or Traced), each axis's assignment, Invert and spee
 speed, Keep the horizon level, Turn sketches with the 3D mouse and **Navigate with the 3D mouse**
 apply to it, and its standard views are the ones a 3D mouse key shows.
 
-The program is the server; SolidCraft connects and first sends one line,
+The program is the server; PencilCAD connects and first sends one line,
 `{"t":"hello","app":"solidcraft","version":"<version>"}`. Then the program sends one JSON object per
-line (UTF-8, `\n`-terminated, at most 4096 bytes); anything else, and any message SolidCraft doesn't
+line (UTF-8, `\n`-terminated, at most 4096 bytes); anything else, and any message PencilCAD doesn't
 know, is ignored:
 
 | Message | Meaning |
@@ -174,7 +174,7 @@ know, is ignored:
 Values that aren't finite numbers count as none, and each is limited to ±10 000 per message. The
 protocol is the one the MAKMOUSE driver app uses for its add-ins.
 
-`axis`, `zoom` and `roll` are distances, not a cap's deflection. SolidCraft turns each into the
+`axis`, `zoom` and `roll` are distances, not a cap's deflection. PencilCAD turns each into the
 time a cap held at full deflection on one of its axes takes to move the view as far (at 1× speed,
 with the axis's speed at 1 and the Object motion model), and hands that on as the cap's reading, a
 frame at a time. A move larger than the cap covers in one frame carries over to the next frames,
@@ -230,19 +230,19 @@ does not leave the view turning; while the device moves, send at least every 0.5
 connection is rest too.
 
 From the first `motion` or `button` on a connection, the app's device is the 3D mouse that
-SolidCraft reads. Preferences › Input › 3D mouse shows it as `bridge <name>`, with the name the
+PencilCAD reads. Preferences › Input › 3D mouse shows it as `bridge <name>`, with the name the
 app gave for its device in `hello` (else its own name), and its calibration and key jobs are saved
 under that name. A 3D mouse read through HID, spacenavd or smed waits until the device app
 disconnects or the bridge is switched off. No calibration is offered for the device app's device,
 since the app sends calibrated motion; **Calibrate** still works on it.
 
-### What SolidCraft tells a device app
+### What PencilCAD tells a device app
 
-A device app with a display can show a different screen for each place in SolidCraft (a sketch,
+A device app with a display can show a different screen for each place in PencilCAD (a sketch,
 a ribbon tab, a workspace) and grey the keys whose command would do nothing now. It asks for this
 with `"state":1` in its `hello`, for example
-`{"t":"hello","server":"MAKMOUSE","device":"MAKMOUSE","state":1}`. Without it SolidCraft sends
-nothing after its own hello. With it, SolidCraft says where the user is after the hellos, and
+`{"t":"hello","server":"MAKMOUSE","device":"MAKMOUSE","state":1}`. Without it PencilCAD sends
+nothing after its own hello. With it, PencilCAD says where the user is after the hellos, and
 again whenever that changes. To hear which commands would not start, the app names the commands
 on its keys:
 
@@ -250,10 +250,10 @@ on its keys:
 |---|---|
 | `{"t":"watch","commands":["sketch.line","solid.extrude"]}` | The command ids on its keys. It replaces the list sent before; send it again whenever the keys change. Ids that are not strings of a command id's shape (`^[a-z][a-z0-9._-]{0,63}$`) are passed over, and so are ids past the first ones that an `unavailable` line naming them all can carry in 4096 bytes. |
 
-| SolidCraft sends | Meaning |
+| PencilCAD sends | Meaning |
 |---|---|
 | `{"t":"context","ids":["sketch","sheetmetal","design"]}` | Where the user is, most specific first: `sketch` while a sketch is being edited; then the ribbon tab shown (in a plugin workspace, the tab of its own ribbon), then the tab a sketch or Assemble mode goes back to; then the workspace. Show the screen of the first id you have one for. |
-| `{"t":"unavailable","commands":["sketch.line"]}` | Of the commands in the last `watch`, the ones that would not start now, as the toolbar greys them (for example the sketch tools while no sketch is open). A command SolidCraft does not know, or one that is planned but not there yet, never starts, so it is listed too. It replaces the list sent before; an empty list means all of them can start. It goes after each `watch` whose answer differs from the last, and whenever the answer changes; never before the first `watch`. |
+| `{"t":"unavailable","commands":["sketch.line"]}` | Of the commands in the last `watch`, the ones that would not start now, as the toolbar greys them (for example the sketch tools while no sketch is open). A command PencilCAD does not know, or one that is planned but not there yet, never starts, so it is listed too. It replaces the list sent before; an empty list means all of them can start. It goes after each `watch` whose answer differs from the last, and whenever the answer changes; never before the first `watch`. |
 
 The place ids are part of the protocol and stay when a tab is renamed or translated:
 
@@ -273,17 +273,17 @@ matches `^[a-z][a-z0-9.-]{0,39}$`. A `context` line names at most 8 places.
 
 `watch` is meant for a device app that keeps its own key assignment and starts commands another
 way, for example with their keyboard shortcuts. Keys sent as `button` run the jobs set in the
-Buttons section, which SolidCraft does not report: an app that uses them can name those jobs'
+Buttons section, which PencilCAD does not report: an app that uses them can name those jobs'
 commands in its `watch`.
 
 The `unavailable` list is sorted and names each command once. Each kind of line goes at most ten
 times a second, and the last state always goes. Every line is shorter than 4096 bytes, newline
-included. When a line waits two seconds for a device app that does not read, SolidCraft closes the
+included. When a line waits two seconds for a device app that does not read, PencilCAD closes the
 connection, and connects again a second later.
 
 ## Rotatrix
 
-SolidCraft supports OpenAxis input from Rotatrix. Rotatrix's desktop app reads the ball and serves
+PencilCAD supports OpenAxis input from Rotatrix. Rotatrix's desktop app reads the ball and serves
 its axes to programs on the same computer over OpenAxis at `ws://localhost:6607`. Nothing else needs
 to be installed.
 
@@ -295,7 +295,7 @@ The desktop app then connects to `localhost:6607` (and tries again every second 
 answers), and Preferences shows **Connected** with the name Rotatrix's app gives. If a navigation
 bridge app is connected too, Preferences names that one.
 
-SolidCraft asks only for the six axis rates (`tx`, `ty`, `tz`, `rx`, `ry`, `rz`, in radians per
+PencilCAD asks only for the six axis rates (`tx`, `ty`, `tz`, `rx`, `ry`, `rz`, in radians per
 second) and the ball's buttons, and moves the view with its own 3D mouse navigation. Each rate times
 the time since the last frame is the ball's turn, and the view turns as far as the ball: 1 radian
 per second is half of a 3D mouse's full deflection (see the share rule above). Every 3D mouse
@@ -305,7 +305,7 @@ the 3D mouse and the Buttons section. Preferences lists the ball as `openaxis <n
 jobs are saved under that name. Button 1 is the lowest bit of Rotatrix's button mask.
 
 The window with focus tells Rotatrix's app so, and only that window moves. While the ball turns or a
-button changes, and for a second after, the ball is the 3D mouse that SolidCraft reads; a 3D mouse
+button changes, and for a second after, the ball is the 3D mouse that PencilCAD reads; a 3D mouse
 on USB works again once the ball rests. Turning the setting off closes the connection.
 
-SolidCraft's OpenAxis client is its own code, written from the list of OpenAxis messages.
+PencilCAD's OpenAxis client is its own code, written from the list of OpenAxis messages.

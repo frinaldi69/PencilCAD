@@ -131,11 +131,11 @@ pub fn version_info(version: &str) -> Vec<u8> {
     }
     let strings = [
         ("CompanyName", "SolidCraft contributors"),
-        ("FileDescription", "SolidCraft, parametric 3D CAD"),
+        ("FileDescription", "PencilCAD, parametric 3D CAD"),
         ("FileVersion", version),
         ("InternalName", "solidcraft"),
         ("OriginalFilename", "solidcraft.exe"),
-        ("ProductName", "SolidCraft"),
+        ("ProductName", "PencilCAD"),
         ("ProductVersion", version),
     ];
     let strings: Vec<Vec<u8>> = strings.iter().map(|(key, text)| node(key, Value::Text(text), &[])).collect();

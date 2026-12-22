@@ -6976,7 +6976,7 @@ mod tests {
         let patch = NurbsSurface::new([3, 3], [knots.clone(), knots], &points, &[1.0; 49]).unwrap();
         assert!(patch.eval(0.1, 0.2).unwrap().z > patch.eval(0.5, 0.5).unwrap().z + 0.05);
         let body = crate::kernel::nurbs_sheet(&patch).unwrap();
-        let step = crate::kernel::step_export(&[&body], "SolidCraft").unwrap();
+        let step = crate::kernel::step_export(&[&body], "PencilCAD").unwrap();
         let id = s
             .doc_mut()
             .add_feature(

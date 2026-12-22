@@ -5,7 +5,7 @@
   <id>io.tangencylabs.solidcraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>SolidCraft</name>
+  <name>PencilCAD</name>
   <summary>Independent parametric 3D CAD</summary>
   <summary xml:lang="ru">Независимая параметрическая 3D САПР</summary>
   <developer id="io.github.bherbruck">
@@ -13,12 +13,12 @@
   </developer>
   <description>
     <p>
-      SolidCraft is an open-source parametric 3D CAD application written in Rust. Sketch on a
+      PencilCAD is an open-source parametric 3D CAD application written in Rust. Sketch on a
       plane, constrain and dimension the sketch, turn profiles into solids on a feature
       timeline, and change a parameter to watch the timeline rebuild.
     </p>
     <p xml:lang="ru">
-      SolidCraft — открытая параметрическая 3D САПР, написанная на Rust. Рисуйте эскиз на
+      PencilCAD — открытая параметрическая 3D САПР, написанная на Rust. Рисуйте эскиз на
       плоскости, задавайте в нём ограничения и размеры, превращайте профили в тела на
       шкале операций и меняйте параметр, чтобы увидеть, как шкала перестраивается.
     </p>
@@ -37,9 +37,9 @@
   </description>
   <launchable type="desktop-id">io.tangencylabs.solidcraft.desktop</launchable>
   <icon type="stock">io.tangencylabs.solidcraft</icon>
-  <url type="homepage">https://docs.solidcraft.io/</url>
-  <url type="bugtracker">https://github.com/bherbruck/solidcraft/issues</url>
-  <url type="help">https://docs.solidcraft.io/</url>
+  <url type="homepage">https://github.com/frinaldi69/PencilCAD</url>
+  <url type="bugtracker">https://github.com/frinaldi69/PencilCAD/issues</url>
+  <url type="help">https://github.com/frinaldi69/PencilCAD</url>
   <categories>
     <category>Graphics</category>
     <category>3DGraphics</category>
@@ -57,7 +57,7 @@
     <screenshot type="default">
       <caption>A sample part with its sketches and feature timeline</caption>
       <caption xml:lang="ru">Пример детали с эскизами и шкалой операций</caption>
-      <image>https://raw.githubusercontent.com/bherbruck/solidcraft/main/docs/screenshots/sample-plate.png</image>
+      <image>https://raw.githubusercontent.com/frinaldi69/PencilCAD/main/docs/screenshots/sample-plate.png</image>
     </screenshot>
   </screenshots>
   <requires>

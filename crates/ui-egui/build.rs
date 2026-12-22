@@ -37,7 +37,7 @@ fn keyboard_profiles() -> Result<(), String> {
         .filter(|path| path.extension().is_some_and(|x| x == "json"))
         .collect();
     files.sort();
-    let mut out = String::from("/// The keyboard profiles shipped with SolidCraft.\npub const BUILTIN: &[(&str, &str)] = &[\n");
+    let mut out = String::from("/// The keyboard profiles shipped with PencilCAD.\npub const BUILTIN: &[(&str, &str)] = &[\n");
     for path in files {
         let id = path.file_stem().and_then(|s| s.to_str()).ok_or("profile file name is not UTF-8")?;
         let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;

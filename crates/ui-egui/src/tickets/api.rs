@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use crate::agent_chat::backend::HttpRequest as Request;
 
 /// Where reports go.
-pub const SERVER: &str = "https://tickets.solidcraft.io";
+pub const SERVER: &str = "https://tickets.pencilcad.invalid";
 /// The client id the server knows the app by.
 const CLIENT_ID: &str = "solidcraft";
 /// The app's slug on the server, preselected in the report.

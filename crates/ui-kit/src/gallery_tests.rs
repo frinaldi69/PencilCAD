@@ -915,7 +915,7 @@ pub const ELEMENTS: &[Element] = &[
     element!("help_icon", |ui, _| {
         ui.horizontal(|ui| {
             text(ui, "Anti-aliasing", Text::Hint("gallery_help"));
-            help_icon(ui, "Applies when SolidCraft restarts.");
+            help_icon(ui, "Applies when PencilCAD restarts.");
         });
     }),
     element!("preference_theme_thumbnails", |ui, _| {
@@ -1154,7 +1154,7 @@ pub const ELEMENTS: &[Element] = &[
             "gallery:recovery",
             super::file_view::RecoveryMessage {
                 title: "1 design was recovered",
-                before_filename: " after SolidCraft closed unexpectedly: ",
+                before_filename: " after PencilCAD closed unexpectedly: ",
                 filename: "enclosure-lid.sc",
                 after_filename: ", 2 minutes ago.",
             },
@@ -3295,7 +3295,7 @@ fn compact_table_comparison_board_in_both_themes() {
 /// that fits gets no tooltip.
 #[test]
 fn steps_cut_label_shows_in_full_on_hover() {
-    const LONG: &str = "Dutchman: Checking the history in SolidCraft (8)";
+    const LONG: &str = "Dutchman: Checking the history in PencilCAD (8)";
     let tooltip_open = |ctx: &egui::Context| ctx.memory(|m| m.layer_ids().any(|l| l.order == egui::Order::Tooltip));
     for (label, width, cut) in [(LONG, 160.0, true), ("Read", 160.0, false)] {
         let ctx = super::test_support::context();

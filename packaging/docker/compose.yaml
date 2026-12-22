@@ -10,7 +10,7 @@
 name: solidcraft
 services:
   solidcraft:
-    image: ghcr.io/tangency-labs/solidcraft-web:latest
+    image: ghcr.io/frinaldi69/pencilcad-web:latest
     build:
       context: ../..
       dockerfile: packaging/docker/Dockerfile

@@ -13,7 +13,7 @@ KT joint in a truss, a T, an L corner or a cross. The joint is strengthened, or 
 joined, by a flat **joint plate** laid on the coplanar faces of the tubes, on one side or both.
 The plate is bolted through the tubes, riveted, screwed to timber, or welded.
 
-Today SolidCraft has Mounting Plate (`frame.plate`, one face, a centred rectangle or round,
+Today PencilCAD has Mounting Plate (`frame.plate`, one face, a centred rectangle or round,
 never drills the member) and Gusset (`frame.gusset`, a triangle between two faces). Neither
 can make a plate whose outline follows several members, nor drill the tubes beneath it, nor keep
 the holes and edges within the limits a fabricator has to meet.
@@ -310,7 +310,7 @@ limited to the joint's members through the feature's participants.
 ### 6.4 Members of different sizes: packers
 
 - **Taken from the model, not set.** *My call* (builder check, Q1). In the prototype, alignment
-  and profiles are inputs because it has no model. In SolidCraft each member's position is
+  and profiles are inputs because it has no model. In PencilCAD each member's position is
   already fixed by its anchor, so the command reads it and never stores its own alignment or
   profile override. A setting that disagreed with the model would size a packer wrong, so the
   plate would float above a tube or cut into it.

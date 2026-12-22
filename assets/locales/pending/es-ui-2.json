@@ -116,7 +116,7 @@
     "ui.hole_far_cs_angle": "Ángulo del avellanado opuesto",
     "ui.hole_far_cs_diameter": "Ø del avellanado opuesto",
     "ui.hole_far_side": "Lado opuesto",
-    "ui.hole_targets_tip": "Los cuerpos que corta el agujero. Si no eliges ninguno, SolidCraft los escoge automáticamente.",
+    "ui.hole_targets_tip": "Los cuerpos que corta el agujero. Si no eliges ninguno, PencilCAD los escoge automáticamente.",
     "ui.import_warning_status": "importado con {count} aviso(s): {warning}",
     "ui.insert_as_group": "Insertar como grupo",
     "ui.insert_as_group_tip": "Trae el dibujo como un grupo que conserva su forma. Su origen es el punto colocado y su eje sigue el ángulo: restríngelos para colocar y girar el dibujo. El texto queda fuera del grupo.",

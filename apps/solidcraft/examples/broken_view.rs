@@ -27,7 +27,7 @@ impl eframe::App for App {
 
 fn main() -> eframe::Result {
     eframe::run_native(
-        "SolidCraft — Broken View interaction preview",
+        "PencilCAD — Broken View interaction preview",
         eframe::NativeOptions { viewport: egui::ViewportBuilder::default().with_inner_size([1180.0, 820.0]), ..Default::default() },
         Box::new(|cc| {
             solidcraft_theme::apply(&cc.egui_ctx);

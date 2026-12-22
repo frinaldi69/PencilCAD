@@ -10,7 +10,7 @@ This record follows the implementation from the first software Vulkan prototype 
 
 ## 2. Bring the pilot through the native CAD image path
 
-- Submitted an opt-in experimental image job from an authored SolidCraft part. The native path could produce PNG and linear EXR without modifying the saved CAD design; a controlled save/reopen reproduced the original image bytes.
+- Submitted an opt-in experimental image job from an authored PencilCAD part. The native path could produce PNG and linear EXR without modifying the saved CAD design; a controlled save/reopen reproduced the original image bytes.
 - The renderer became **Penumbra Render**. The project goal is one final-image renderer once saved projects, fallback, previews, cancellation and exports qualify. The interactive CAD viewport is separate; no shipping default was switched here.
 - Planar map packing, explicit material role validation, exact occurrence identity, and cache/layout tests allowed the prototype to reuse more data without broad scene assumptions. Duplicated triangle and bad geometry cases were traced separately rather than silently accepting it.
 

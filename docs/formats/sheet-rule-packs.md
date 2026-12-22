@@ -4,9 +4,9 @@ A rule pack is a small file of sheet metal rules that you or your fabrication sh
 match real stock and tooling. Import one from the Sheet Metal Rules manager (Standard library >
 Import pack…): its rules join your personal rules, which every design's manager offers.
 Export pack… writes your personal rules as a pack. Packs are read only from local files
-you choose; SolidCraft never fetches one.
+you choose; PencilCAD never fetches one.
 
-SolidCraft's standard library (`assets/sheet-metal/standard-library.json`) is itself a pack in
+PencilCAD's standard library (`assets/sheet-metal/standard-library.json`) is itself a pack in
 this format.
 
 ## JSON (version 1)
@@ -59,7 +59,7 @@ this format.
 - A rule may also give `relief_width`, `relief_depth`, `corner_relief`, `corner_relief_shape`
   (`notch`, `round`, `rectangular` or `tear`), `bend_relief_shape` (`rectangular`, `obround` or
   `tear`), `hem_gap`, `gap` and `angle_display` (`bend` or `included`), the values of
-  `sheet.manage_rules`. Imported into personal rules, what a rule leaves out takes SolidCraft's
+  `sheet.manage_rules`. Imported into personal rules, what a rule leaves out takes PencilCAD's
   default rule's value.
 - Values are expressions, as in the manager. Lengths carry their unit (`1.5 mm`, `0.0598 in`),
   since a pack goes into designs of any unit, and may use the rule's own `Thickness`
@@ -77,7 +77,7 @@ CRS 16 ga,Mild steel (cold-rolled),16 ga,Acme Fab stock list,0.0598 in,0.42,0.8 
 AL 3 mm,Aluminium 5052-H32,,,3 mm,0.45,3 mm
 ```
 
-Fields with commas or quotes are quoted as spreadsheets write them. A field SolidCraft writes
+Fields with commas or quotes are quoted as spreadsheets write them. A field PencilCAD writes
 that a spreadsheet would read as a formula starts with `'`, which is taken off again on import.
 
 ## What is refused

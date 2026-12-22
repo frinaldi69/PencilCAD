@@ -694,7 +694,7 @@ pub fn relaunch_with_version_compat() -> Result<bool, String> {
         return Ok(false);
     }
     log::info!("startup: OCLP detected; re-launching with {}=1", SYSTEM_VERSION_COMPAT_ENV);
-    solidcraft_engine::note!("SolidCraft: OCLP detected; re-launching with {}=1", SYSTEM_VERSION_COMPAT_ENV);
+    solidcraft_engine::note!("PencilCAD: OCLP detected; re-launching with {}=1", SYSTEM_VERSION_COMPAT_ENV);
     let exe = std::env::current_exe().map_err(|e| format!("could not find own executable: {e}"))?;
     let status = std::process::Command::new(&exe)
         .args(std::env::args_os().skip(1))
@@ -733,15 +733,15 @@ pub fn max_file_size(value: Option<&str>) -> Result<u64, String> {
 
 /// The message shown when no window could be opened at all.
 pub fn no_window_message(error: &str, settings: Option<&Path>) -> String {
-    let folder = settings.map(|d| d.display().to_string()).unwrap_or_else(|| "the SolidCraft settings folder".into());
+    let folder = settings.map(|d| d.display().to_string()).unwrap_or_else(|| "the PencilCAD settings folder".into());
     format!(
-        "SolidCraft could not open its window.\n\n{error}\n\n\
+        "PencilCAD could not open its window.\n\n{error}\n\n\
          The software renderer was tried too. Things to try:\n\
          - Install or update the graphics driver (on Windows, from the GPU maker's site rather than Windows Update).\n\
          - Over Remote Desktop or in a virtual machine, enable 3D acceleration or run it on the machine itself.\n\
          - Start it once with `solidcraft --safe-mode`.\n\
          - Rename the settings folder: {folder}\n\n\
-         More: https://docs.solidcraft.io/guide/troubleshooting.html"
+         More: https://github.com/frinaldi69/PencilCAD/blob/main/docs/book/src/guide/troubleshooting.md"
     )
 }
 
@@ -1276,7 +1276,7 @@ mod tests {
             assert!(recovered.attempt.is_none());
             assert_eq!(
                 recovered.note,
-                Some(format!("The previous start with Vulkan did not open the window. SolidCraft restored {label}.")),
+                Some(format!("The previous start with Vulkan did not open the window. PencilCAD restored {label}.")),
                 "recovery describes both APIs using their displayed names"
             );
             expected["backend"] = serde_json::json!(previous);
@@ -1534,7 +1534,7 @@ mod tests {
     fn only_opengl_on_windows_without_child_host_gets_the_system_title_bar() {
         use eframe::wgpu::Backends;
         assert!(system_title_bar(true, Backends::GL, false));
-        assert!(!system_title_bar(true, Backends::GL, true), "child surface host keeps SolidCraft's title bar");
+        assert!(!system_title_bar(true, Backends::GL, true), "child surface host keeps PencilCAD's title bar");
         for b in [Backends::DX12, Backends::VULKAN, Backends::DX12 | Backends::GL, Backends::VULKAN | Backends::GL, Backends::all()] {
             assert!(!system_title_bar(true, b, false), "{b:?}");
             assert!(!system_title_bar(true, b, true), "{b:?}");

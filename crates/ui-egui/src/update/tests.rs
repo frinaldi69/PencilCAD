@@ -192,7 +192,7 @@ fn release() -> Release {
         "solidcraft-0.10.0-linux-x86_64.AppImage.zsync",
         "solidcraft-0.10.0-linux-x86_64.tar.gz",
         "solidcraft-0.10.0-linux-aarch64.tar.gz",
-        "SolidCraft-0.10.0-windows-x64.exe",
+        "PencilCAD-0.10.0-windows-x64.exe",
         "solidcraft-linux-aarch64.AppImage",
         "solidcraft-linux-aarch64.deb",
         "solidcraft-linux-x86_64.AppImage",
@@ -212,11 +212,11 @@ fn release() -> Release {
     ];
     let assets: Vec<Value> = names
         .iter()
-        .map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/{n}")}))
+        .map(|n| json!({"name": n, "size": 10, "browser_download_url": format!("https://github.com/frinaldi69/PencilCAD/releases/download/v0.10.0/{n}")}))
         .collect();
     let body = json!({
-        "tag_name": "v0.10.0", "name": "SolidCraft v0.10.0", "body": "**What's new**\n\n- Surface tools.",
-        "html_url": "https://github.com/bherbruck/solidcraft/releases/tag/v0.10.0", "draft": false, "prerelease": false, "assets": assets,
+        "tag_name": "v0.10.0", "name": "PencilCAD v0.10.0", "body": "**What's new**\n\n- Surface tools.",
+        "html_url": "https://github.com/frinaldi69/PencilCAD/releases/tag/v0.10.0", "draft": false, "prerelease": false, "assets": assets,
     });
     Release::parse(body.to_string().as_bytes()).unwrap()
 }
@@ -226,7 +226,7 @@ fn a_lone_exe_falls_back_to_the_raw_exe_when_a_release_has_no_portable_zip() {
     let mut r = release();
     r.assets.retain(|a| !a.name.ends_with("-portable.zip"));
     let name = |arch: &str| r.asset_for(&InstallKind::WindowsExe, arch).map(|a| a.name.clone());
-    assert_eq!(name("x86_64").as_deref(), Some("SolidCraft-0.10.0-windows-x64.exe"));
+    assert_eq!(name("x86_64").as_deref(), Some("PencilCAD-0.10.0-windows-x64.exe"));
     // Only x64 ever had the raw .exe.
     assert_eq!(name("aarch64"), None);
 }
@@ -254,14 +254,14 @@ fn each_installation_gets_its_own_file() {
     // Download: the file, or the page when there is none or a package manager updates it.
     assert_eq!(
         r.download_url(&InstallKind::WindowsMsi, "x86_64"),
-        "https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/solidcraft-windows-x64.msi"
+        "https://github.com/frinaldi69/PencilCAD/releases/download/v0.10.0/solidcraft-windows-x64.msi"
     );
-    assert_eq!(r.download_url(&InstallKind::Other, "x86_64"), "https://github.com/bherbruck/solidcraft/releases/tag/v0.10.0");
+    assert_eq!(r.download_url(&InstallKind::Other, "x86_64"), "https://github.com/frinaldi69/PencilCAD/releases/tag/v0.10.0");
     assert_eq!(r.download_url(&InstallKind::Flatpak(APP_ID.into()), "x86_64"), r.page);
     assert_eq!(r.download_url(&InstallKind::Snap { store: true }, "x86_64"), r.page);
     assert_eq!(
         r.download_url(&InstallKind::Snap { store: false }, "x86_64"),
-        "https://github.com/bherbruck/solidcraft/releases/download/v0.10.0/solidcraft-linux-x86_64.snap"
+        "https://github.com/frinaldi69/PencilCAD/releases/download/v0.10.0/solidcraft-linux-x86_64.snap"
     );
     assert_eq!(
         InstallKind::Snap { store: false }.update_command(Some("solidcraft-linux-x86_64.snap")).as_deref(),
@@ -292,7 +292,7 @@ fn release_answers_are_checked() {
     let r = Release::parse(
         json!({"tag_name": "v1.0.0", "html_url": "https://evil.example/x", "assets": [
             {"name": "solidcraft-windows-x64.msi", "browser_download_url": "https://evil.example/a.msi"},
-            {"name": "solidcraft-windows-x86.msi", "browser_download_url": "https://github.com/bherbruck/solidcraft/releases/download/v1.0.0/solidcraft-windows-x86.msi"},
+            {"name": "solidcraft-windows-x86.msi", "browser_download_url": "https://github.com/frinaldi69/PencilCAD/releases/download/v1.0.0/solidcraft-windows-x86.msi"},
         ]})
         .to_string()
         .as_bytes(),
@@ -300,7 +300,7 @@ fn release_answers_are_checked() {
     .unwrap();
     assert_eq!(r.page, RELEASES_PAGE);
     assert_eq!(r.assets.len(), 1);
-    assert_eq!(r.name, "SolidCraft v1.0.0");
+    assert_eq!(r.name, "PencilCAD v1.0.0");
     // Huge notes are cut (on a character boundary).
     let r = Release::parse(json!({"tag_name": "v1.0.0", "body": "é".repeat(MAX_NOTES)}).to_string().as_bytes()).unwrap();
     assert!(r.notes.len() <= MAX_NOTES + 8 && r.notes.ends_with('…'));
@@ -441,9 +441,9 @@ fn next_release_feed(dir: &Path) -> (PathBuf, String) {
     let path = dir.join("latest.json");
     let body = json!({
         "tag_name": format!("v{v}"),
-        "name": format!("SolidCraft {v}"),
+        "name": format!("PencilCAD {v}"),
         "body": "## What's new\n\n- Faster rebuilds.",
-        "html_url": format!("https://github.com/bherbruck/solidcraft/releases/tag/v{v}"),
+        "html_url": format!("https://github.com/frinaldi69/PencilCAD/releases/tag/v{v}"),
         "assets": []
     });
     std::fs::write(&path, body.to_string()).unwrap();
@@ -630,7 +630,7 @@ fn help_menu_checks_with_automatic_checks_off_and_offers_installation() {
     assert!(h.app.updater.open);
     assert!(h.app.preferences.update.skipped.is_empty());
     assert_eq!(h.app.preferences.update.remind_after, 0.0);
-    assert!(h.widget(&format!("SolidCraft {version} is available")).is_some());
+    assert!(h.widget(&format!("PencilCAD {version} is available")).is_some());
     assert!(h.widget("Download and verify").is_some(), "the macOS download is offered immediately");
     assert!(h.app.updater.job.is_none());
 }
@@ -662,7 +662,7 @@ fn help_check_shows_progress_and_up_to_date_then_closes() {
     tx.send(Ok(release)).unwrap();
     h.frames(2);
     assert_eq!(h.app.updater.status, Status::UpToDate);
-    assert!(h.widget("SolidCraft is up to date.").is_some());
+    assert!(h.widget("PencilCAD is up to date.").is_some());
     assert!(h.widget("Download in web browser").is_none() && h.widget("Update now").is_none());
     let [x, y] = h.widget("Close").unwrap();
     h.call("ui.click", json!({"x": x, "y": y}));
@@ -670,7 +670,7 @@ fn help_check_shows_progress_and_up_to_date_then_closes() {
     // Reopening during the cooldown still shows the result, without another request.
     h.app.updater.last_manual = unix_now();
     h.call("ui.help", json!({"item": "updates"}));
-    assert!(h.widget("SolidCraft is up to date.").is_some());
+    assert!(h.widget("PencilCAD is up to date.").is_some());
     assert!(h.app.updater.rx.is_none());
 }
 
@@ -683,7 +683,7 @@ fn help_check_reports_network_errors_and_rate_limits_in_the_window() {
         h.frames(2);
         assert_eq!(h.app.updater.status, Status::Failed(error.to_string()));
         assert!(h.widget(&format!("Couldn't check: {error}")).is_some());
-        assert!(h.widget("SolidCraft is up to date.").is_none());
+        assert!(h.widget("PencilCAD is up to date.").is_none());
         if matches!(error, FetchError::RateLimited { .. }) {
             h.call("ui.help", json!({"item": "updates"}));
             assert!(h.app.updater.rx.is_none(), "the server's rate limit is honoured");
@@ -700,16 +700,16 @@ fn help_check_result_follows_the_selected_language() {
     let release = Release::parse(json!({"tag_name": current_version(), "assets": []}).to_string().as_bytes()).unwrap();
     tx.send(Ok(release)).unwrap();
     h.frames(2);
-    assert!(h.widget("SolidCraft ist aktuell.").is_some());
+    assert!(h.widget("PencilCAD ist aktuell.").is_some());
     for (language, title, message) in [
-        ("fr", "Rechercher des mises à jour", "SolidCraft est à jour."),
-        ("ja", "アップデートを確認", "SolidCraft は最新です。"),
-        ("zh-TW", "檢查更新", "SolidCraft 已是最新版本。"),
+        ("fr", "Rechercher des mises à jour", "PencilCAD est à jour."),
+        ("ja", "アップデートを確認", "PencilCAD は最新です。"),
+        ("zh-TW", "檢查更新", "PencilCAD 已是最新版本。"),
     ] {
         h.call("ui.prefs", json!({"language": language}));
         assert!(h.widget(title).is_some(), "the window title follows {language}");
         assert!(h.widget(message).is_some(), "the result follows {language}");
-        assert!(h.widget("SolidCraft is up to date.").is_none());
+        assert!(h.widget("PencilCAD is up to date.").is_none());
     }
 }
 
@@ -719,7 +719,7 @@ fn help_check_explains_when_checks_are_unavailable() {
     h.app.updater.off = true;
     h.call("ui.help", json!({"item": "updates"}));
     assert!(h.widget("Update checks are not available for this installation.").is_some());
-    assert!(h.widget("SolidCraft is up to date.").is_none());
+    assert!(h.widget("PencilCAD is up to date.").is_none());
     assert!(h.app.updater.rx.is_none());
 }
 
@@ -743,7 +743,7 @@ fn closing_a_manual_check_does_not_reopen_it_when_an_update_arrives() {
 #[test]
 fn the_updater_lets_the_window_rest() {
     let dir = scratch();
-    let dmg = dir.0.join("SolidCraft.dmg");
+    let dmg = dir.0.join("PencilCAD.dmg");
     std::fs::write(&dmg, b"dmg").unwrap();
     let mut h = windows_update_offer("- Faster rebuilds.\n");
     let progress = Arc::new(install::Progress::default());
@@ -920,7 +920,7 @@ fn russian_update_actions_fit_when_the_window_is_narrow() {
         let screen = h.ctx.content_rect();
         assert!(screen.contains_rect(footer) && window.contains_rect(footer), "{width}: footer {footer:?} is visible in {window:?}");
         for (key, label) in
-            [("dialog:ok", "Установить (закроет SolidCraft)"), ("dialog:apply", "Пропустить эту версию"), ("dialog:cancel", "Напомнить позже")]
+            [("dialog:ok", "Установить (закроет PencilCAD)"), ("dialog:apply", "Пропустить эту версию"), ("dialog:cancel", "Напомнить позже")]
         {
             let target = crate::scenario::rect_of(key).unwrap();
             assert!(footer.contains_rect(target), "{width}: {label} target {target:?} in {footer:?}");
@@ -1000,10 +1000,10 @@ fn the_pill_shortens_in_a_narrow_title_bar() {
     assert!(shortened, "the long label gives way in a narrow bar");
 }
 
-/// Update, Donate and Discord are one kind of chip: the same height in both panel layouts, never
-/// crossing each other or Report a bug, at a wide and at narrow window widths.
+/// Update and Report a bug are one kind of chip: the same height in both panel layouts, never
+/// crossing each other, at a wide and at narrow window widths.
 #[test]
-fn the_update_chip_matches_the_link_chips_in_both_layouts() {
+fn the_update_chip_matches_the_report_chip_in_both_layouts() {
     let dir = scratch();
     let (feed, _) = next_release_feed(&dir.0);
     let mut h = crate::scenario::Harness::new();
@@ -1016,16 +1016,9 @@ fn the_update_chip_matches_the_link_chips_in_both_layouts() {
         for width in [1920.0, 1280.0, 1024.0, 900.0] {
             h.call("ui.resize", json!({"width": width, "height": 720}));
             h.frames(3);
-            let chips: Vec<_> = ["titlebar:update", "titlebar:kofi", "titlebar:discord", "titlebar:report"]
-                .into_iter()
-                .filter_map(|name| crate::scenario::rect_of(name).map(|r| (name, r)))
-                .collect();
+            let chips: Vec<_> =
+                ["titlebar:update", "titlebar:report"].into_iter().filter_map(|name| crate::scenario::rect_of(name).map(|r| (name, r))).collect();
             assert!(chips.iter().any(|(n, _)| *n == "titlebar:update"), "{layout} {width}: Update is on the bar");
-            if width == 1920.0 {
-                for name in ["titlebar:kofi", "titlebar:discord"] {
-                    assert!(chips.iter().any(|(n, _)| *n == name), "{layout} {width}: {name} is on the bar");
-                }
-            }
             for (name, r) in &chips {
                 assert_eq!(r.height(), solidcraft_ui_kit::app_bar::PILL_HEIGHT, "{layout} {width}: {name} {r:?}");
                 for (other, o) in &chips {
@@ -1180,19 +1173,19 @@ fn releases_under_either_owner_are_accepted() {
 fn the_version_links_to_its_release_notes() {
     // A release build opens the page of its own release; stable, candidate and nightly tags all exist.
     for v in ["0.17.0", "0.21.0-rc.2", "0.20.0-nightly.20261023.69.1"] {
-        assert_eq!(release_notes_url(v, true), format!("https://github.com/tangency-labs/solidcraft/releases/tag/v{v}"));
+        assert_eq!(release_notes_url(v, true), format!("https://github.com/frinaldi69/PencilCAD/releases/tag/v{v}"));
     }
     // A development build has no release of its own: the release history, which is what the issue asks for.
-    assert_eq!(release_notes_url("0.17.0", false), "https://github.com/tangency-labs/solidcraft/releases");
+    assert_eq!(release_notes_url("0.17.0", false), "https://github.com/frinaldi69/PencilCAD/releases");
     // Anything that is not a version never ends up in a URL.
-    assert_eq!(release_notes_url("0.1/../../x", true), "https://github.com/tangency-labs/solidcraft/releases");
+    assert_eq!(release_notes_url("0.1/../../x", true), "https://github.com/frinaldi69/PencilCAD/releases");
 }
 
 #[test]
 fn unavailable_preferences_show_disabled_update_controls_and_real_values() {
     use egui::accesskit::{Role, Toggled};
     let _language = solidcraft_ui_text::scope("en");
-    for kind in [InstallKind::Dev, InstallKind::Web, InstallKind::Flatpak("io.solidcraft.SolidCraft".into())] {
+    for kind in [InstallKind::Dev, InstallKind::Web, InstallKind::Flatpak("io.solidcraft.PencilCAD".into())] {
         for checked in [false, true] {
             let mut h = crate::scenario::Harness::new();
             h.app.home.open = false;
@@ -1407,7 +1400,7 @@ fn open_update_window(managed: Option<&str>) -> (crate::scenario::Harness, Scrat
 fn a_managed_install_points_to_its_manager_instead_of_updating_itself() {
     let (mut h, _dir) = open_update_window(Some("ArtCraft Launcher"));
     assert_eq!(install_method(&mut h.app), None, "no AppImage self-replace");
-    assert!(h.widget("Update available: update SolidCraft in ArtCraft Launcher").is_some());
+    assert!(h.widget("Update available: update PencilCAD in ArtCraft Launcher").is_some());
     for gone in ["Update now", "Download in web browser", "Open release page"] {
         assert!(h.widget(gone).is_none(), "{gone} is not offered");
     }
@@ -1425,7 +1418,7 @@ fn an_unmanaged_install_updates_itself_as_before() {
     // Next to the one-click update, the other button only opens the file's link in the web browser,
     // and its label says so (#22585).
     assert!(h.widget("Download in web browser").is_some());
-    assert!(h.widget("Update available: update SolidCraft in ArtCraft Launcher").is_none());
+    assert!(h.widget("Update available: update PencilCAD in ArtCraft Launcher").is_none());
 }
 
 #[test]
@@ -1462,15 +1455,16 @@ fn install_selection_refreshes_the_button_and_progress_before_completion() {
     h.app.updater.release = Some(shown);
     h.app.updater.kind = Some(InstallKind::AppImage(target));
     h.app.updater.open = true;
-    h.app.services.http_get = Some(Arc::new(move |url| {
-        if url == LATEST_API {
-            return Ok(json!({"tag_name":"v999.1.0", "assets":[
-                {"name": name, "browser_download_url":format!("https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/{name}")},
-                {"name": install::SUMS, "browser_download_url":"https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/SHA256SUMS.txt"}
+    h.app.services.http_get =
+        Some(Arc::new(move |url| {
+            if url == LATEST_API {
+                return Ok(json!({"tag_name":"v999.1.0", "assets":[
+                {"name": name, "browser_download_url":format!("https://github.com/frinaldi69/PencilCAD/releases/download/v999.1.0/{name}")},
+                {"name": install::SUMS, "browser_download_url":"https://github.com/frinaldi69/PencilCAD/releases/download/v999.1.0/SHA256SUMS.txt"}
             ]}).to_string().into_bytes());
-        }
-        Ok(format!("{}  {name}\n", "a".repeat(64)).into_bytes())
-    }));
+            }
+            Ok(format!("{}  {name}\n", "a".repeat(64)).into_bytes())
+        }));
     let (tx, rx) = std::sync::mpsc::channel();
     let rx = std::sync::Mutex::new(rx);
     h.app.services.http_download = Some(Arc::new(move |_, _, _| {
@@ -1508,17 +1502,18 @@ fn cancel_download_leaves_downloading_immediately() {
     h.app.updater.open = true;
     let (gate_tx, gate_rx) = std::sync::mpsc::channel();
     let gate_rx = std::sync::Mutex::new(gate_rx);
-    h.app.services.http_get = Some(Arc::new(move |url| {
-        if url == LATEST_API {
-            return Ok(json!({"tag_name":"v999.1.0", "assets":[
-                {"name": name, "browser_download_url":format!("https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/{name}")},
-                {"name": install::SUMS, "browser_download_url":"https://github.com/tangency-labs/solidcraft/releases/download/v999.1.0/SHA256SUMS.txt"}
+    h.app.services.http_get =
+        Some(Arc::new(move |url| {
+            if url == LATEST_API {
+                return Ok(json!({"tag_name":"v999.1.0", "assets":[
+                {"name": name, "browser_download_url":format!("https://github.com/frinaldi69/PencilCAD/releases/download/v999.1.0/{name}")},
+                {"name": install::SUMS, "browser_download_url":"https://github.com/frinaldi69/PencilCAD/releases/download/v999.1.0/SHA256SUMS.txt"}
             ]}).to_string().into_bytes());
-        }
-        // Stall checksum GET until the test ends so Cancel has to work before the body download.
-        let _ = gate_rx.lock().unwrap().recv();
-        Ok(format!("{}  {name}\n", "a".repeat(64)).into_bytes())
-    }));
+            }
+            // Stall checksum GET until the test ends so Cancel has to work before the body download.
+            let _ = gate_rx.lock().unwrap().recv();
+            Ok(format!("{}  {name}\n", "a".repeat(64)).into_bytes())
+        }));
     h.app.services.http_download = Some(Arc::new(|_, _, _| Err(FetchError::Failed("download must not start".into()))));
     start_install(&mut h.app, &egui::Context::default());
     assert!(h.app.updater.job.is_some());
@@ -1589,7 +1584,7 @@ fn verified_macos_update_waits_for_quit_and_retries_after_cancel() {
     assert!(h.app.session.is_dirty());
 
     let staging = scratch();
-    let dmg = staging.0.join("SolidCraft update '0.45'.dmg");
+    let dmg = staging.0.join("PencilCAD update '0.45'.dmg");
     std::fs::write(&dmg, b"test image already verified by the download job").unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     h.app.updater.job = Some((rx, Arc::new(install::Progress::default())));
@@ -1600,7 +1595,7 @@ fn verified_macos_update_waits_for_quit_and_retries_after_cancel() {
     h.frames(3);
     assert!(h.widget("Quit and update").is_some(), "a separate, deliberate quit action is offered");
     assert!(h.widget("1. Choose Quit and update, then save any unsaved designs when prompted.").is_some());
-    assert!(h.widget("2. In Finder, drag SolidCraft to Applications, replacing the previous version.").is_some());
+    assert!(h.widget("2. In Finder, drag PencilCAD to Applications, replacing the previous version.").is_some());
 
     let button = h.widget("Quit and update").unwrap();
     h.call("ui.click", json!({"x":button[0],"y":button[1]}));
@@ -1850,7 +1845,7 @@ fn every_other_build_keeps_the_updater() {
 
 // ---- release notes in the interface language (#7575) ------------------------------------------
 
-const NOTES_BASE: &str = "https://github.com/tangency-labs/solidcraft/releases/download/v999.0.0/";
+const NOTES_BASE: &str = "https://github.com/frinaldi69/PencilCAD/releases/download/v999.0.0/";
 
 /// A release whose notes are English, with translated notes for the languages in `translated`.
 fn release_with_translated_notes(translated: &[&str]) -> Release {
@@ -2165,7 +2160,7 @@ fn the_update_finds_the_mcp_servers_ai_apps_left_running_and_other_windows_but_n
         ],
         "this window (11), its supervisor (10) and its graphics test (12) are never counted"
     );
-    assert_eq!(others::describe(&found), "3 MCP servers (started by claude, codex), 1 SolidCraft window");
+    assert_eq!(others::describe(&found), "3 MCP servers (started by claude, codex), 1 PencilCAD window");
 }
 
 #[test]
@@ -2175,11 +2170,11 @@ fn a_macos_bundle_counts_the_cli_the_app_runs_as_an_mcp_server() {
     // Monitor shows it as SolidCraft (#22835).
     let app = "/Applications/SolidCraft.app/Contents/MacOS/SolidCraft";
     let list = vec![
-        process(5, Some(1), app, &[app], "SolidCraft"),
-        process(6, Some(5), app, &[app, "--crash-watch"], "SolidCraft"),
+        process(5, Some(1), app, &[app], "PencilCAD"),
+        process(6, Some(5), app, &[app, "--crash-watch"], "PencilCAD"),
         process(7, Some(1), "/usr/local/bin/claude", &["claude"], "claude"),
-        process(8, Some(7), app, &["/usr/local/bin/solidcraft-cli", "--cli", "mcp"], "SolidCraft"),
-        process(9, Some(1), "/Applications/SolidCraft Old.app/Contents/MacOS/SolidCraft", &["x", "--cli", "mcp"], "SolidCraft"),
+        process(8, Some(7), app, &["/usr/local/bin/solidcraft-cli", "--cli", "mcp"], "PencilCAD"),
+        process(9, Some(1), "/Applications/SolidCraft Old.app/Contents/MacOS/SolidCraft", &["x", "--cli", "mcp"], "PencilCAD"),
     ];
     let found = others::find(&list, 5, Path::new("/Applications/SolidCraft.app"));
     assert_eq!(found.len(), 1, "{found:?}");
@@ -2364,12 +2359,12 @@ fn a_blocked_update_names_what_runs_and_close_them_and_update_goes_on() {
     // closes them, and the button waits for that.
     let (message, label) = if others::ASKS_WINDOWS {
         (
-            "Still running from this installation: 1 SolidCraft window. The update can't replace SolidCraft while they run. Close them and update asks them to close; a SolidCraft window asks about unsaved designs first.",
+            "Still running from this installation: 1 PencilCAD window. The update can't replace PencilCAD while they run. Close them and update asks them to close; a PencilCAD window asks about unsaved designs first.",
             "Close them and update",
         )
     } else {
         (
-            "Still running from this installation: 1 SolidCraft window. The update can't replace SolidCraft while they run. Close those SolidCraft windows yourself, so each can ask about its unsaved designs; Update when they're closed ends the MCP servers and waits up to a minute for the windows.",
+            "Still running from this installation: 1 PencilCAD window. The update can't replace PencilCAD while they run. Close those PencilCAD windows yourself, so each can ask about its unsaved designs; Update when they're closed ends the MCP servers and waits up to a minute for the windows.",
             "Update when they're closed",
         )
     };

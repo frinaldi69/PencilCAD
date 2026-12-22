@@ -29,9 +29,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-REPO = "tangency-labs/solidcraft"
+REPO = "frinaldi69/PencilCAD"
 EXE = "solidcraft-cli.exe" if os.name == "nt" else "solidcraft-cli"
-HINT = "install SolidCraft from solidcraft.io or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
+HINT = "install PencilCAD from github.com/frinaldi69/PencilCAD or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
 
 
 class DownloadError(RuntimeError):

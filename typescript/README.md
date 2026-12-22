@@ -1,6 +1,6 @@
 # solidcraft (TypeScript)
 
-Parametric parts written as TSX that build real [SolidCraft](https://solidcraft.io) designs: a `.sc`
+Parametric parts written as TSX that build real [PencilCAD](https://github.com/frinaldi69/PencilCAD) designs: a `.sc`
 file with the whole history (sketches, extrudes, fillets, holes, patterns) and the parameters, so
 the part stays editable in the app. It drives `solidcraft-cli mcp` the way the Python client does
 (`python/`), and every engine command is also there, typed, through `Session`.

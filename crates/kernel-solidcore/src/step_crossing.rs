@@ -19,7 +19,7 @@ fn crossing(what: &str, e: impl std::fmt::Display) -> BackendError {
 impl StepCrossing for SolidcoreStepCrossing {
     fn write(&self, record: &Brep) -> Result<String, BackendError> {
         let body = Body::from_record(record.clone()).map_err(|e| crossing("the record", e))?;
-        crate::step_export(&[&body], "SolidCraft").map_err(|e| crossing("solidcore's STEP writer", e))
+        crate::step_export(&[&body], "PencilCAD").map_err(|e| crossing("solidcore's STEP writer", e))
     }
 
     fn read(&self, step: &str) -> Result<Brep, BackendError> {

@@ -36,7 +36,7 @@ fn main() -> ExitCode {
     use std::os::unix::process::CommandExt as _;
 
     let Some(app) = app_beside_this_program() else {
-        let _ = writeln!(std::io::stderr(), "solidcraft-cli: SolidCraft is not beside this program ({APP}); install the package again");
+        let _ = writeln!(std::io::stderr(), "solidcraft-cli: PencilCAD is not beside this program ({APP}); install the package again");
         return ExitCode::FAILURE;
     };
     // `exec` replaces this process, so the CLI keeps its standard input, output and signals.
@@ -51,7 +51,7 @@ fn main() -> ExitCode {
 
     let app = std::env::current_exe().ok().and_then(|exe| Some(exe.parent()?.join("solidcraft.exe"))).filter(|app| app.is_file());
     let Some(app) = app else {
-        let _ = writeln!(std::io::stderr(), "solidcraft-cli: SolidCraft is not beside this program (solidcraft.exe); install SolidCraft again");
+        let _ = writeln!(std::io::stderr(), "solidcraft-cli: PencilCAD is not beside this program (solidcraft.exe); install PencilCAD again");
         return ExitCode::FAILURE;
     };
     // Ctrl+C reaches every program on the console. The app ends on it, as the real CLI does; this
@@ -78,6 +78,6 @@ fn main() -> ExitCode {
 #[cfg(not(any(unix, windows)))]
 fn main() -> ExitCode {
     use std::io::Write as _;
-    let _ = writeln!(std::io::stderr(), "solidcraft-cli: this launcher starts the SolidCraft app's CLI on Windows, macOS, Linux and FreeBSD");
+    let _ = writeln!(std::io::stderr(), "solidcraft-cli: this launcher starts the PencilCAD app's CLI on Windows, macOS, Linux and FreeBSD");
     ExitCode::FAILURE
 }

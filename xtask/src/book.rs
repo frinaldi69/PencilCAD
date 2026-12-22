@@ -35,7 +35,6 @@ const SCREENSHOTS: &[&str] = &[
 /// Builds the SolidCraft mdBook documentation and verifies or captures UI screenshots.
 pub fn run(root: &Path, build: bool) -> Result<(), String> {
     let book = root.join("docs/book");
-    std::fs::copy(root.join("assets/branding/web/source/og.png"), book.join("src/og.png")).map_err(|e| format!("book preview card: {e}"))?;
     let mut c = cargo();
     c.args(["build", "-q", "--release", "-p", "solidcraft-cli"]);
     crate::run(c, "cargo build -p solidcraft-cli")?;
