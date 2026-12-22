@@ -35,15 +35,15 @@ fi
 if [ "$half" = rust ]; then exit; fi
 
 # The icon catalog, from the one picture in assets/.
-mkdir -p "$here/build"
 rm -rf "$here/build/Assets.xcassets"
+mkdir -p "$here/build/Assets.xcassets"
+echo '{"info":{"author":"xcode","version":1}}' >"$here/build/Assets.xcassets/Contents.json"
 icon="$root/assets/icons/app/ios/icon-1024.png"
 appicon=
 if [ -f "$icon" ]; then
     set="$here/build/Assets.xcassets/AppIcon.appiconset"
     mkdir -p "$set"
     cp "$icon" "$set/icon-1024.png"
-    echo '{"info":{"author":"xcode","version":1}}' >"$here/build/Assets.xcassets/Contents.json"
     echo '{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' >"$set/Contents.json"
     appicon=AppIcon
 fi

@@ -114,6 +114,16 @@ jobs:
           path: shots
           if-no-files-found: ignore
           retention-days: 3
+      # Also in the log, for a reader who can reach that but not the artifact.
+      - name: Pictures as text
+        if: inputs.sdk == 'iphonesimulator' && !cancelled()
+        run: |
+          for picture in shots/*.png; do
+            sips -Z 1200 -s format jpeg -s formatOptions 50 "$picture" --out small.jpg >/dev/null
+            echo "picture $(basename "$picture" .png)"
+            base64 -b 2000 -i small.jpg
+            echo "end of picture"
+          done
       - name: Package
         if: inputs.sdk == 'iphoneos'
         run: |
@@ -121,7 +131,9 @@ jobs:
           cp -R apps/solidcraft-ios/xcode/build/derived/Build/Products/Release-iphoneos/PencilCAD.app Payload/
           cp LICENSE-MIT LICENSE-APACHE NOTICE THIRD-PARTY-LICENSES.txt Payload/PencilCAD.app/
           zip -qry PencilCAD.ipa Payload
-          ls -lh PencilCAD.ipa
+          ls -lh PencilCAD.ipa Payload/PencilCAD.app
+          size -m Payload/PencilCAD.app/PencilCAD | grep -v Section
+          otool -L Payload/PencilCAD.app/PencilCAD
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.sdk == 'iphoneos'
         with:
