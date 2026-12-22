@@ -678,7 +678,7 @@ fn sketch_and_extrude_on_every_flat_face(s: &Session, dir: &std::path::Path, lab
     faces.len()
 }
 
-/// The logo: one sketch extruded up and the same sketch extruded down, joined. Its side walls
+/// A stepped cube: one sketch extruded up and the same sketch extruded down, joined. Its side walls
 /// are merged from both extrudes' sides, or run along two coincident sketch lines (squares drawn
 /// edge to edge); each still takes a sketch that follows it, as the tops and bottoms do.
 #[test]
@@ -693,10 +693,10 @@ fn every_flat_face_of_one_sketch_extruded_up_and_down_takes_an_attached_sketch()
     assert_eq!(sketch_and_extrude_on_every_flat_face(&s, &dir, "synthetic"), 12, "8 side walls, top, bottom, 2 at the sketch plane");
     let reopened = save_and_reopen(&mut s, &dir, "synthetic.solidcraft");
     assert_eq!(sketch_and_extrude_on_every_flat_face(&reopened, &dir, "synthetic-reopened"), 12);
-    // The logo design as it was reported (format 17, with a removed shelled body before it).
-    let mut logo = Session::default();
-    run(&mut logo, "doc.open", json!({"path": root.join("logo-up-down-join.sc").to_string_lossy()}));
-    assert_eq!(sketch_and_extrude_on_every_flat_face(&logo, &dir, "logo"), 12);
+    // The design as it was reported (format 17, with a removed shelled body before it).
+    let mut reported = Session::default();
+    run(&mut reported, "doc.open", json!({"path": root.join("stepped-cube-up-down-join.sc").to_string_lossy()}));
+    assert_eq!(sketch_and_extrude_on_every_flat_face(&reported, &dir, "reported"), 12);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
