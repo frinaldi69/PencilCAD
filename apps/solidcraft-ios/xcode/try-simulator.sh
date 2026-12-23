@@ -9,6 +9,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 products="$here/build/derived/Build/Products"
 bundle=io.github.frinaldi69.pencilcad
 part=$(cd "$here/../../../crates/kernel-solidcore/tests/fixtures" && pwd)/nist_ctc_01_asme1_rd.stp
+mesh="$here/../../../tests/oracle/23-bracket-multifeature/reference.stl"
 
 device=$(xcrun simctl list devices available | grep -E 'iPad Pro 11|iPad Pro \(11|iPad Air 11' | head -1 | grep -oE '[0-9A-F-]{36}')
 xcrun simctl boot "$device" || true
@@ -42,6 +43,8 @@ sleep 10
 ps -o time= -p "$pid" || true
 
 if [ "$failed" = 0 ]; then
+    # For iOS's open dialog, which shows the app's own folder.
+    cp "$mesh" "$(xcrun simctl get_app_container "$device" "$bundle" data)/Documents/bracket.stl"
     TEST_RUNNER_PICTURES="$out" TEST_RUNNER_PART="$part" xcodebuild test-without-building \
         -xctestrun "$(ls "$products"/*.xctestrun)" -destination "id=$device" -resultBundlePath "$here/build/fingers.xcresult" || failed=1
     # What iOS had on the screen where a button was missing (Fingers.swift).

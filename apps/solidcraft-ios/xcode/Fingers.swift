@@ -77,13 +77,17 @@ final class Fingers: XCTestCase {
         missing(names[0])
     }
 
-    /// Picks the file of this kind in iOS's own dialog, or closes that. The dialog begins with the
-    /// recent files, which a simulator doesn't list: the file is on the iPad itself.
-    @MainActor private func pick(_ ending: String) {
-        let place = app.cells.matching(NSPredicate(format: "label == 'On My iPad'")).firstMatch
-        if place.waitForExistence(timeout: 90) { tap(place.frame.midX, place.frame.midY) }
+    /// Picks the file of this kind in iOS's own dialog after opening these places, or closes that. The
+    /// dialog begins with the recent files, which a simulator doesn't list.
+    @MainActor private func pick(_ ending: String, in places: [String]) {
+        for place in places {
+            let cell = app.cells.matching(NSPredicate(format: "label BEGINSWITH %@ OR identifier BEGINSWITH %@", place, place)).firstMatch
+            guard cell.waitForExistence(timeout: 90) else { missing(place); break }
+            tap(cell.frame.midX, cell.frame.midY)
+        }
         let file = app.cells.matching(NSPredicate(format: "identifier CONTAINS[c] %@ OR label CONTAINS[c] %@", ending, ending)).firstMatch
         if file.waitForExistence(timeout: 30) {
+            picture("dialog")
             tap(file.frame.midX, file.frame.midY)
             // A tap opens a file, or only marks it for this button.
             Thread.sleep(forTimeInterval: 2)
@@ -121,6 +125,22 @@ final class Fingers: XCTestCase {
         tap(564, 717)
         Thread.sleep(forTimeInterval: 10)
         picture("part")
+    }
+
+    /// A file in the app's own folder, where try-simulator.sh puts one: Open on the start page.
+    @MainActor func testAPickedFile() {
+        continueAfterFailure = true
+        app.launch()
+        Thread.sleep(forTimeInterval: 10)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 2)
+        tap(39, 228)
+        pick("stl", in: ["On My iPad", "PencilCAD"])
+        picture("picked")
+        // Its unit: millimetres.
+        tap(753, 424)
+        picture("mesh")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     @MainActor func testFingers() {
@@ -205,14 +225,6 @@ final class Fingers: XCTestCase {
         picture("export-dialog")
         press(["Move", "Save", "Export"], in: app)
         picture("exported")
-        // The STL opened again: File > Open.
-        tap(185, 49)
-        tap(239, 234)
-        pick("stl")
-        picture("picked")
-        // Its unit: millimetres.
-        tap(753, 424)
-        picture("mesh")
 
         // Away to the Home Screen and back.
         XCUIDevice.shared.press(.home)
