@@ -41,13 +41,26 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             target
-          key: &key ipados-linux-${{ inputs.target }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: ipados-linux-${{ inputs.target }}-
+          # The SDK first: one target's name begins with the other's (aarch64-apple-ios, ...-ios-sim).
+          key: &key ipados-linux-${{ inputs.sdk }}-${{ inputs.arch }}-${{ github.sha }}-${{ github.run_attempt }}
+          # The last two are from before the key named the SDK.
+          restore-keys: |
+            ipados-linux-${{ inputs.sdk }}-${{ inputs.arch }}-
+            ipados-linux-${{ inputs.target }}-6d30eecc74
+            ipados-linux-${{ inputs.target }}-95a3a6065d
       - name: Mark what changed since the cached build
         id: warm
         run: |
           mkdir -p target
           python3 -I scripts/ci/warm_target.py prepare --target target --writer
+      # GitHub shuts the machine down when solidcraft-ui-egui takes more memory than it has.
+      - name: Swap space
+        run: |
+          sudo fallocate -l 16G /swap-for-rustc
+          sudo chmod 600 /swap-for-rustc
+          sudo mkswap /swap-for-rustc
+          sudo swapon /swap-for-rustc
+          free -h
       - name: Build
         id: build
         # Less than the job's own limit, so that what was built is still saved below.
@@ -57,6 +70,7 @@ jobs:
           apps/solidcraft-ios/xcode/build.sh "$SDK" rust
           df -h . | tail -1
           du -sh target
+          free -h
       # Finished, or begun from nothing: then every crate in the folder was built from this very tree.
       - name: Seal the build folder
         if: always() && (steps.build.outcome == 'success' || steps.warm.outputs.warm == 'false')

@@ -62,7 +62,7 @@ final class Fingers: XCTestCase {
     /// Presses the first of these buttons that iOS shows, in its own dialogs and keyboard. They come
     /// from other programs, which a slow Mac takes long to start. By its place, since XCTest's own tap
     /// ends the test where it can't tell what covers a button.
-    @MainActor private func press(_ names: [String], in place: XCUIElement, within seconds: TimeInterval = 40) {
+    @MainActor private func press(_ names: [String], in place: XCUIElement, within seconds: TimeInterval = 90) {
         let end = Date(timeIntervalSinceNow: seconds)
         repeat {
             for name in names {
@@ -80,7 +80,7 @@ final class Fingers: XCTestCase {
     /// Picks the file of this kind in iOS's own dialog, or closes that.
     @MainActor private func pick(_ ending: String) {
         let file = app.cells.matching(NSPredicate(format: "identifier CONTAINS[c] %@ OR label CONTAINS[c] %@", ending, ending)).firstMatch
-        if file.waitForExistence(timeout: 40) {
+        if file.waitForExistence(timeout: 90) {
             tap(file.frame.midX, file.frame.midY)
         } else {
             missing(ending)
@@ -91,7 +91,7 @@ final class Fingers: XCTestCase {
     /// Sweeps iOS's own dialog off the screen by its bar, as people close one, or presses its button
     /// when it stays.
     @MainActor private func sweepAway() {
-        _ = app.navigationBars.firstMatch.waitForExistence(timeout: 40)
+        _ = app.navigationBars.firstMatch.waitForExistence(timeout: 90)
         // The bar over the files, not the one over the places beside them.
         let bars = app.navigationBars.allElementsBoundByIndex.map(\.frame)
         guard let bar = bars.max(by: { $0.width < $1.width }) else { return missing("bar") }
@@ -172,6 +172,9 @@ final class Fingers: XCTestCase {
         press(["Continue"], in: app, within: 3)
         picture("keyboard")
         press(["Return", "return", "Done"], in: app.keyboards.firstMatch)
+        // The interface comes down again with the keyboard.
+        let end = Date(timeIntervalSinceNow: 20)
+        while app.keyboards.firstMatch.exists, Date() < end { Thread.sleep(forTimeInterval: 0.5) }
         picture("body")
 
         // iOS's own file dialogs.
