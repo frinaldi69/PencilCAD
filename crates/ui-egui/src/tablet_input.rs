@@ -23,6 +23,7 @@
 use std::cell::Cell;
 use std::collections::VecDeque;
 
+use cad_geom::det::DetMath;
 use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, TouchDeviceId, TouchId, TouchPhase, Vec2, vec2};
 
 use crate::input_sources::{MAX_CONTACTS, Phase, PointerEvent, PointerFrame, Source};
@@ -195,7 +196,7 @@ impl TabletInput {
             let passed = slide.at.map_or(0.0, |at| (now - at).clamp(0.0, 0.1)) as f32;
             slide.at = Some(now);
             slide.by += slide.speed * passed;
-            slide.speed *= (-FRICTION * passed).exp();
+            slide.speed *= (-FRICTION * passed).det_exp();
         }
         let there = scroll_long_list(ctx, slide.list, std::mem::take(&mut slide.by));
         if !there || (runs && slide.speed.abs() < STOPS) {
@@ -1048,7 +1049,7 @@ mod tests {
             h.call("ui.resize", json!({"width": width, "height": height}));
             h.frames(6);
             save(&h, "start");
-            h.app = Box::new(crate::test_support::sample_app());
+            *h.app = crate::test_support::sample_app();
             h.app.home.open = false;
             h.app.tablet = Some(TabletInput::default());
             h.app.preferences.touchscreen_navigation = true;
