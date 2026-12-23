@@ -127,22 +127,6 @@ final class Fingers: XCTestCase {
         picture("part")
     }
 
-    /// A file in the app's own folder, where try-simulator.sh puts one: Open on the start page.
-    @MainActor func testAPickedFile() {
-        continueAfterFailure = true
-        app.launch()
-        Thread.sleep(forTimeInterval: 10)
-        XCUIDevice.shared.orientation = .landscapeLeft
-        Thread.sleep(forTimeInterval: 2)
-        tap(39, 228)
-        pick("stl", in: ["On My iPad", "PencilCAD"])
-        picture("picked")
-        // Its unit: millimetres.
-        tap(753, 424)
-        picture("mesh")
-        XCUIDevice.shared.orientation = .portrait
-    }
-
     @MainActor func testFingers() {
         continueAfterFailure = true
         openPart()
@@ -236,6 +220,24 @@ final class Fingers: XCTestCase {
         // A slow Mac's screen may lag behind the app.
         Thread.sleep(forTimeInterval: 10)
         picture("upright-later")
+    }
+
+    /// A file in the app's own folder, where try-simulator.sh puts one: Open on the start page. After
+    /// testFingers, whose places a question about this unsaved design would cover.
+    @MainActor func testPickedFile() {
+        continueAfterFailure = true
+        app.launch()
+        Thread.sleep(forTimeInterval: 10)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 2)
+        tap(39, 228)
+        pick("stl", in: ["On My iPad", "PencilCAD"])
+        picture("picked")
+        // Its unit: millimetres.
+        tap(753, 424)
+        Thread.sleep(forTimeInterval: 10)
+        picture("mesh")
+        XCUIDevice.shared.orientation = .portrait
     }
 
     /// Turned over and over, also after a visit to the Home Screen. The interface has to follow by
