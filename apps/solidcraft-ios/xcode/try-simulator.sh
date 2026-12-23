@@ -54,9 +54,10 @@ if [ "$failed" = 0 ]; then
     # another language, too.
     xcrun simctl terminate "$device" "$bundle" || true
     xcrun simctl install "$device" "$products/Release-iphonesimulator/PencilCAD.app"
-    xcrun simctl launch "$device" "$bundle" -AppleLanguages '(it)' -AppleLocale it_IT
+    xcrun simctl launch --stderr="$out/stderr-again.txt" "$device" "$bundle" -AppleLanguages '(it)' -AppleLocale it_IT
     sleep 20
     xcrun simctl io "$device" screenshot "$out/installed-again.png"
+    tail -20 "$out/stderr-again.txt" || true
 fi
 data=$(xcrun simctl get_app_container "$device" "$bundle" data)
 echo "The app's container at the end: $data"

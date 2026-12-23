@@ -1,7 +1,7 @@
 // Uses the app in the simulator as a person's fingers would, and takes a picture after each step for
 // someone to look at (try-simulator.sh). It checks only that the app stays up. The app draws its
 // whole interface itself, so UIKit knows none of its buttons: they are found by their places on an
-// 11-inch iPad held sideways, 1210 x 834 points.
+// 11-inch iPad held sideways, 1210 x 834 points, under a status bar of 24 or 32 points.
 
 import UIKit
 import XCTest
@@ -91,11 +91,13 @@ final class Fingers: XCTestCase {
     /// Sweeps iOS's own dialog off the screen by its bar, as people close one, or presses its button
     /// when it stays.
     @MainActor private func sweepAway() {
-        let bar = app.navigationBars.firstMatch
-        let place = bar.waitForExistence(timeout: 40) ? bar.frame : CGRect(x: 505, y: 50, width: 200, height: 40)
-        drag(place.midX - 60, place.midY, place.midX - 60, 820)
+        _ = app.navigationBars.firstMatch.waitForExistence(timeout: 40)
+        // The bar over the files, not the one over the places beside them.
+        let bars = app.navigationBars.allElementsBoundByIndex.map(\.frame)
+        guard let bar = bars.max(by: { $0.width < $1.width }) else { return missing("bar") }
+        drag(bar.midX, bar.midY, bar.midX, 820)
         Thread.sleep(forTimeInterval: 2)
-        if bar.exists { press(["Cancel", "Close"], in: app) }
+        if app.navigationBars.firstMatch.exists { press(["Cancel", "Close"], in: app) }
     }
 
     /// Writes down all that iOS knows of the screen, to find there what a step looked for.
@@ -142,7 +144,7 @@ final class Fingers: XCTestCase {
         picture("file-menu")
         tap(239, 84)
         tap(143, 128)
-        tap(680, 440)
+        tap(662, 438)
         picture("sketch")
         tap(184, 122)
         drag(520, 380, 700, 520)
@@ -213,12 +215,13 @@ final class Fingers: XCTestCase {
     @MainActor func testTwoFingers() {
         continueAfterFailure = true
         if app.state != .runningForeground { openPart() }
-        app.pinch(withScale: 1.01, velocity: 0.1)
+        app.pinch(withScale: 1.01, velocity: 7)
         picture("two-fingers")
         tap(330, 900)
         tap(330, 900)
         // Drawn in by its corner, to a window among others.
         at(829, 1205).press(forDuration: 0.1, thenDragTo: at(620, 900))
+        Thread.sleep(forTimeInterval: 5)
         picture("window")
     }
 }
