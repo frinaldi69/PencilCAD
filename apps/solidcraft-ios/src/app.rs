@@ -22,6 +22,8 @@ struct App {
     /// The window's place for the content in the last frame.
     content: egui::Rect,
     ctx: egui::Context,
+    /// Passes still to be written in the window's log.
+    watched: u32,
     /// The 3D view's shader compile, running beside the start page: iOS ends an app whose launch
     /// keeps the main thread busy for long.
     pipelines: Option<(RenderState, Worker<WgpuBuilt>)>,
@@ -57,6 +59,11 @@ pub fn run() -> eframe::Result {
         let base = setup.device_descriptor.clone();
         setup.device_descriptor = std::sync::Arc::new(move |adapter| solidcraft_viewport_gpu::window_device_request(adapter, base(adapter)));
     }
+    let usual = options.wgpu_options.on_surface_status.clone();
+    options.wgpu_options.on_surface_status = std::sync::Arc::new(move |status| {
+        window_log(&format!("  no texture to draw on: {status:?}"));
+        usual(status)
+    });
     eframe::run_native("PencilCAD", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }
 
@@ -134,6 +141,7 @@ impl App {
             status_bar: Default::default(),
             content: egui::Rect::NOTHING,
             ctx,
+            watched: 0,
             pipelines,
         }
     }
@@ -182,13 +190,48 @@ fn start_pipelines(app: &mut SolveApp, rs: &RenderState, ctx: &egui::Context) ->
     }
 }
 
+/// For finding out why the interface may stay stretched after a turn. To be taken out again.
+fn window_log(line: &str) {
+    use std::io::Write as _;
+    let Some(dir) = paths::settings() else { return };
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
+    let second = now / 1000 % 86400;
+    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("window.log")) {
+        let _ = writeln!(file, "{:02}:{:02}:{:02}.{:03} {line}", second / 3600, second / 60 % 60, second % 60, now % 1000);
+    }
+}
+
+/// The view's Metal layer: its place, and the size of its pictures.
+#[allow(unsafe_code)]
+fn metal_layer() -> Option<String> {
+    use objc2::{MainThreadMarker, msg_send, rc::Retained, runtime::AnyObject};
+    use objc2_core_foundation::{CGRect, CGSize};
+    let view = pickers::root(MainThreadMarker::new()?)?.view()?;
+    // SAFETY: plain properties of a live view's layers, on the main thread, with their own types.
+    unsafe {
+        let layer: Retained<AnyObject> = msg_send![&view, layer];
+        let below: Option<Retained<objc2_foundation::NSArray<AnyObject>>> = msg_send![&layer, sublayers];
+        let metal = below?.iter().find(|layer| layer.class().name().to_bytes() == b"RawWindowMetalLayer")?;
+        let place: CGRect = msg_send![&metal, frame];
+        let pictures: CGSize = msg_send![&metal, drawableSize];
+        Some(format!("{place:?}, pictures of {pictures:?}"))
+    }
+}
+
 impl eframe::App for App {
-    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
+        if self.watched > 0 {
+            window_log(&format!("  a pass begins; the last one took {:?} s", frame.info().cpu_usage));
+        }
         self.poll_pipelines();
         self.solve.logic(ctx);
     }
 
     fn repaint_on_window_event(&mut self, event: &winit::event::WindowEvent) -> Option<bool> {
+        if matches!(event, winit::event::WindowEvent::Resized(_) | winit::event::WindowEvent::Occluded(_) | winit::event::WindowEvent::Focused(_)) {
+            window_log(&format!("{event:?}"));
+            self.watched = 8;
+        }
         self.pointers.note(event, self.ctx.pixels_per_point());
         None
     }
@@ -213,6 +256,11 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         solidcraft_ui_egui::view_windows::prepare(&mut self.solve, ui.ctx());
         let content = ui.ctx().content_rect();
+        if self.watched > 0 {
+            self.watched -= 1;
+            let window = frame.winit_window().map(|window| (window.outer_size(), window.inner_size()));
+            window_log(&format!("  drawn over {:?}, the window is {window:?}, the layer is {:?}", ui.ctx().viewport_rect(), metal_layer()));
+        }
         let bar = solidcraft_theme::Tokens::get().app_bar;
         ui.painter().rect_filled(ui.max_rect(), 0.0, bar);
         if let Some(window) = frame.winit_window() {

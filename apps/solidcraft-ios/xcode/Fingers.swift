@@ -213,6 +213,29 @@ final class Fingers: XCTestCase {
         picture("upright-again")
     }
 
+    /// Turned over and over, also after a visit to the Home Screen. The interface has to follow by
+    /// itself, with no touch that has it drawn again; the later picture tells slow from never.
+    @MainActor func testTurning() {
+        continueAfterFailure = true
+        if app.state != .runningForeground { openPart() }
+        turn("first")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)
+        app.activate()
+        picture("returned")
+        turn("returned")
+        turn("last")
+    }
+
+    @MainActor private func turn(_ name: String) {
+        for (way, orientation) in [("sideways", UIDeviceOrientation.landscapeLeft), ("upright", .portrait)] {
+            XCUIDevice.shared.orientation = orientation
+            picture("\(name)-\(way)")
+            Thread.sleep(forTimeInterval: 5)
+            picture("\(name)-\(way)-later")
+        }
+    }
+
     /// Goes on where the other test ended, with what XCTest may fail at. Its two-finger tap finds no
     /// place in an app that draws all of its interface itself; a pinch that hardly moves is one too.
     @MainActor func testTwoFingers() {
