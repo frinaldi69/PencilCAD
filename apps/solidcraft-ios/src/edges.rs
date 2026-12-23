@@ -6,6 +6,10 @@ use objc2::runtime::AnyClass;
 use objc2_ui_kit::{UIViewLayoutRegion, UIViewLayoutRegionAdaptivityAxis};
 use winit::platform::ios::{StatusBarStyle, WindowExtIOS as _};
 
+/// The most that the display's round corner takes, in UIKit's points: iPadOS reports that in the same
+/// way. The application bar is below the corner, so it needs no room for it.
+const ROUND_CORNER: f64 = 24.0;
+
 /// How far from the window's left edge its close, minimize and arrange buttons reach, in UIKit's
 /// points. 0 where the app fills the screen, and before iPadOS 26, which has no such buttons.
 pub fn window_buttons() -> f64 {
@@ -15,7 +19,8 @@ pub fn window_buttons() -> f64 {
     }
     let Some(window) = crate::pickers::root(mtm).and_then(|root| root.view()).and_then(|view| view.window()) else { return 0.0 };
     let beside_them = UIViewLayoutRegion::safeAreaLayoutRegionWithCornerAdaptation(UIViewLayoutRegionAdaptivityAxis::Horizontal);
-    (window.edgeInsetsForLayoutRegion(&beside_them).left - window.safeAreaInsets().left).max(0.0)
+    let room = window.edgeInsetsForLayoutRegion(&beside_them).left - window.safeAreaInsets().left;
+    if room > ROUND_CORNER { room } else { 0.0 }
 }
 
 /// The luminance below which white text is easier to read than black.
