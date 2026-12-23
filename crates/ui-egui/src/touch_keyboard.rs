@@ -89,6 +89,8 @@ pub(crate) fn hold(app: &mut SolveApp, ctx: &egui::Context) {
         let wants_pad = s.tapped == Some(id) && s.keyboard != Some(id) && value;
         if wants_pad && clicked && std::mem::take(&mut s.first) {
             app.synthetic.extend(press(Key::A, Modifiers::COMMAND));
+            // egui keeps a key's modifiers until it hears of others: the next tap would have them.
+            app.synthetic.push(Event::ModifiersChanged(ctx.input(|i| i.modifiers)));
         }
         if let Some(field) = field.filter(|_| wants_pad) {
             let last = s.pad.filter(|(of, _)| *of == id).map(|(_, at)| at);
@@ -255,6 +257,7 @@ mod tests {
         crate::test_support::click(&mut h, "dialog:Distance");
         h.frames(2);
         assert!(h.output.ime.is_none() && pad_key("8").is_some(), "tapped: the pad, still no system keyboard");
+        assert_eq!(h.ctx.input(|i| i.modifiers), egui::Modifiers::NONE, "the key that selected the whole value is let go");
         for (label, reads) in [("3", "3"), ("4", "34"), ("Clear", ""), ("1", "1"), ("2", "12")] {
             let at = pad_key(label).unwrap_or_else(|| panic!("the pad's {label} key"));
             h.step(&json!({"click": at})).unwrap();
