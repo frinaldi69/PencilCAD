@@ -1,0 +1,62 @@
+{
+  "en": {
+    "ui.pen_button_trim": "Trim, then back to the last tool",
+    "ui.pen_double_tap": "Double tap",
+    "ui.pen_squeeze": "Squeeze"
+  },
+  "ar": {
+    "ui.pen_button_trim": "القص ثم العودة إلى الأداة السابقة",
+    "ui.pen_double_tap": "نقر مزدوج على القلم",
+    "ui.pen_squeeze": "ضغط القلم بالأصابع"
+  },
+  "he": {
+    "ui.pen_button_trim": "גיזום, ואז חזרה לכלי הקודם",
+    "ui.pen_double_tap": "הקשה כפולה על העט",
+    "ui.pen_squeeze": "לחיצת העט בין האצבעות"
+  },
+  "ja": {
+    "ui.pen_button_trim": "トリム、もう一度で直前のツールに戻る",
+    "ui.pen_double_tap": "ダブルタップ",
+    "ui.pen_squeeze": "スクイーズ"
+  },
+  "vi": {
+    "ui.pen_button_trim": "Cắt tỉa, rồi quay lại công cụ trước",
+    "ui.pen_double_tap": "Chạm hai lần",
+    "ui.pen_squeeze": "Bóp bút"
+  },
+  "zh": {
+    "ui.pen_button_trim": "修剪，再次操作则返回上一个工具",
+    "ui.pen_double_tap": "轻点两下",
+    "ui.pen_squeeze": "轻捏"
+  },
+  "de": {
+    "ui.pen_button_trim": "Trimmen, dann zurück zum letzten Werkzeug",
+    "ui.pen_double_tap": "Doppeltippen",
+    "ui.pen_squeeze": "Zusammendrücken"
+  },
+  "es": {
+    "ui.pen_button_trim": "Recortar y, después, volver a la herramienta anterior",
+    "ui.pen_double_tap": "Doble toque",
+    "ui.pen_squeeze": "Apretón"
+  },
+  "fr": {
+    "ui.pen_button_trim": "Ajuster, puis retour à l'outil précédent",
+    "ui.pen_double_tap": "Toucher deux fois",
+    "ui.pen_squeeze": "Pincement"
+  },
+  "it": {
+    "ui.pen_button_trim": "Ritaglia, poi lo strumento di prima",
+    "ui.pen_double_tap": "Doppio tocco sul dorso",
+    "ui.pen_squeeze": "Pressione con le dita"
+  },
+  "ko": {
+    "ui.pen_button_trim": "트림, 다시 하면 이전 도구로 돌아가기",
+    "ui.pen_double_tap": "이중 탭",
+    "ui.pen_squeeze": "스퀴즈"
+  },
+  "uk": {
+    "ui.pen_button_trim": "Обрізати, потім назад до попереднього інструмента",
+    "ui.pen_double_tap": "Подвійний дотик",
+    "ui.pen_squeeze": "Стискання"
+  }
+}

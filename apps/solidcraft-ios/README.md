@@ -27,6 +27,9 @@ What differs from the desktop app, all under `target_os = "ios"`:
 
 - An Apple Pencil and fingers share the interface's one pointer, and two fingers or a still hold are
   its right button: "A tablet" in [docs/input-sources.md](../../docs/input-sources.md).
+- A double tap on the Pencil's side is Undo. A squeeze of a Pencil Pro changes to the sketch's Trim
+  tool, and the next one back to the tool before. Both can be given other jobs on Preferences' Pen
+  page, and do nothing where the iPad's own Settings have them off (`src/pencil.rs`).
 - The Browser and the other side panels, and the History, fold away and come back with a tap on their
   buttons at the view's top left, which the desktop shows only in a small window
   (`crates/ui-egui/src/small_window.rs`).

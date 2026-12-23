@@ -144,12 +144,49 @@ fn hostile_positions_never_make_a_wild_orbit() {
 /// Saved jobs read leniently: a button or a job this version doesn't know is dropped.
 #[test]
 fn saved_jobs_read_leniently() {
-    let saved = serde_json::json!({"pen_buttons": {"barrel": "orbit", "eraser": {"run": {"key": "esc"}}, "squeeze": "orbit", "side": "fly"}});
+    let saved = serde_json::json!({"pen_buttons": {"barrel": "orbit", "eraser": {"run": {"key": "esc"}}, "dial": "orbit", "side": "fly", "double_tap": "trim"}});
     let prefs: crate::prefs::Prefs = serde_json::from_value(saved).unwrap();
     assert_eq!(
         prefs.pen_buttons,
-        [(PenButton::Barrel, PenJob::Orbit), (PenButton::Eraser, PenJob::Run(ButtonJob::Key(crate::space_mouse::ButtonKey::Esc)))].into()
+        [
+            (PenButton::Barrel, PenJob::Orbit),
+            (PenButton::Eraser, PenJob::Run(ButtonJob::Key(crate::space_mouse::ButtonKey::Esc))),
+            (PenButton::DoubleTap, PenJob::Trim),
+        ]
+        .into()
     );
+}
+
+/// A gesture does its own job until another is set, then that one, once each time. (What Undo and
+/// Trim do is tested with a whole window, in `tablet_input`.)
+#[test]
+fn a_gesture_does_its_job_once() {
+    let mut h = Harness::new();
+    h.app.home.open = false;
+    h.frames(2);
+    let presses = |h: &mut Harness, gesture: Option<PenButton>| {
+        let mut frame = PointerFrame::default();
+        gesture.into_iter().for_each(|g| frame.note_pen_gesture(g));
+        let mut raw = RawInput::default();
+        let ctx = h.ctx.clone();
+        h.app.raw_input_hook_with_input(&ctx, &mut raw, frame);
+        raw.events
+            .iter()
+            .filter_map(|e| match e {
+                Event::Key { key, modifiers, pressed: true, .. } => Some((*key, modifiers.command)),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(presses(&mut h, Some(PenButton::DoubleTap)), [(egui::Key::Z, true)]);
+    assert!(presses(&mut h, None).is_empty(), "once");
+    assert!(presses(&mut h, Some(PenButton::Squeeze)).is_empty(), "Trim is no key");
+    for gesture in [PenButton::DoubleTap, PenButton::Squeeze] {
+        h.app.preferences.pen_buttons.insert(gesture, PenJob::Run(ButtonJob::Key(crate::space_mouse::ButtonKey::Esc)));
+        assert_eq!(presses(&mut h, Some(gesture)), [(egui::Key::Escape, false)], "{gesture:?}");
+        h.app.preferences.pen_buttons.insert(gesture, PenJob::Nothing);
+        assert!(presses(&mut h, Some(gesture)).is_empty(), "{gesture:?}");
+    }
 }
 
 /// The Pen page lists a button only once the pen has shown it, or once it has a job.
@@ -169,6 +206,12 @@ fn pen_page_lists_only_the_buttons_the_pen_has() {
     h.app.preferences.pen_buttons.insert(PenButton::Eraser, PenJob::Nothing);
     h.frames(5);
     assert!(crate::scenario::rect_of("dialog:row:Eraser (end or button)").is_some());
+    assert!(crate::scenario::rect_of("dialog:row:Double tap").is_none());
+    let mut frame = PointerFrame::default();
+    frame.note_pen_gesture(PenButton::DoubleTap);
+    h.app.pointers.begin_frame(frame, &[]);
+    h.frames(5);
+    assert!(crate::scenario::rect_of("dialog:row:Double tap").is_some());
 }
 
 /// On the desktop, Pencil mode is offered once the platform has reported a pen: where a pen

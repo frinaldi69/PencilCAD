@@ -8,7 +8,7 @@ use solidcraft_engine::Session;
 use solidcraft_ui_egui::starting::{Poll, Worker};
 use solidcraft_ui_egui::{Services, SolveApp, WgpuBuilt, fonts, gpu, prefs};
 
-use crate::{container, edges, hover::Hover, keyboard::Keyboard, paths, pickers, winit_pointers::WinitPointers};
+use crate::{container, edges, hover::Hover, keyboard::Keyboard, paths, pencil::Pencil, pickers, winit_pointers::WinitPointers};
 
 /// The scene's depth and stencil buffers, as on the desktop.
 const DEPTH_BITS: u8 = 24;
@@ -23,8 +23,10 @@ const AGAIN: Duration = Duration::from_millis(250);
 struct App {
     solve: SolveApp,
     pointers: WinitPointers,
-    /// Follows a Pencil held over the screen, from the first frame with a window.
+    /// Follow a Pencil held over the screen, and what is done with the Pencil itself, from the
+    /// first frame with a window.
     hover: Option<Hover>,
+    pencil: Option<Pencil>,
     keyboard: Option<Keyboard>,
     status_bar: edges::StatusBar,
     /// The window's place for the content, and since when.
@@ -138,6 +140,7 @@ impl App {
             solve,
             pointers: WinitPointers::default(),
             hover: None,
+            pencil: None,
             keyboard: Keyboard::listen(&ctx),
             status_bar: Default::default(),
             content: (egui::Rect::NOTHING, Instant::now()),
@@ -205,10 +208,16 @@ impl eframe::App for App {
         if self.hover.is_none() {
             self.hover = Hover::listen(ctx);
         }
+        if self.pencil.is_none() {
+            self.pencil = Pencil::listen(ctx);
+        }
         if let Some(change) = self.hover.as_ref().and_then(Hover::change) {
             self.pointers.hover(change.map(|over| (over.at / ctx.zoom_factor(), Some(over.altitude))));
         }
-        let frame = self.pointers.take(ctx.pixels_per_point());
+        let mut frame = self.pointers.take(ctx.pixels_per_point());
+        for gesture in self.pencil.as_ref().map(Pencil::made).unwrap_or_default() {
+            frame.note_pen_gesture(gesture);
+        }
         self.solve.tablet_input_hook(ctx, raw, &frame);
         solidcraft_ui_egui::window_chrome::collapse_pointer_motion(ctx, raw);
         // The file dialog may have kept a release.

@@ -18,6 +18,8 @@ mod keyboard;
 #[cfg(target_os = "ios")]
 mod paths;
 #[cfg(target_os = "ios")]
+mod pencil;
+#[cfg(target_os = "ios")]
 mod pickers;
 // The desktop app's reader of winit's pointer events: touches with their force and pen angle.
 #[cfg(target_os = "ios")]

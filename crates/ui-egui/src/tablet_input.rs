@@ -592,17 +592,24 @@ mod tests {
 
     // ---- with the whole window ----
 
+    use crate::pen_buttons::PenButton;
     use crate::scenario::Harness;
     use serde_json::json;
 
-    /// The next frame of a tablet's window, with these contacts in it, as the app hands them over.
-    fn next(h: &mut Harness, contacts: &[(Source, i64, Phase, Pos2)]) {
+    /// These contacts, as the app hands them over for the next frame.
+    fn input(h: &Harness, contacts: &[(Source, i64, Phase, Pos2)]) -> PointerFrame {
         let now = h.ctx.input(|i| i.time) + 1.0 / 60.0;
         let mut input = PointerFrame::default();
         for (source, id, phase, pos) in contacts {
             let held = !matches!(phase, Phase::Up | Phase::Cancel);
             input.push(PointerEvent { buttons: u16::from(held), button: Some(0), ..PointerEvent::new(*source, *id, *phase, *pos, now) });
         }
+        input
+    }
+
+    /// The next frame of a tablet's window, with these contacts in it.
+    fn next(h: &mut Harness, contacts: &[(Source, i64, Phase, Pos2)]) {
+        let input = input(h, contacts);
         h.frame_with_input(Vec::new(), input);
     }
 
@@ -704,6 +711,115 @@ mod tests {
         contact(&mut h, Source::Touch, clear, 0, clear + vec2(80.0, 30.0));
         assert_ne!(h.app.cam, before, "a drag turns the view");
         assert_eq!((curves(&h), placed(&h)), (lines, points));
+    }
+
+    /// The pen is tapped twice on its side, or squeezed.
+    fn gesture(h: &mut Harness, made: PenButton) {
+        let mut input = PointerFrame::default();
+        input.note_pen_gesture(made);
+        h.frame_with_input(Vec::new(), input);
+        wait(h, 3);
+    }
+
+    fn in_hand(h: &Harness) -> Option<&'static str> {
+        h.app.tool.as_ref().map(|tool| tool.cmd)
+    }
+
+    /// Where the sketch's points are.
+    fn points(h: &Harness) -> Vec<[f64; 2]> {
+        let sketch = h.app.session.active_sketch.unwrap();
+        h.app.session.doc.sketch(sketch).unwrap().points.iter().map(|p| [p.pos.x, p.pos.y]).collect()
+    }
+
+    /// A line drawn with the pen, from and to these points beside `at`.
+    fn stroke(h: &mut Harness, at: Pos2, from: [f32; 2], to: [f32; 2]) {
+        contact(h, Source::Pen, at + from.into(), 0, at + to.into());
+    }
+
+    #[test]
+    fn a_double_tap_on_the_pen_takes_back_the_last_line() {
+        let (mut h, at) = drawing("sketch.line");
+        stroke(&mut h, at, [0.0, 0.0], [60.0, 0.0]);
+        let first = points(&h);
+        stroke(&mut h, at, [60.0, 0.0], [60.0, -60.0]);
+        assert_eq!(curves(&h), 2);
+        gesture(&mut h, PenButton::DoubleTap);
+        assert_eq!((curves(&h), points(&h), in_hand(&h)), (1, first, Some("sketch.line")));
+        assert_eq!(h.ctx.input(|i| i.modifiers), Modifiers::NONE, "its key's own are not kept");
+        // The pen draws on from the line that is left. Undo works without a key too.
+        stroke(&mut h, at, [60.0, 0.0], [0.0, -60.0]);
+        assert_eq!(curves(&h), 2);
+        h.app.keymap.custom.insert("edit.undo".into(), Vec::new());
+        for left in [1, 0] {
+            gesture(&mut h, PenButton::DoubleTap);
+            assert_eq!((curves(&h), in_hand(&h)), (left, Some("sketch.line")));
+        }
+    }
+
+    /// On a slow frame both come at once: the line is drawn first, and is what goes.
+    #[test]
+    fn a_gesture_comes_after_the_tips_own_line() {
+        let (mut h, at) = drawing("sketch.line");
+        stroke(&mut h, at, [0.0, 0.0], [60.0, 0.0]);
+        let before = points(&h);
+        let to = at + vec2(60.0, -60.0);
+        next(&mut h, &[(Source::Pen, 1, Phase::Down, at + vec2(60.0, 0.0))]);
+        next(&mut h, &[(Source::Pen, 1, Phase::Move, to)]);
+        let mut both = input(&h, &[(Source::Pen, 1, Phase::Up, to)]);
+        both.note_pen_gesture(PenButton::DoubleTap);
+        h.frame_with_input(Vec::new(), both);
+        assert_eq!(curves(&h), 2, "drawn");
+        wait(&mut h, 4);
+        assert_eq!((curves(&h), points(&h)), (1, before));
+    }
+
+    #[test]
+    fn a_squeeze_changes_to_trim_and_back() {
+        let (mut h, at) = drawing("sketch.line");
+        stroke(&mut h, at, [0.0, 0.0], [120.0, 0.0]);
+        gesture(&mut h, PenButton::Squeeze);
+        assert_eq!(in_hand(&h), Some("sketch.trim"));
+        gesture(&mut h, PenButton::Squeeze);
+        assert_eq!((in_hand(&h), placed(&h)), (Some("sketch.line"), Some(0)), "a new line");
+        stroke(&mut h, at, [60.0, 50.0], [60.0, -50.0]);
+        let before = points(&h);
+        gesture(&mut h, PenButton::Squeeze);
+        tap(&mut h, Source::Pen, at + vec2(95.0, 0.0));
+        assert_eq!(curves(&h), 2);
+        assert_ne!(points(&h), before, "the piece on the right is gone");
+        assert_eq!(in_hand(&h), Some("sketch.trim"), "for the next piece");
+        gesture(&mut h, PenButton::Squeeze);
+        assert_eq!(in_hand(&h), Some("sketch.line"));
+        // From no tool, back to none.
+        h.app.tool = None;
+        wait(&mut h, 1);
+        for tool in [Some("sketch.trim"), None] {
+            gesture(&mut h, PenButton::Squeeze);
+            assert_eq!(in_hand(&h), tool);
+        }
+    }
+
+    #[test]
+    fn a_squeeze_does_nothing_where_trim_has_no_place() {
+        let (mut h, at) = drawing("sketch.line");
+        next(&mut h, &[(Source::Pen, 1, Phase::Down, at)]);
+        gesture(&mut h, PenButton::Squeeze);
+        assert_eq!(in_hand(&h), Some("sketch.line"), "the tip is on the screen");
+        next(&mut h, &[(Source::Pen, 1, Phase::Up, at)]);
+        wait(&mut h, 8);
+        assert_eq!(in_hand(&h), Some("sketch.line"), "and later it is over");
+        h.app.home.open = true;
+        gesture(&mut h, PenButton::Squeeze);
+        assert!(h.app.home.open && in_hand(&h) == Some("sketch.line"), "behind the start page");
+        h.app.home.open = false;
+        let ctx = h.ctx.clone();
+        assert!(crate::view_setups_ui::handle(&mut h.app, &ctx, "layout.manage"));
+        wait(&mut h, 3);
+        gesture(&mut h, PenButton::Squeeze);
+        assert_eq!(in_hand(&h), Some("sketch.line"), "behind a window that has to be answered");
+        let (mut h, _, _) = with_a_box();
+        gesture(&mut h, PenButton::Squeeze);
+        assert!(h.app.tool.is_none() && h.app.dialog.is_none(), "outside a sketch");
     }
 
     #[test]

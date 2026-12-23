@@ -6565,6 +6565,7 @@ impl SolveApp {
             _ => {}
         }
         pen_buttons::apply(self, raw);
+        pen_buttons::gestures(self, ctx, raw);
         self.raw_input_hook_with_taps(ctx, raw, taps);
     }
 
