@@ -7741,7 +7741,11 @@ pub fn command_label(id: &str) -> &str {
 /// Native OS paths are returned unchanged. Browser virtual-filesystem mount
 /// prefixes (`/disk/<id>/...`, `/opfs/...`, `/downloads/...`, `/upload/...`)
 /// are stripped so internal mount tokens never appear in save or export toasts.
+/// On an iPad, the same goes for iOS's names of its folders ([`path_in_files_app`]).
 pub fn display_user_path(path: &str) -> &str {
+    if cfg!(target_os = "ios") {
+        return path_in_files_app(path);
+    }
     if let Some(rest) = path.strip_prefix("/disk/")
         && let Some((id, tail)) = rest.split_once('/')
         && !id.is_empty()
@@ -7759,6 +7763,16 @@ pub fn display_user_path(path: &str) -> &str {
         }
     }
     path
+}
+
+/// What the Files app shows of an iPad's path. iOS's own name for the place comes before it, with an
+/// identifier in it that tells a person nothing.
+fn path_in_files_app(path: &str) -> &str {
+    // iCloud Drive; On My iPad and the other apps' clouds; the folder of an app, this one's too.
+    ["/com~apple~CloudDocs/", "/File Provider Storage/", "/Documents/"]
+        .into_iter()
+        .find_map(|place| path.split_once(place).map(|(_, inside)| inside).filter(|inside| !inside.is_empty()))
+        .unwrap_or(path)
 }
 
 /// An engine error with the command's label instead of its id: "Shell: offset must be …".
