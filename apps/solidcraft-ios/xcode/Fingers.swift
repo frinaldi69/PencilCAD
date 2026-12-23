@@ -77,11 +77,18 @@ final class Fingers: XCTestCase {
         missing(names[0])
     }
 
-    /// Picks the file of this kind in iOS's own dialog, or closes that.
+    /// Picks the file of this kind in iOS's own dialog, or closes that. The dialog begins with the
+    /// recent files, which a simulator doesn't list: the file is on the iPad itself.
     @MainActor private func pick(_ ending: String) {
+        let place = app.cells.matching(NSPredicate(format: "label == 'On My iPad'")).firstMatch
+        if place.waitForExistence(timeout: 90) { tap(place.frame.midX, place.frame.midY) }
         let file = app.cells.matching(NSPredicate(format: "identifier CONTAINS[c] %@ OR label CONTAINS[c] %@", ending, ending)).firstMatch
-        if file.waitForExistence(timeout: 90) {
+        if file.waitForExistence(timeout: 30) {
             tap(file.frame.midX, file.frame.midY)
+            // A tap opens a file, or only marks it for this button.
+            Thread.sleep(forTimeInterval: 2)
+            let open = app.buttons["Open"].firstMatch
+            if open.exists { tap(open.frame.midX, open.frame.midY) }
         } else {
             missing(ending)
             press(["Cancel", "Close"], in: app)
@@ -203,6 +210,9 @@ final class Fingers: XCTestCase {
         tap(239, 234)
         pick("stl")
         picture("picked")
+        // Its unit: millimetres.
+        tap(753, 424)
+        picture("mesh")
 
         // Away to the Home Screen and back.
         XCUIDevice.shared.press(.home)
@@ -211,6 +221,9 @@ final class Fingers: XCTestCase {
         picture("back")
         XCUIDevice.shared.orientation = .portrait
         picture("upright-again")
+        // A slow Mac's screen may lag behind the app.
+        Thread.sleep(forTimeInterval: 10)
+        picture("upright-later")
     }
 
     /// Turned over and over, also after a visit to the Home Screen. The interface has to follow by
