@@ -30,8 +30,10 @@ What differs from the desktop app, all under `target_os = "ios"`:
 - The Browser and the other side panels, and the History, fold away and come back with a tap on their
   buttons at the view's top left, which the desktop shows only in a small window
   (`crates/ui-egui/src/small_window.rs`).
-- The interface stays inside the screen's safe area. When the keyboard would cover the field being
-  typed in, all of it moves up by as much as that field needs (`src/keyboard.rs`).
+- The interface stays inside the screen's safe area. In a window that doesn't fill the screen the
+  application bar starts beside the window's own buttons (`src/edges.rs`). When the keyboard would
+  cover the field being typed in, all of it moves up by as much as that field needs
+  (`src/keyboard.rs`).
 - Files go through iOS's document picker (`src/pickers.rs`). A file picked outside the app's folder is
   written in place, with no backup beside it, since iOS grants that one file only. A bookmark keeps the
   grant for the next runs (`crates/bookmarks`, as in the Mac App Store build), so a recent design opens

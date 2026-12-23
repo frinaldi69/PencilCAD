@@ -10,11 +10,11 @@ use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
 use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel};
-use objc2_core_foundation::{CGAffineTransform, CGRect};
+use objc2_core_foundation::{CGAffineTransform, CGPoint, CGRect, CGSize};
 use objc2_foundation::{NSNotification, NSNotificationCenter, NSObject, NSObjectProtocol, NSValue};
 use objc2_ui_kit::{
-    NSValueUIGeometryExtensions, UICoordinateSpace, UIKeyboardFrameEndUserInfoKey, UIKeyboardWillChangeFrameNotification,
-    UIKeyboardWillHideNotification, UIView, UIViewAnimationOptions,
+    NSValueUIGeometryExtensions, UIColor, UICoordinateSpace, UIKeyboardFrameEndUserInfoKey, UIKeyboardWillChangeFrameNotification,
+    UIKeyboardWillHideNotification, UIView, UIViewAnimationOptions, UIViewAutoresizing,
 };
 
 /// What stays free between the field and the keyboard, in UIKit's points.
@@ -68,6 +68,9 @@ pub struct Keyboard {
     observer: Retained<Observer>,
     /// How far up the content is, in UIKit's points.
     up: f64,
+    /// Under the status bar while the content is up, so that what moves there doesn't show between
+    /// the status bar's words.
+    cover: Retained<UIView>,
 }
 
 impl Keyboard {
@@ -83,7 +86,11 @@ impl Keyboard {
             center.addObserver_selector_name_object(&observer, sel!(keyboardMoves:), Some(UIKeyboardWillChangeFrameNotification), None);
             center.addObserver_selector_name_object(&observer, sel!(keyboardHides:), Some(UIKeyboardWillHideNotification), None);
         }
-        Some(Self { observer, up: 0.0 })
+        let cover = UIView::new(mtm);
+        cover.setUserInteractionEnabled(false);
+        cover.setAlpha(0.0);
+        cover.setAutoresizingMask(UIViewAutoresizing::FlexibleWidth);
+        Some(Self { observer, up: 0.0, cover })
     }
 
     /// After a frame has been laid out: keep the field that takes the typing in sight, and let go
@@ -113,13 +120,26 @@ impl Keyboard {
             return;
         }
         self.up = up;
-        let moved = view.clone();
+        self.place_cover(&view);
+        let (moved, cover) = (view.clone(), self.cover.clone());
         let content_up = RcBlock::new(move || {
             moved.setTransform(CGAffineTransform { a: 1.0, b: 0.0, c: 0.0, d: 1.0, tx: 0.0, ty: -up });
+            cover.setAlpha(if up > 0.0 { 1.0 } else { 0.0 });
         });
         // Touches go on meanwhile: a pen may already draw while the keyboard leaves.
         let options = UIViewAnimationOptions::AllowUserInteraction | UIViewAnimationOptions::BeginFromCurrentState;
         UIView::animateWithDuration_delay_options_animations_completion(MOVE, 0.0, options, &content_up, None, mtm);
+    }
+
+    /// The cover over the content, as high as the status bar and in the application bar's colour.
+    fn place_cover(&self, view: &UIView) {
+        let Some(window) = view.window() else { return };
+        let size = CGSize { width: window.bounds().size.width, height: window.safeAreaInsets().top };
+        self.cover.setFrame(CGRect { origin: CGPoint { x: 0.0, y: 0.0 }, size });
+        let bar = solidcraft_theme::Tokens::get().app_bar;
+        let [red, green, blue] = [bar.r(), bar.g(), bar.b()].map(|part| f64::from(part) / 255.0);
+        self.cover.setBackgroundColor(Some(&UIColor::colorWithRed_green_blue_alpha(red, green, blue, 1.0)));
+        window.addSubview(&self.cover);
     }
 
     /// The height, in the unmoved view, from which a keyboard along the window's bottom covers it.

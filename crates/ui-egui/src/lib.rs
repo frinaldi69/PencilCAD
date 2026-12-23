@@ -1393,6 +1393,9 @@ pub struct SolveApp {
     pub native_resize_border: bool,
     /// macOS: the traffic lights sit over the application bar's left end.
     pub integrated_titlebar: bool,
+    /// iPadOS: how much of the application bar's left end a window's own buttons cover, in points.
+    /// 0 where the app fills the screen.
+    pub window_buttons_room: f32,
     /// The desktop host installed native menus alongside the application bar controls.
     pub native_file_menu: bool,
     /// Where the application bar puts search, Report a bug and the version (set by the host).
@@ -1832,6 +1835,7 @@ impl SolveApp {
             custom_titlebar: false,
             native_resize_border: false,
             integrated_titlebar: false,
+            window_buttons_room: 0.0,
             native_file_menu: false,
             header: toolbar::HeaderLayout::DESKTOP,
             cpu_meshing: false,

@@ -6,7 +6,7 @@ use solidcraft_engine::Session;
 use solidcraft_ui_egui::starting::{Poll, Worker};
 use solidcraft_ui_egui::{Services, SolveApp, WgpuBuilt, fonts, gpu, prefs};
 
-use crate::{container, hover::Hover, keyboard::Keyboard, paths, pickers, winit_pointers::WinitPointers};
+use crate::{container, edges, hover::Hover, keyboard::Keyboard, paths, pickers, winit_pointers::WinitPointers};
 
 /// The scene's depth and stencil buffers, as on the desktop.
 const DEPTH_BITS: u8 = 24;
@@ -18,6 +18,9 @@ struct App {
     /// Follows a Pencil held over the screen, from the first frame with a window.
     hover: Option<Hover>,
     keyboard: Option<Keyboard>,
+    status_bar: edges::StatusBar,
+    /// The window's place for the content in the last frame.
+    content: egui::Rect,
     ctx: egui::Context,
     /// The 3D view's shader compile, running beside the start page: iOS ends an app whose launch
     /// keeps the main thread busy for long.
@@ -123,7 +126,16 @@ impl App {
                 autosave.keep_current = true;
             }
         }
-        Self { solve, pointers: WinitPointers::default(), hover: None, keyboard: Keyboard::listen(&ctx), ctx, pipelines }
+        Self {
+            solve,
+            pointers: WinitPointers::default(),
+            hover: None,
+            keyboard: Keyboard::listen(&ctx),
+            status_bar: Default::default(),
+            content: egui::Rect::NOTHING,
+            ctx,
+            pipelines,
+        }
     }
 
     /// The compiled 3D view goes in use the frame after it is done.
@@ -201,7 +213,19 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         solidcraft_ui_egui::view_windows::prepare(&mut self.solve, ui.ctx());
         let content = ui.ctx().content_rect();
-        ui.painter().rect_filled(ui.max_rect(), 0.0, solidcraft_theme::Tokens::get().app_bar);
+        let bar = solidcraft_theme::Tokens::get().app_bar;
+        ui.painter().rect_filled(ui.max_rect(), 0.0, bar);
+        if let Some(window) = frame.winit_window() {
+            self.status_bar.on(bar, window);
+        }
+        let room = edges::window_buttons() as f32 / ui.ctx().zoom_factor();
+        if std::mem::replace(&mut self.solve.window_buttons_room, room) != room {
+            solidcraft_engine::note!("PencilCAD window: its buttons take {room} points of the application bar");
+        }
+        // A window that has just got its size may get its buttons a moment later.
+        if std::mem::replace(&mut self.content, content) != content {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+        }
         ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| self.solve.ui(ui));
         solidcraft_ui_egui::view_windows::show(&mut self.solve, ui.ctx(), frame.wgpu_render_state());
         self.solve.retain_view_pictures(frame.wgpu_render_state());

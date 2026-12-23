@@ -10,6 +10,8 @@ mod app;
 #[cfg(any(target_os = "ios", test))]
 mod container;
 #[cfg(target_os = "ios")]
+mod edges;
+#[cfg(target_os = "ios")]
 mod hover;
 #[cfg(target_os = "ios")]
 mod keyboard;

@@ -283,7 +283,9 @@ pub fn app_bar(app: &mut SolveApp, ui: &mut egui::Ui) {
             caption_buttons: app.custom_titlebar,
             hide_caption_buttons: !app.preferences.show_window_controls,
         };
+        let system_buttons = app.window_buttons_room;
         let action = chrome.show(ui, r, |ui, content| {
+            let content = content.with_min_x(content.left() + system_buttons);
             // While a file loads the design waits: no menus or commands from the bar.
             let idle = !app.file_load_holds();
             // Save, Undo and Redo use the same actions as the File menu and shortcuts.
@@ -5601,6 +5603,28 @@ mod header_report_tests {
             let (window, full) = (home_left(&mut h, false), home_left(&mut h, true));
             let expected = if traffic_lights { room } else { 0.0 };
             assert!((window - full - expected).abs() < 0.1, "traffic lights {traffic_lights}: {window} in a window, {full} in full screen");
+        }
+    }
+
+    /// iPadOS draws a window's buttons over the bar's left end and says how wide they are: the logo
+    /// and the buttons after it start beside them, in a narrow window too.
+    #[test]
+    fn the_bar_starts_beside_an_ipad_windows_own_buttons() {
+        for width in [1600.0, 560.0] {
+            let mut h = crate::scenario::Harness::new();
+            h.app.home.open = false;
+            let mut file_left = |room: f32| {
+                h.app.window_buttons_room = room;
+                for _ in 0..3 {
+                    let screen_rect = Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(width, 800.0)));
+                    let app = &mut h.app;
+                    h.ctx.run_ui(egui::RawInput { screen_rect, ..Default::default() }, |ui| app.ui(ui)).textures_delta.clear();
+                }
+                crate::scenario::rect_of("appbar:file").unwrap().left()
+            };
+            let (whole_screen, window) = (file_left(0.0), file_left(68.0));
+            assert!(window > 68.0, "{width} points wide: File at {window}, under the window's buttons");
+            assert!(width < 1000.0 || (window - whole_screen - 68.0).abs() < 0.1, "{window} beside the buttons, {whole_screen} without them");
         }
     }
 
