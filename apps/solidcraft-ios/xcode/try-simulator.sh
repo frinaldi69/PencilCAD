@@ -48,8 +48,6 @@ if [ "$failed" = 0 ]; then
     for text in "$out"/finger-*.txt; do
         if [ -f "$text" ]; then echo "$text"; cut -c1-300 "$text"; fi
     done
-    # The app's log of its window's sizes and frames (app.rs). To be taken out again.
-    cat "$(xcrun simctl get_app_container "$device" "$bundle" data)/Library/Application Support/SolidCraft/window.log" || true
     echo 'What the app wrote where a person can find it:'
     find "$HOME/Library/Developer/CoreSimulator/Devices/$device/data" \( -name '*.sc' -o -name '*.stl' \) -exec ls -l {} + || true
     # Installed again, which moves its container: the start page still finds the recent designs. In

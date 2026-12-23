@@ -1,6 +1,8 @@
 //! The window: eframe's own loop on winit's UIKit window, with the 3D view set up as the desktop
 //! app does (`apps/solidcraft/src/lib.rs`).
 
+use std::time::{Duration, Instant};
+
 use eframe::egui_wgpu::{RenderState, WgpuSetup};
 use solidcraft_engine::Session;
 use solidcraft_ui_egui::starting::{Poll, Worker};
@@ -12,6 +14,12 @@ use crate::{container, edges, hover::Hover, keyboard::Keyboard, paths, pickers, 
 const DEPTH_BITS: u8 = 24;
 const STENCIL_BITS: u8 = 8;
 
+/// For how long, and how often, the window is drawn again once its place for the content has changed.
+/// After a turn the screen may keep showing the frame from before it, stretched, until a later one
+/// comes (seen in a slow simulator). And a window may get its buttons a moment after its size.
+const SETTLES: Duration = Duration::from_secs(2);
+const AGAIN: Duration = Duration::from_millis(250);
+
 struct App {
     solve: SolveApp,
     pointers: WinitPointers,
@@ -19,11 +27,9 @@ struct App {
     hover: Option<Hover>,
     keyboard: Option<Keyboard>,
     status_bar: edges::StatusBar,
-    /// The window's place for the content in the last frame.
-    content: egui::Rect,
+    /// The window's place for the content, and since when.
+    content: (egui::Rect, Instant),
     ctx: egui::Context,
-    /// Passes still to be written in the window's log.
-    watched: u32,
     /// The 3D view's shader compile, running beside the start page: iOS ends an app whose launch
     /// keeps the main thread busy for long.
     pipelines: Option<(RenderState, Worker<WgpuBuilt>)>,
@@ -59,11 +65,6 @@ pub fn run() -> eframe::Result {
         let base = setup.device_descriptor.clone();
         setup.device_descriptor = std::sync::Arc::new(move |adapter| solidcraft_viewport_gpu::window_device_request(adapter, base(adapter)));
     }
-    let usual = options.wgpu_options.on_surface_status.clone();
-    options.wgpu_options.on_surface_status = std::sync::Arc::new(move |status| {
-        window_log(&format!("  no texture to draw on: {status:?}"));
-        usual(status)
-    });
     eframe::run_native("PencilCAD", options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }
 
@@ -127,7 +128,7 @@ impl App {
         }
         // iOS ends a suspended app without telling it: the copies follow every change.
         if let Some(dir) = solidcraft_engine::recovery::default_dir() {
-            solidcraft_ui_egui::recovery_ui::start(&mut solve, &dir, std::time::Duration::MAX);
+            solidcraft_ui_egui::recovery_ui::start(&mut solve, &dir, Duration::MAX);
             prefs::set_autosave(&mut solve);
             if let Some(autosave) = solve.autosave.as_mut() {
                 autosave.keep_current = true;
@@ -139,9 +140,8 @@ impl App {
             hover: None,
             keyboard: Keyboard::listen(&ctx),
             status_bar: Default::default(),
-            content: egui::Rect::NOTHING,
+            content: (egui::Rect::NOTHING, Instant::now()),
             ctx,
-            watched: 0,
             pipelines,
         }
     }
@@ -190,48 +190,13 @@ fn start_pipelines(app: &mut SolveApp, rs: &RenderState, ctx: &egui::Context) ->
     }
 }
 
-/// For finding out why the interface may stay stretched after a turn. To be taken out again.
-fn window_log(line: &str) {
-    use std::io::Write as _;
-    let Some(dir) = paths::settings() else { return };
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_millis());
-    let second = now / 1000 % 86400;
-    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("window.log")) {
-        let _ = writeln!(file, "{:02}:{:02}:{:02}.{:03} {line}", second / 3600, second / 60 % 60, second % 60, now % 1000);
-    }
-}
-
-/// The view's Metal layer: its place, and the size of its pictures.
-#[allow(unsafe_code)]
-fn metal_layer() -> Option<String> {
-    use objc2::{MainThreadMarker, msg_send, rc::Retained, runtime::AnyObject};
-    use objc2_core_foundation::{CGRect, CGSize};
-    let view = pickers::root(MainThreadMarker::new()?)?.view()?;
-    // SAFETY: plain properties of a live view's layers, on the main thread, with their own types.
-    unsafe {
-        let layer: Retained<AnyObject> = msg_send![&view, layer];
-        let below: Option<Retained<objc2_foundation::NSArray<AnyObject>>> = msg_send![&layer, sublayers];
-        let metal = below?.iter().find(|layer| layer.class().name().to_bytes() == b"RawWindowMetalLayer")?;
-        let place: CGRect = msg_send![&metal, frame];
-        let pictures: CGSize = msg_send![&metal, drawableSize];
-        Some(format!("{place:?}, pictures of {pictures:?}"))
-    }
-}
-
 impl eframe::App for App {
-    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
-        if self.watched > 0 {
-            window_log(&format!("  a pass begins; the last one took {:?} s", frame.info().cpu_usage));
-        }
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_pipelines();
         self.solve.logic(ctx);
     }
 
     fn repaint_on_window_event(&mut self, event: &winit::event::WindowEvent) -> Option<bool> {
-        if matches!(event, winit::event::WindowEvent::Resized(_) | winit::event::WindowEvent::Occluded(_) | winit::event::WindowEvent::Focused(_)) {
-            window_log(&format!("{event:?}"));
-            self.watched = 8;
-        }
         self.pointers.note(event, self.ctx.pixels_per_point());
         None
     }
@@ -256,11 +221,6 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         solidcraft_ui_egui::view_windows::prepare(&mut self.solve, ui.ctx());
         let content = ui.ctx().content_rect();
-        if self.watched > 0 {
-            self.watched -= 1;
-            let window = frame.winit_window().map(|window| (window.outer_size(), window.inner_size()));
-            window_log(&format!("  drawn over {:?}, the window is {window:?}, the layer is {:?}", ui.ctx().viewport_rect(), metal_layer()));
-        }
         let bar = solidcraft_theme::Tokens::get().app_bar;
         ui.painter().rect_filled(ui.max_rect(), 0.0, bar);
         if let Some(window) = frame.winit_window() {
@@ -270,9 +230,11 @@ impl eframe::App for App {
         if std::mem::replace(&mut self.solve.window_buttons_room, room) != room {
             solidcraft_engine::note!("PencilCAD window: its buttons take {room} points of the application bar");
         }
-        // A window that has just got its size may get its buttons a moment later.
-        if std::mem::replace(&mut self.content, content) != content {
-            ui.ctx().request_repaint_after(std::time::Duration::from_millis(500));
+        if self.content.0 != content {
+            self.content = (content, Instant::now());
+        }
+        if self.content.1.elapsed() < SETTLES {
+            ui.ctx().request_repaint_after(AGAIN);
         }
         ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| self.solve.ui(ui));
         solidcraft_ui_egui::view_windows::show(&mut self.solve, ui.ctx(), frame.wgpu_render_state());

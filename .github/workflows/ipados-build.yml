@@ -43,11 +43,8 @@ jobs:
             target
           # The SDK first: one target's name begins with the other's (aarch64-apple-ios, ...-ios-sim).
           key: &key ipados-linux-${{ inputs.sdk }}-${{ inputs.arch }}-${{ github.sha }}-${{ github.run_attempt }}
-          # The last two are from before the key named the SDK.
           restore-keys: |
             ipados-linux-${{ inputs.sdk }}-${{ inputs.arch }}-
-            ipados-linux-${{ inputs.target }}-6d30eecc74
-            ipados-linux-${{ inputs.target }}-95a3a6065d
       - name: Mark what changed since the cached build
         id: warm
         run: |
