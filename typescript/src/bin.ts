@@ -60,7 +60,7 @@ async function main(argv: string[]): Promise<number> {
 try {
   process.exit(await main(process.argv.slice(2)));
 } catch (e) {
-  // SolidCraft's and the compiler's messages name the element and its line: no stack needed
+  // PencilCAD's and the compiler's messages name the element and its line: no stack needed
   if (e instanceof Error && (e.name === "CompileError" || e.name === "SolidCraftError")) {
     console.error(`error: ${e.message}`);
     process.exit(1);

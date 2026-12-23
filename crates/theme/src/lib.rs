@@ -1506,8 +1506,8 @@ pub struct Tokens {
     /// kernel stores it on, in the component colours' palette.
     pub kernel_kinds: KernelKindColors,
     pub icons: IconColors,
-    /// The SolidCraft mark on the application bar: light, mid and dark faces (the gaps between
-    /// them show the bar).
+    /// The PencilCAD mark on the application bar: the pencil's lit side, the cube and the pencil's
+    /// shaded side.
     pub logo: [Color32; 3],
 }
 

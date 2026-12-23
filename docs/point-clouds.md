@@ -23,7 +23,7 @@ every other import, and metres for an E57 file. Lidar and SLAM maps are usually 
 or `pointcloud.edit` with `units`): the points are scaled from the unit they came in as.
 
 Many scanners, phone scanning apps and photogrammetry tools write their files with Y up, so such
-a scan comes in lying on its back in SolidCraft, which is Z up. `up: y` on insert, or **Up axis**
+a scan comes in lying on its back in PencilCAD, which is Z up. `up: y` on insert, or **Up axis**
 › Y in the Edit Point Cloud card (`pointcloud.edit` with `up`), turns the points a quarter turn
 about X so the file's Y is the design's Z. The turn is in the cloud's own frame: its placement is
 kept, and `up: z` puts the points back as the file has them. A cloud centred on insert is centred

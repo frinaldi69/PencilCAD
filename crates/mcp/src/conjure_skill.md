@@ -1,9 +1,9 @@
 ---
 name: solidcraft-conjure
-description: Use in SolidCraft Conjure mode (--conjure) for visual+numeric closed-loop parametric CAD generation from drawings and exact B-rep editing of existing STEP parts.
+description: Use in PencilCAD Conjure mode (--conjure) for visual+numeric closed-loop parametric CAD generation from drawings and exact B-rep editing of existing STEP parts.
 ---
 
-# SolidCraft Conjure Mode
+# PencilCAD Conjure Mode
 
 Enter Conjure mode at any time by calling `conjure_mode {}` (or starting with `--conjure`). Load `reference.md` via `skill_reference {"skill": "solidcraft-conjure"}` for command shapes, sketch-plane axes, and parameter tables.
 

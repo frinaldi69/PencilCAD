@@ -2,7 +2,7 @@
 //! grouped by kind, and a page for each with a live example in its real states, what it is for,
 //! how to call it and its do's and don'ts; a light/dark switch and a Theme panel that edits the
 //! tokens every example draws with. Desktop (`cargo run -p ui-kit-gallery`) and browser
-//! (docs.solidcraft.io/kit/).
+//! (the docs site's /kit/).
 //!
 //! The gallery is SolidCraft's own reference for contributors; it is not a library for other programs.
 // Display only: drawing, colour and interaction maths that never reaches a design, so the
@@ -165,7 +165,7 @@ impl Gallery {
         ui.horizontal_centered(|ui| {
             let mark = ui.allocate_exact_size(vec2(24.0, 24.0), egui::Sense::hover()).0;
             solidcraft_look::glyphs::brand_mark(ui.painter(), mark.center());
-            ui.label(egui::RichText::new("SolidCraft UI kit").size(t.font_heading).strong().color(t.app_bar_text));
+            ui.label(egui::RichText::new("PencilCAD UI kit").size(t.font_heading).strong().color(t.app_bar_text));
             ui.label(egui::RichText::new(format!("{} components", PAGES.len())).size(t.font_small).color(t.text_dim));
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let label = if self.theme_open { "Close theme" } else { "Theme…" };

@@ -16,14 +16,14 @@ are staged and published only after the guest succeeds and the app commits. A ro
 deletes staged files without replacing their targets. A filesystem failure during publication
 after app commit is reported and may leave some files changed. App commands remain
 JSON data rather than app-specific WIT types. Both crates are Shared crates;
-`cargo xtask layers` forbids direct and indirect SolidCraft dependencies.
+`cargo xtask layers` forbids direct and indirect PencilCAD dependencies.
 
-SolidCraft's adapter lives in `crates/engine` and uses the same command surface
+PencilCAD's adapter lives in `crates/engine` and uses the same command surface
 as MCP. Entries appear as `plugin_id.function`; `plugin.list` and
 `engine.describe` expose their declared inputs. Selection and target inputs
 are lists. Entries may declare named menu or ribbon slots; each app decides
 which slots exist and draws forms from the input schemas. Plugins ship no UI
-code. SolidCraft retains approval, cancellation and plugin preferences.
+code. PencilCAD retains approval, cancellation and plugin preferences.
 
 ## Design revisions and notifications
 
@@ -285,7 +285,7 @@ The response includes name, version, description, required `capabilities`, `min_
 namespaced `entries`, declared `entry_points` with input schemas and slots, replacement information,
 the target `folder` and whether it was `installed`. A dry run reports `installed: false`.
 Dry-run description is the package review path; there is no separate review command or folder installer.
-Review `min_host_version` for the oldest supported SolidCraft and compare `optional_capabilities`
+Review `min_host_version` for the oldest supported PencilCAD and compare `optional_capabilities`
 with `granted_capabilities` to see which optional features this host supports. Capability grants
 describe host API availability; the separate `approve` object still controls command groups,
 folders and memory. `extensions` contains inert plugin metadata.
@@ -327,14 +327,14 @@ The entries resolve immediately, with no restart.
 
 ## Updates
 
-A plugin can name the GitHub repository it is released from, and SolidCraft 0.49 and later offer its
+A plugin can name the GitHub repository it is released from, and PencilCAD 0.49 and later offer its
 new versions on its card. Installing from a URL also records that repository for updates. Older versions refuse a manifest with this field.
 
 ```json
 {"id": "gears", "name": "Gears", "version": "1.0.0", "updates": {"github": "maker/gears"}}
 ```
 
-- At every start, and once a day while SolidCraft stays open, one background request per such
+- At every start, and once a day while PencilCAD stays open, one background request per such
   plugin (at most 20) asks GitHub for that repository's latest release. Nothing else is sent, and a
   failed request (offline, rate limited) says nothing. The app's **Check at start and once a day**
   update setting, or the organization's policy over it, turns these checks off too.
@@ -392,7 +392,7 @@ solidcraft-cli --keep-plugin-approvals run import.json                          
 ```
 
 - **Where they are kept.** Installed plugins are in the per-user plugins folder (`plugins` in
-  SolidCraft's data folder: `%LOCALAPPDATA%\SolidCraft`, `~/Library/Application Support/SolidCraft`, or
+  PencilCAD's data folder: `%LOCALAPPDATA%\SolidCraft`, `~/Library/Application Support/SolidCraft`, or
   on Linux `$XDG_DATA_HOME/solidcraft`, which is `~/.local/share/solidcraft` when `XDG_DATA_HOME` is
   not set), and their approvals in its hidden `.grants` folder, one `<plugin id>.json` record per
   plugin. `--plugins-dir DIR` points a run at another folder: a CI job or a script can keep its own
@@ -599,7 +599,7 @@ enabled state and grant checks from every placement. Missing command-group grant
 with an explanation. Opening a command dialog executes no plugin code; Run submits the
 existing `plugin.run` transaction. By default, importer menu entries show options before choosing
 a file, and File › Open and drag-and-drop import their paths directly. So does a file named on the
-command line (`solidcraft part.smp`, also with `--read-only`), handed to a running SolidCraft by a
+command line (`solidcraft part.smp`, also with `--read-only`), handed to a running PencilCAD by a
 second launch, or opened by the system: it goes to the importer that claims its extension, or, when
 none does, says that an importer plugin could open it.
 An importer entry may set `"file_first": true` in its manifest to choose the file before its
@@ -761,7 +761,7 @@ panels open again in the built-in workspaces. Entering a workspace seeds its dec
 placements once. User rearrangements are remembered per workspace, and leaving restores the
 previous workspace's layout. On restart, the host workspace opens first while plugins are
 discovered; returning to the plugin restores its saved arrangement. Updating a plugin with
-registered workspace panels requires restarting SolidCraft before re-entry. No design-format
+registered workspace panels requires restarting PencilCAD before re-entry. No design-format
 default changes. Missing, disabled or unsupported plugins leave Design and Render available.
 
 `on_enter` and `on_exit` name optional `read` command entries. Their parameters contain
@@ -1353,7 +1353,7 @@ relative path to an `.svg` file inside the package:
   entry has the generic plugin icon. Importers use the same image checks and fallback as commands.
 - On a `oneOf` option it is that option's picture in the dropdown. Pictures show when every option
   of the choice names one that passed the check below; otherwise the dropdown shows the titles alone.
-- The image is drawn like the app's own icons, and must be one: SolidCraft's icon SVG subset
+- The image is drawn like the app's own icons, and must be one: PencilCAD's icon SVG subset
   (the check the built-in icons pass, see `crates/look/icons/design/tools/lint_icons.py`).
   `viewBox="0 0 64 64"`; absolute `M L C Q A Z` paths, circles, groups with a clip or opacity,
   masks and clip paths. Every colour is one of the icon palette's role colours
@@ -1490,16 +1490,16 @@ The WIT package is `craft:plugin@0.2.0`. Its capability `commands@0.2` runs app 
 reports progress and cancellation, reads named files and a clock, and exports the entry. A plugin's
 `plugin.json` lists what it needs in `capabilities`, for example `"capabilities": ["commands@0.2"]`;
 the host refuses an unknown or incompatible required capability when it reads the manifest, with
-a plain message such as "needs commands 0.3; update SolidCraft or the plugin". `formats@0.2`
+a plain message such as "needs commands 0.3; update PencilCAD or the plugin". `formats@0.2`
 adds file-format slots: importers and exporters; `evaluate@0.2` lets an importer check its result,
 `dialog@0.1` supplies bounded field patches and file-aware form updates, `storage@0.1` keeps data
 in a design, `user-storage@0.1` keeps per-user settings for command plugins and importers
 (below), and `ui@0.1` adds host-drawn docked panels. `viewport` arrives later as its own
 versioned interface. While a version is 0.x, a minor version may break the one before it.
 
-Starting with SolidCraft 0.45.0, manifests may also declare:
+Starting with PencilCAD 0.45.0, manifests may also declare:
 
-- `min_host_version`: the oldest SolidCraft release the plugin supports, as a strict semantic
+- `min_host_version`: the oldest PencilCAD release the plugin supports, as a strict semantic
   version such as `"0.45.0"` (including a patch number, with optional prerelease or build metadata).
   This is the host version, independent of the plugin's own `version` and its capability versions.
   An older host refuses the package before unknown-field or capability errors, naming both the
@@ -1598,7 +1598,7 @@ affected. See [plugin themes](plugin-themes.md).
 
 0.2 added one error, `plugin-error.unsupported(string)`: the input is valid, but this plugin does
 not handle it, such as a file with no solids or a newer version of its format. Use it instead of
-`invalid-input`, which means the input is broken; SolidCraft then says "Sample does not support
+`invalid-input`, which means the input is broken; PencilCAD then says "Sample does not support
 bracket.smp: ..." instead of an "invalid" file. Plugins built against 0.1 (`commands@0.1`,
 `formats@0.1`, `evaluate@0.1`) still run unchanged: the host reads the WIT version from the
 component's own imports and exports, and serves the frozen 0.1 WIT
@@ -1764,14 +1764,14 @@ For now a `controls` layout is declared in `plugin.json` only: the WIT `ui` reco
 `control` and an `id` that is unique in the panel. A prop is a flag, a number,
 text or `{"bind": "/path"}` into the panel's data. `on_press` and `on_change` name entries in
 `runtime.entries` (entry names use dashes, like `set-coolant`); the event's `path` is the node's id, and a change carries the new value. A tree
-naming a control or prop the app doesn't have draws the "needs a newer SolidCraft" placeholder.
+naming a control or prop the app doesn't have draws the "needs a newer PencilCAD" placeholder.
 Rust plugins can build the tree with the generated `panel!` macro in
 [crates/ui-kit/plugin-ui/solidcraft_ui.rs](../crates/ui-kit/plugin-ui/solidcraft_ui.rs). Up to 512 nodes and
 16 levels.
 
 ## Live screens on a face
 
-A plugin with the `screen@0.1` capability draws pictures frame by frame, and SolidCraft shows them
+A plugin with the `screen@0.1` capability draws pictures frame by frame, and PencilCAD shows them
 on a face of the model: a game on the screen of a modelled arcade cabinet, a gauge on a panel. The
 component targets the WIT world `screen-plugin`. It exports `screen-provider` (`start` once, then
 `tick` with what the user did since the last tick, returning a frame) and imports only `log` and
@@ -1969,7 +1969,7 @@ plugin and importer.
 
 ## Importers
 
-An importer turns a file of another format into a SolidCraft design. Its manifest says
+An importer turns a file of another format into a PencilCAD design. Its manifest says
 `"capabilities": ["formats@0.2"]`, and each of its entries has `"kind": "importer"` and the
 extensions it claims, lowercase without the dot. An importer's effect is `open`: it opens a file
 as a new design and leaves the open one as it is. It need not say so; `plugin.list` and
@@ -2000,17 +2000,17 @@ dialog for the chosen file, from schema defaults. With it on, File > Open and dr
 that entry's dialog, filled in with the remembered values, for the file just chosen. The dialog's
 **Open file** button opens that file without asking for it again. If the form cannot render the
 importer's schema, the file still opens directly with schema defaults. Native readers retain
-priority for formats SolidCraft already supports.
+priority for formats PencilCAD already supports.
 Removing a plugin forgets all of its entries' remembered values, including when Preferences is cancelled.
 
 Scripts, CLI and MCP opens never read or update this memory and never open an options dialog.
 They receive only their explicit `options`, with schema defaults filling omitted fields; explicit
 values always take precedence. Automated imports therefore do not depend on earlier interactive runs.
 
-- **Opening.** `doc.open` opens a file SolidCraft does not read itself with the installed, enabled
+- **Opening.** `doc.open` opens a file PencilCAD does not read itself with the installed, enabled
   importer that claims its extension. `file.import` always uses an importer, and `format`
   (`plugin_id.entry`, listed in `plugin.list`'s `importers`) picks one for either command, for
-  example for a `.fcstd` file SolidCraft also reads. `options` passes the entry's declared options.
+  example for a `.fcstd` file PencilCAD also reads. `options` passes the entry's declared options.
   Two importers claiming one extension need `format`. An entry's optional `label` names its group
   in the Open dialog (default: the plugin's name), as for an export slot. File › Open offers the
   claimed extensions, and the Plugins menu has each importer's entry. With the file-first
@@ -2018,7 +2018,7 @@ values always take precedence. Automated imports therefore do not depend on earl
   [File-aware importer forms](#file-aware-importer-forms)).
 - **The world.** The component implements `importer-plugin`: it exports
   `importer.import-file(entry, file, options)` and imports `source` (the file, read in chunks of at
-  most 1 MiB), `design` (where it writes a SolidCraft design file), `log`, `control` and `clock`.
+  most 1 MiB), `design` (where it writes a PencilCAD design file), `log`, `control` and `clock`.
   It has no `commands` import: an importer makes a design, it does not edit the open one.
   To keep per-user preferences, add `"user-storage@0.1"` beside `"formats@0.2"` in the manifest
   and build against the additive `importer-plugin-with-storage` world in `craft:plugin@0.2.0`.
@@ -2078,13 +2078,13 @@ values always take precedence. Automated imports therefore do not depend on earl
   alongside `ok: false` and the readable `error` text. Scripts and MCP do not open a dialog;
   their error responses carry the readable text, not a stable importer refusal kind. Control
   responses use `ok` and `error`; MCP tool responses use `isError` and text content.
-- **Compiled plugins are kept.** A plugin compiles once per version: SolidCraft keeps the compiled
+- **Compiled plugins are kept.** A plugin compiles once per version: PencilCAD keeps the compiled
   code with Wasmtime's compilation cache in the `plugin-compile` folder of its per-user cache folder
   (`%LOCALAPPDATA%\SolidCraft\plugin-compile`, `~/Library/Caches/SolidCraft/plugin-compile`, or
   `~/.cache/solidcraft/plugin-compile`), never in the plugin's or a design's folder. It is safe to
-  delete: the next session compiles again. A changed plugin, SolidCraft version or setting gets its own
+  delete: the next session compiles again. A changed plugin, PencilCAD version or setting gets its own
   entry; a damaged entry is compiled again, and a folder that can't be written only means compiling
-  each session. The folder holds machine code SolidCraft runs, so it is as trusted as the app itself.
+  each session. The folder holds machine code PencilCAD runs, so it is as trusted as the app itself.
 - **First file of a new plugin version.** When nothing is cached yet, the first call compiles the
   component with Wasmtime's quick baseline compiler (Winch), so a large importer starts in a second
   or two rather than half a minute. Once that call is done, the optimising compiler (Cranelift)
@@ -2118,7 +2118,7 @@ are listed in `runtime.commands`:
    "limits": {"fuel": 100000000000, "memory_mib": 512, "deadline_ms": 120000}}}
 ```
 
-- **Exporting.** `file.export` writes a file whose extension SolidCraft does not write itself with
+- **Exporting.** `file.export` writes a file whose extension PencilCAD does not write itself with
   the installed, enabled exporter that claims it; `format` (`plugin_id.entry`, listed in
   `plugin.list`'s `exporters`) picks one for any path, and `options` passes the slot's options.
   Two exporters claiming one extension need `format`. File › Export lists each slot as
@@ -2241,7 +2241,7 @@ failure after settings have committed. A user-settings write **does not edit the
 an undo step**. Undoing a modelling operation does not undo the user's settings. A settings-only entry declares `edit`, since it
 writes, but its successful run leaves the design unchanged.
 
-SolidCraft saves one `plugin-user-data/<plugin-id>.json` file in the user's settings folder,
+PencilCAD saves one `plugin-user-data/<plugin-id>.json` file in the user's settings folder,
 using an atomic replacement. It never embeds these settings in a design or shares them with
 another plugin. Desktop, scripts, MCP and CLI plugin calls use the same folder:
 `$XDG_DATA_HOME/solidcraft` (default `~/.local/share/solidcraft`) on Linux,
@@ -2267,12 +2267,12 @@ A design container reserves `plugins/<plugin-id>/` for a plugin's own files. A s
 letters, digits, `.`, `_` or `-`; it must be nonempty and cannot start with `.`. Unsupported names
 are ignored.
 
-SolidCraft loads up to 1024 valid, unique plugin files across all plugins. Missing plugins,
+PencilCAD loads up to 1024 valid, unique plugin files across all plugins. Missing plugins,
 excess files and unreadable supported data never prevent a design from opening. Readable files
 within the limit remain available, and warnings name supported files left out and the reasons.
 An incomplete design remains editable and autosaves normally. Use **Save As** to save your work
 to a different .sc file: it keeps all readable data and the warning, but cannot recreate the
-omitted files. SolidCraft refuses to overwrite the original source (including its filesystem
+omitted files. PencilCAD refuses to overwrite the original source (including its filesystem
 aliases) while plugin data is missing. Recovery snapshots and partial copies record the omitted
 filenames, reasons and original source paths, so reopening or recovering them keeps this
 protection. It survives undo, cloning and edits to loaded files; saving the copy again is allowed.
@@ -2297,7 +2297,7 @@ reads and writes its files' bytes through the `storage` interface (`plugin.wit`)
 - **What it keeps.** One main JSON document (`data.json`, at most 16 MiB) and files of its own
   (`blobs/<name>`; with `cache: true`, `cache/<name>`, files it can make again). Files are at most
   256 MiB per plugin per design, and all plugin data in a design at most 256 MiB.
-  SolidCraft writes `meta.json` beside them: the plugin's id, name and version and the data's format.
+  PencilCAD writes `meta.json` beside them: the plugin's id, name and version and the data's format.
 - **Reading.** `storage.get` returns the main document, the data's `format`, the running plugin's
   `plugin_format`, `read_only` and the list of files with their sizes. A main document larger
   than the 1 MiB a command result may be is read in parts as its saved JSON bytes:

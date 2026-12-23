@@ -1127,7 +1127,7 @@ mod tests {
             assert_eq!(context_ids(&[name]), [id]);
         }
         for (place, _) in PLACES {
-            assert!(names.contains(place), "{place} is no longer a place of SolidCraft's");
+            assert!(names.contains(place), "{place} is no longer a place of PencilCAD's");
         }
     }
 

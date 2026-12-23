@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stage private original optical mesh payloads for a body-local Penumbra audit.
 
-Input must be SolidCraft's saved archive plus its native render.scene
+Input must be PencilCAD's saved archive plus its native render.scene
 inventory and render.settings.get response. Never publish staged geometry.
 """
 import argparse

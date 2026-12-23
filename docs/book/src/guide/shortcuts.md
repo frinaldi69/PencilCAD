@@ -18,16 +18,16 @@ line tells you to add a key, release all keys, or wait for confirmation; the pro
 stays visible during confirmation. Nothing is saved while the preview is still pending.
 
 On macOS, the editor, Help list, toolbar hints, context menus and S search display Cmd and
-Option. Existing settings retain SolidCraft's Ctrl/Cmd alias for the primary modifier;
+Option. Existing settings retain PencilCAD's Ctrl/Cmd alias for the primary modifier;
 Control and Command pressed together are recorded explicitly as Ctrl+Cmd. Conflicting
 bindings still require confirmation, and built-in reserved shortcuts remain reserved.
 Recording changes app settings, not the design file.
 
 This follows the usual [modifier-before-key convention documented by Apple](https://support.apple.com/en-ie/102650)
 and the [key-event and modifier-state model documented by W3C](https://www.w3.org/TR/uievents/#keys-modifiers).
-The one-second grace period is SolidCraft's recording aid, not a standard-mandated delay;
+The one-second grace period is PencilCAD's recording aid, not a standard-mandated delay;
 using an already assigned shortcut has no added delay. Operating systems and browsers can
-intercept reserved combinations before SolidCraft receives them. Choose a different chord
+intercept reserved combinations before PencilCAD receives them. Choose a different chord
 if that happens; recording is cancelled if the app loses focus.
 
 | Key | Command | Key | Command |
@@ -115,28 +115,28 @@ Help › Keyboard Shortcuts in the app lists the current bindings, including any
 ### Keyboard profiles
 
 If you already know another CAD tool's keys, pick that tool in **Keyboard profile** at the top of
-File › Keyboard Shortcuts. A profile adds the other tool's keys to SolidCraft's own commands. A
-command keeps its SolidCraft key too, unless the profile gives that key to another command. Keys
-with no SolidCraft command are left out, and a profile never adds commands.
+File › Keyboard Shortcuts. A profile adds the other tool's keys to PencilCAD's own commands. A
+command keeps its PencilCAD key too, unless the profile gives that key to another command. Keys
+with no PencilCAD command are left out, and a profile never adds commands.
 
 Your own keys always win. A key you change is a change from the profile: it stays when you choose
-another profile or go back to **SolidCraft (default)**, and **Reset** on its row goes back to the
+another profile or go back to **PencilCAD (default)**, and **Reset** on its row goes back to the
 profile's key. Under each command's name the list says **From** and the profile's name, or
-**Changed by you**. When the profile would take a key SolidCraft keeps for itself (Save, Open,
+**Changed by you**. When the profile would take a key PencilCAD keeps for itself (Save, Open,
 Close, Preferences, Undo and the other keys in the window table above), or a key one of your own
 keys already uses, it leaves that key out and says so under the drop-down. Export and Import save
 and read the chosen profile with your keys. Choosing a mouse preset in Preferences › Navigation
 doesn't change the keyboard profile.
 
-SolidCraft's own keys already match Fusion's for most tools (E, H, Q, F, M, V, S, A, J, L, R, C,
+PencilCAD's own keys already match Fusion's for most tools (E, H, Q, F, M, V, S, A, J, L, R, C,
 T, O, I, P, X and D). Each profile adds:
 
-| Profile | Key | SolidCraft command | Differences |
+| Profile | Key | PencilCAD command | Differences |
 |---|---|---|---|
 | Blender | 1, 3, 7 | Front, Right and Top View | Blender's number keys; the number pad types the same keys |
 | Blender | Ctrl+1, Ctrl+3, Ctrl+7 | Back, Left and Bottom View | Front loses Ctrl+1 and Isometric View loses Ctrl+7 |
 | Blender | 5 | Perspective view | switches between perspective and orthographic |
-| Blender | 0, . | Home, Fit | Blender's . frames the selection; SolidCraft fits as End does |
+| Blender | 0, . | Home, Fit | Blender's . frames the selection; PencilCAD fits as End does |
 | Blender | Shift+7 | Normal to Selection | |
 | Fusion | Shift+N | Component Colors | |
 | Fusion | Ctrl+Alt+B | Browser Tree (show or hide) | |
@@ -144,9 +144,9 @@ T, O, I, P, X and D). Each profile adds:
 | Inventor | S | Create Sketch | Search Commands loses S |
 | Inventor | R | Revolve | in a sketch, R still draws a rectangle |
 | Inventor | F3, F4 | Zoom Mode, Orbit Mode | |
-| Inventor | F6 | Isometric View | not used: F6 fits the view in SolidCraft; Ctrl+7 is Isometric View |
+| Inventor | F6 | Isometric View | not used: F6 fits the view in PencilCAD; Ctrl+7 is Isometric View |
 | Inventor | ], /, . | Plane, Axis, Point | |
-| Inventor | F2 | Pan Mode | not used: F2 renames in SolidCraft |
+| Inventor | F2 | Pan Mode | not used: F2 renames in PencilCAD |
 | NX | Ctrl+F | Fit | Fit loses End |
 | NX | End | Isometric View | |
 | NX | F8 | Normal to Selection | with nothing selected, F8 faces the open sketch; it doesn't turn to the nearest standard view |
@@ -154,7 +154,7 @@ T, O, I, P, X and D). Each profile adds:
 | NX | Ctrl+Q | Finish Sketch | |
 | NX | R | Revolve | in a sketch, R still draws a rectangle |
 | NX | Ctrl+Shift+A | Save As | Toggle Assistant loses Ctrl+Shift+A |
-| NX | Ctrl+W | Show/Hide Selection | not used: Ctrl+W closes the design in SolidCraft; V still shows and hides |
+| NX | Ctrl+W | Show/Hide Selection | not used: Ctrl+W closes the design in PencilCAD; V still shows and hides |
 | Onshape | Shift+E, Shift+F, Shift+W | Extrude, Fillet, Revolve | |
 | Onshape | Shift+S | Create Sketch; in a sketch, Point | |
 | Onshape | F | Fit | Fillet loses F |
@@ -163,7 +163,7 @@ T, O, I, P, X and D). Each profile adds:
 | Onshape | Y | Show/Hide Selection | V is Vertical in a sketch, so Show/Hide loses V |
 | Onshape | P | Show/Hide Planes | Project moves to U |
 | Onshape | [ | Measure | I is Coincident in a sketch; Measure keeps I in the model |
-| Onshape | Shift+I | Isolate | SolidCraft hides the other parts; it doesn't make them see-through |
+| Onshape | Shift+I | Isolate | PencilCAD hides the other parts; it doesn't make them see-through |
 | Onshape | Shift+X | Section Analysis | |
 | Onshape | L, A, R, G | Line, 3-Point Arc, Center Rectangle, 2-Point Rectangle (in a sketch) | Transform loses G |
 | Onshape | D, O, U, X, M, Q | Sketch Dimension, Offset, Project, Extend, Trim, Normal/Construction (in a sketch) | Move/Copy Sketch Entities loses M |
@@ -174,7 +174,7 @@ T, O, I, P, X and D). Each profile adds:
 
 Ctrl+1 to Ctrl+7 and Ctrl+8 already match SolidWorks' standard views and Normal To in every
 profile but Blender. A number typed into a size box while drawing stays a number. Inventor's command aliases of two or more letters (such as CH for Chamfer) aren't
-supported, because a SolidCraft shortcut is a single key. Each profile is one file in
+supported, because a PencilCAD shortcut is a single key. Each profile is one file in
 `crates/ui-egui/keyboard-profiles/`, so a profile can be added or corrected without changing any
 code.
 

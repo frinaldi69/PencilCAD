@@ -4,14 +4,14 @@
 |---|---|
 | Status | Draft, open for comment |
 | Started | 2026-11-25 |
-| Apps | SolidCraft (the search registry and the declaration matcher are app-agnostic, so other Craft apps can use them) |
+| Apps | PencilCAD (the search registry and the declaration matcher are app-agnostic, so other Craft apps can use them) |
 | Discussion | [#22427](https://github.com/tangency-labs/solidcraft/issues/22427) |
 | Extends | [RFC 0017](0017-workshop.md) (the Workshop: phase 3 of this RFC reads its index), proposed in [#22332](https://github.com/tangency-labs/solidcraft/pull/22332) and not yet on main, so its file is linked here until that PR merges |
 | Related | [#19042](https://github.com/tangency-labs/solidcraft/issues/19042) and [#19043](https://github.com/tangency-labs/solidcraft/issues/19043) (one search control for panels), [#9080](https://github.com/tangency-labs/solidcraft/issues/9080) (the "Search commands" box shows unrelated results) and [#7054](https://github.com/tangency-labs/solidcraft/issues/7054) (command palette), [#18041](https://github.com/tangency-labs/solidcraft/issues/18041) and [#18609](https://github.com/tangency-labs/solidcraft/issues/18609) (pin plugin commands), [#20425](https://github.com/tangency-labs/solidcraft/pull/20425) (importer manifest fields), [#22207](https://github.com/tangency-labs/solidcraft/issues/22207) (preferences search) |
 
 ## 1. Summary
 
-One search in SolidCraft that finds everything: commands, settings, help, samples, the open design's
+One search in PencilCAD that finds everything: commands, settings, help, samples, the open design's
 features, bodies, sketches and parameters, library parts, and every installed plugin, generator and theme.
 Plugins and generators make themselves findable by declaring, in their manifest, what they handle: labels,
 keywords, and for generators the ordering codes they understand (as anchored patterns with examples).
@@ -126,7 +126,7 @@ appear when searched for; push surfaces (unasked suggestions in the parts browse
 row's action is Install to use: Enter opens the install screen only, never installs. An installed exact hit
 for the same string ranks above it.
 
-Two exact claims on one string from different generators: SolidCraft does not choose. It shows both with
+Two exact claims on one string from different generators: PencilCAD does not choose. It shows both with
 their publisher and remembers the user's last pick for that conflict (keyed by the set of competing item
 ids), stored locally only. The Workshop's index build runs
 EVERY item's examples against EVERY other item's exact patterns and fails when two published generators
@@ -137,13 +137,13 @@ claim one example as `exact`, unless one declares `supersedes` or both `coexists
 The Workshop index ([RFC 0017](0017-workshop.md)) carries a compact **match table**: each published item's `[declares]` block
 plus the host-derived vocabulary (its parameter-choice words), no code. It is built automatically from the
 published manifests, never by hand. Every app build embeds a copy, so a first run offline still finds
-things; SolidCraft refreshes it in the background (signed, sequence-numbered) and compiles every pattern
-once at load. At install, SolidCraft fetches the item's manifest fresh and re-runs the match against it,
+things; PencilCAD refreshes it in the background (signed, sequence-numbered) and compiles every pattern
+once at load. At install, PencilCAD fetches the item's manifest fresh and re-runs the match against it,
 so an older snapshot can never prefill values from a pattern that was since removed. A typed `MGN12H2R300` matches in memory, offline, in microseconds.
 
 The row shows: the item's name, publisher, tier badge, the captured values ("MGN, size 12, H block,
 300 mm"), and **Install to use**. Clicking opens the same install screen as the Workshop's "Open in
-SolidCraft" button (tier, author, permissions, Install / Cancel). After install, the same row becomes
+PencilCAD" button (tier, author, permissions, Install / Cancel). After install, the same row becomes
 **Create part** with the values prefilled. Nothing installs from a keypress, and a hit never runs the
 item's code. A stale snapshot shows its "as of" date.
 
@@ -181,7 +181,7 @@ Rows for generators and Workshop items show the item's provenance badge: **Check
 3. **Workshop items**: the signed match-table snapshot, Install-to-use rows, conflict checks at index build.
 
 Phase 1 replaces the five matchers (it covers what [#9080](https://github.com/tangency-labs/solidcraft/issues/9080) and [#22207](https://github.com/tangency-labs/solidcraft/issues/22207) ask; #22207 is claimed by its contributor, whose work comes first and which this RFC would build on); the old ones are removed, not kept alongside.
-Phase 2 dogfoods the format on SolidCraft's own Standard parts before any third party uses it.
+Phase 2 dogfoods the format on PencilCAD's own Standard parts before any third party uses it.
 
 Consequence tests written into the work (each proven red first):
 nothing installs from a keypress; a `possible` match never runs on Enter; an MGW code never offers the MGN

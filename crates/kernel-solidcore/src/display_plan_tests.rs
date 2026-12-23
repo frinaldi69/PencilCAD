@@ -1124,7 +1124,7 @@ fn an_oblique_clevis_meshes_after_a_step_round_trip() {
     let body = cut(&body, &cross_hole);
     let bore = ok(crate::cylinder(Vec3::new(174.611031, -5960.525667, 388.144994), -x, 8.0, 22.0));
     let body = cut(&body, &bore);
-    let step = ok(crate::step_export(&[&body], "SolidCraft"));
+    let step = ok(crate::step_export(&[&body], "PencilCAD"));
     let imported = ok(crate::step_import(&step)).bodies.into_iter().next().expect("the clevis").body;
     for (name, body) in [("constructed clevis", &body), ("STEP clevis", &imported)] {
         let tolerance = crate::MeshTolerance::export_of(body.size());

@@ -1,4 +1,4 @@
-//! The ticket server's HTTP API (tickets.solidcraft.io): every path, request and answer the app
+//! The ticket server's HTTP API (tickets.pencilcad.invalid): every path, request and answer the app
 //! uses, in this one module. The rest of the app speaks in [`Request`]s and parsed answers, so a
 //! change on the server's side is a change here only.
 
@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use crate::agent_chat::backend::HttpRequest as Request;
 
 /// Where reports go.
-pub const SERVER: &str = "https://tickets.solidcraft.io";
+pub const SERVER: &str = "https://tickets.pencilcad.invalid";
 /// The client id the server knows the app by.
 const CLIENT_ID: &str = "solidcraft";
 /// The app's slug on the server, preselected in the report.

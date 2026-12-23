@@ -3758,7 +3758,7 @@ fn on_permission_on(chat: &mut AgentChat, question: Question, preferences: &crat
         // A plan to approve is always the user's to read and answer.
         None
     } else if acp::is_bridge_tool(&title, kind.as_deref()) {
-        Some("SolidCraft's own tool")
+        Some("PencilCAD's own tool")
     } else if attached {
         Some("attached by path")
     } else if allowed_folder {

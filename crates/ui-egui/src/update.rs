@@ -35,20 +35,18 @@ use solidcraft_theme::Tokens;
 pub const STORE_BUILD: bool = cfg!(feature = "mas");
 
 /// The repository releases come from.
-pub const REPO: &str = "tangency-labs/solidcraft";
+pub const REPO: &str = "frinaldi69/PencilCAD";
 /// The one request an update check makes.
-pub const LATEST_API: &str = "https://api.github.com/repos/tangency-labs/solidcraft/releases/latest";
+pub const LATEST_API: &str = "https://api.github.com/repos/frinaldi69/PencilCAD/releases/latest";
 /// Where Download goes when no package fits this installation.
-pub const RELEASES_PAGE: &str = "https://github.com/tangency-labs/solidcraft/releases/latest";
-/// Release pages and assets must be on GitHub, under this repository. The repository moved to the
-/// `tangency-labs` organisation, so releases may still name either owner (older releases and the
-/// links GitHub redirects keep the old one).
-const RELEASE_PREFIXES: [&str; 2] = ["https://github.com/bherbruck/solidcraft/releases/", "https://github.com/tangency-labs/solidcraft/releases/"];
+pub const RELEASES_PAGE: &str = "https://github.com/frinaldi69/PencilCAD/releases/latest";
+/// Release pages and assets must be on GitHub, under this repository (the trailing slash rules out
+/// look-alike names such as `PencilCAD-evil`).
+const RELEASE_PREFIX: &str = "https://github.com/frinaldi69/PencilCAD/releases/";
 
-/// A release page or asset URL: github.com, one of the two owners, exactly `solidcraft`, then
-/// `/releases/` (the trailing slash rules out look-alike names such as `solidcraft-evil`).
+/// A release page or asset URL of [`REPO`].
 fn is_release_url(url: &str) -> bool {
-    RELEASE_PREFIXES.iter().any(|p| url.starts_with(p))
+    url.starts_with(RELEASE_PREFIX)
 }
 
 /// While the app stays open, automatic checks run once a day (every start checks too).
@@ -104,7 +102,7 @@ pub fn comparable(v: &semver::Version) -> semver::Version {
 /// candidate and nightly releases are all tagged `v<version>`), else, for a development build or
 /// a string that is not a version, the release history.
 pub fn release_notes_url(version: &str, release_build: bool) -> String {
-    const HISTORY: &str = "https://github.com/tangency-labs/solidcraft/releases";
+    const HISTORY: &str = "https://github.com/frinaldi69/PencilCAD/releases";
     if release_build && parse_version(version).is_some() && version.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+')) {
         format!("{HISTORY}/tag/v{version}")
     } else {
@@ -622,7 +620,7 @@ impl Release {
             })
             .collect();
         Ok(Release {
-            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("SolidCraft {tag}")),
+            name: Some(s("name")).filter(|n| !n.trim().is_empty()).unwrap_or_else(|| format!("PencilCAD {tag}")),
             tag,
             notes,
             page,
@@ -680,7 +678,7 @@ impl Release {
         let name = asset_name(kind, arch, self.version())?;
         self.assets.iter().find(|a| a.name == name).or_else(|| {
             // A release without the portable zip: the raw x64 .exe it has always had.
-            let lone = format!("SolidCraft-{}-windows-x64.exe", self.version());
+            let lone = format!("PencilCAD-{}-windows-x64.exe", self.version());
             (*kind == InstallKind::WindowsExe && arch == "x86_64").then(|| self.assets.iter().find(|a| a.name == lone)).flatten()
         })
     }
@@ -964,7 +962,7 @@ fn fetch_approved(feed: Option<&Path>, http: Option<&HttpGet>, url: Option<&str>
         && url.is_none()
         && let (Some(get), Some(cap)) = (http, cap)
     {
-        let tag_url = format!("https://api.github.com/repos/tangency-labs/solidcraft/releases/tags/v{cap}");
+        let tag_url = format!("https://api.github.com/repos/frinaldi69/PencilCAD/releases/tags/v{cap}");
         match get(&tag_url).and_then(|body| Release::parse(&body)) {
             Ok(release) if approved(&release, Some(cap)) => return Ok(release),
             Err(e @ FetchError::RateLimited { .. }) => return Err(e),
@@ -1220,7 +1218,7 @@ fn close_others(app: &mut SolveApp, windows: bool) {
         Ok(_) => app.updater.closing = Some(rx),
         Err(e) => {
             // Without the check, the update goes on as before: the installer closes what it can.
-            log::warn!("update: cannot look for other SolidCraft programs: {e}");
+            log::warn!("update: cannot look for other PencilCAD programs: {e}");
             finish_hand_off(app);
         }
     }
@@ -1237,7 +1235,7 @@ fn poll_closing(app: &mut SolveApp) {
     if still.is_empty() {
         finish_hand_off(app);
     } else {
-        log::info!("update: waiting for other SolidCraft programs: {}", others::describe(&still));
+        log::info!("update: waiting for other PencilCAD programs: {}", others::describe(&still));
         app.updater.blocked = still;
         app.updater.open = true;
     }

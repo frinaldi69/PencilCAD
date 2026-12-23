@@ -16,5 +16,5 @@ for j,(key,label) in enumerate((("glass-clear","Transparente"),("glass-tinted","
     assert tile.size==(256,192)
     im.paste(tile.resize((350,263),Image.Resampling.BICUBIC),(x,90))
     d.text((x,366),label,fill="#ecf1f8",font=font(17,True))
-d.text((24,391),"Render experimental de SolidCraft · Vulkan por software",fill="#b9ccdf",font=font(13))
+d.text((24,391),"Render experimental de PencilCAD · Vulkan por software",fill="#b9ccdf",font=font(13))
 im.save(out,optimize=True)

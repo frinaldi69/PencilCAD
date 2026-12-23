@@ -1,4 +1,4 @@
-# The Mac App Store build (issue #26091): SolidCraft.app with the `mas` feature, sandboxed and
+# The Mac App Store build (issue #26091): PencilCAD.app with the `mas` feature, sandboxed and
 # signed for the store, in a signed installer package (packaging/macos/mas.sh).
 # Each architecture builds on its own runner (mas-build); the mas job joins, signs and packages them.
 #

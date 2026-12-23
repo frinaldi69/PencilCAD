@@ -3,7 +3,7 @@
 Fill in every section and delete the hints in angle brackets. Keep it short: the script and the numbers say most of it.
 
 ````markdown
-**Reproduced on:** SolidCraft <version> (<release, or built from source at commit …>), <OS and version>, <GPU, for a display problem>
+**Reproduced on:** PencilCAD <version> (<release, or built from source at commit …>), <OS and version>, <GPU, for a display problem>
 <or: **Only in my design:** <what was tried: its history as a script rebuilds fine / fails the same way>>
 
 ### Steps
@@ -40,7 +40,7 @@ Minimal script, pasted here as text so nothing needs attaching (`solidcraft-cli 
 The shape filled in, for a command that fails with an error. (This one is expected behaviour; a real report would be one where Actual differs from Expected.)
 
 ````markdown
-**Reproduced on:** SolidCraft <version> (release), Linux x86_64
+**Reproduced on:** PencilCAD <version> (release), Linux x86_64
 
 ### Steps
 1. Box, 20 × 20 × 10 mm, corner at the origin.

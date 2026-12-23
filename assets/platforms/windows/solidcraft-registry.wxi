@@ -21,13 +21,13 @@
   <!-- solidcraft:// links (a Workshop page's Open in SolidCraft button, docs/workshop-links.md):
        the browser starts the app with the link as its open-url argument. The app looks the item up
        in the signed Workshop index and asks before it opens or installs anything. -->
-  <RegistryValue Root="HKMU" Key="Software\Classes\solidcraft" Value="URL:SolidCraft" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\solidcraft" Value="URL:PencilCAD" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Classes\solidcraft" Name="URL Protocol" Value="" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Classes\solidcraft\DefaultIcon" Value="&quot;[#SolidcraftExe]&quot;,0" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Classes\solidcraft\shell\open\command" Value="&quot;[#SolidcraftExe]&quot; --open-url &quot;%1&quot;" Type="string" />
 
   <!-- "Open with" app list and the Run dialog (Win+R "solidcraft"). -->
-  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\solidcraft.exe" Name="FriendlyAppName" Value="SolidCraft" Type="string" />
+  <RegistryValue Root="HKMU" Key="Software\Classes\Applications\solidcraft.exe" Name="FriendlyAppName" Value="PencilCAD" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Classes\Applications\solidcraft.exe\shell\open\command" Value="&quot;[#SolidcraftExe]&quot; &quot;%1&quot;" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Classes\Applications\solidcraft.exe\SupportedTypes" Name=".sc" Value="" Type="string" />
   <RegistryValue Root="HKMU" Key="Software\Classes\Applications\solidcraft.exe\SupportedTypes" Name=".solidcraft" Value="" Type="string" />

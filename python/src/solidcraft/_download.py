@@ -29,9 +29,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-REPO = "tangency-labs/solidcraft"
+REPO = "frinaldi69/PencilCAD"
 EXE = "solidcraft-cli.exe" if os.name == "nt" else "solidcraft-cli"
-HINT = "install SolidCraft from solidcraft.io or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
+HINT = "install PencilCAD from github.com/frinaldi69/PencilCAD or set SOLIDCRAFT_CLI to the path of solidcraft-cli"
 
 
 class DownloadError(RuntimeError):
@@ -39,7 +39,7 @@ class DownloadError(RuntimeError):
 
 
 def package_version() -> str:
-    """The SolidCraft release this package belongs to (``0.52.0``, or a nightly's
+    """The PencilCAD release this package belongs to (``0.52.0``, or a nightly's
     ``0.53.0-nightly.20261130.180.1``), whose files hold its CLI; ``""`` without generated bindings.
     Bindings generated before ``RELEASE`` existed have only ``VERSION``, the same for a release."""
     try:
@@ -174,7 +174,7 @@ def download(version: str) -> str:
     """Downloads, checks and caches this platform's CLI of ``version``; returns its path."""
     names = asset_names(version)
     if not names:
-        raise DownloadError(f"the SolidCraft {version} release has no solidcraft-cli for this platform ({sys.platform} {platform.machine()})")
+        raise DownloadError(f"the PencilCAD {version} release has no solidcraft-cli for this platform ({sys.platform} {platform.machine()})")
     base = release_url(version)
     try:
         with _open(f"{base}/SHA256SUMS.txt") as r:
@@ -183,7 +183,7 @@ def download(version: str) -> str:
         raise DownloadError(f"cannot download solidcraft-cli {version}: {base}/SHA256SUMS.txt: {getattr(e, 'reason', e)}") from e
     name = next((n for n in names if n in sums), None)
     if name is None:
-        raise DownloadError(f"the SolidCraft {version} release lists none of {', '.join(names)} in SHA256SUMS.txt")
+        raise DownloadError(f"the PencilCAD {version} release lists none of {', '.join(names)} in SHA256SUMS.txt")
     expected = sums[name]
     folder = cache_dir(version)
     folder.mkdir(parents=True, exist_ok=True)

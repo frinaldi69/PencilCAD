@@ -1,4 +1,4 @@
-// The parts of the compiler that need no SolidCraft: following parameters through the tree,
+// The parts of the compiler that need no PencilCAD: following parameters through the tree,
 // and reading edges for selectors.
 import { expect, test } from "bun:test";
 import { Compiler, defineParams, edges, link, resolveEdges, type ModelEdge } from "../src/index.ts";

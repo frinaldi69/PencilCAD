@@ -1,6 +1,6 @@
 ---
 name: solidcraft-full-stop
-description: "Use when asked to take a SolidCraft change all the way to a pull request that is ready for review (\"full stop\"), with nobody watching: prove it, review it yourself, file it, watch it to green, and stop. Never merges."
+description: "Use when asked to take a PencilCAD change all the way to a pull request that is ready for review (\"full stop\"), with nobody watching: prove it, review it yourself, file it, watch it to green, and stop. Never merges."
 ---
 
 # Full stop: from change to a ready pull request

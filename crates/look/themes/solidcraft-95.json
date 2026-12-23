@@ -1,6 +1,6 @@
 {
   "order": 70,
-  "provenance": "Original SolidCraft theme",
+  "provenance": "Original PencilCAD theme",
   "base": "light",
   "requires": 3,
   "options": [
@@ -202,7 +202,7 @@
     "warning": "#ffff00"
   },
   "format": "solidcraft-theme/1",
-  "name": "SolidCraft 95",
+  "name": "PencilCAD 95",
   "radii": {
     "radius_sm": 3,
     "radius_md": 3,

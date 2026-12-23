@@ -2,7 +2,7 @@
 
 CFD meshers such as OpenFOAM's snappyHexMesh and cfMesh read a multi-solid ASCII STL and make
 each `solid <name>` ... `endsolid <name>` block a boundary patch, which the user then gives a
-boundary condition by name. SolidCraft writes that file from the same mesh as its plain STL
+boundary condition by name. PencilCAD writes that file from the same mesh as its plain STL
 export: `file.export` with `format: "stla"`, or `file.export_stl` with `ascii: true`, and
 `solids: "face"`. The default, `solids: "body"`, is the plain export, byte for byte.
 

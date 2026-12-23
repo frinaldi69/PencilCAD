@@ -151,8 +151,8 @@ function Invoke-Msi([string[]] $Arguments, [string] $What) {
 }
 $MachineDir = if ($Arch -eq 'x86') { "${env:ProgramFiles(x86)}\SolidCraft" } else { "$env:ProgramFiles\SolidCraft" }
 $UserDir = "$env:LOCALAPPDATA\Programs\SolidCraft"
-$MachineMenu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\SolidCraft.lnk"
-$UserMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SolidCraft.lnk"
+$MachineMenu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\PencilCAD.lnk"
+$UserMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\PencilCAD.lnk"
 # The installed SolidCraft versions in one Windows Installer context: 4 all users, 2 this user
 # (unmanaged). Windows lists both in Programs and Features, and keeps a per-user product's
 # uninstall entry under HKLM too, so the context is what tells them apart.
@@ -161,7 +161,7 @@ function Get-Installed([int] $Context) {
   $found = @()
   foreach ($product in @(Invoke-Com $Installer 'ProductsEx' 'GetProperty' @('', '', $Context))) {
     if ($null -eq $product) { continue }
-    if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'SolidCraft') {
+    if ((Invoke-Com $product 'InstallProperty' 'GetProperty' @('ProductName')) -eq 'PencilCAD') {
       $found += Invoke-Com $product 'InstallProperty' 'GetProperty' @('VersionString')
     }
   }
@@ -333,7 +333,7 @@ foreach ($f in 'user-install.log', 'user-machine.log') { Copy-Item (Join-Path $S
 # ---- the latest release, then this MSI over it ------------------------------------------------
 if ($FromRelease) {
   $released = Join-Path $Out 'released.msi'
-  Invoke-WebRequest "https://github.com/tangency-labs/solidcraft/releases/latest/download/solidcraft-windows-$Arch.msi" -OutFile $released
+  Invoke-WebRequest "https://github.com/frinaldi69/PencilCAD/releases/latest/download/solidcraft-windows-$Arch.msi" -OutFile $released
   Check ((Invoke-Msi @('/i', "`"$released`"", '/qn') 'released install') -eq 0) 'the latest release installs'
   Check ((Invoke-Msi @('/i', "`"$V1`"", '/qn') 'upgrade from release') -eq 0) 'this MSI upgrades it by default'
   Assert-Machine '99.0.1'
@@ -368,7 +368,7 @@ public static class Win {
   function Save-Window([string] $Name) {
     Start-Sleep -Milliseconds 1500
     $h = Wait-Window
-    if ($h -eq [IntPtr]::Zero) { throw 'no "SolidCraft Setup" window' }
+    if ($h -eq [IntPtr]::Zero) { throw 'no "PencilCAD Setup" window' }
     [Win]::SetForegroundWindow($h) | Out-Null
     $r = New-Object Win+RECT
     [Win]::GetWindowRect($h, [ref] $r) | Out-Null
@@ -380,7 +380,7 @@ public static class Win {
     $g.Dispose(); $bmp.Dispose()
     Write-Output "  saved $Name.png ($w x $hgt)"
   }
-  function Send([string] $Keys) { $h = Wait-Window; if ($h -eq [IntPtr]::Zero) { throw 'no "SolidCraft Setup" window' }; [Win]::SetForegroundWindow($h) | Out-Null; $shell.SendKeys($Keys) }
+  function Send([string] $Keys) { $h = Wait-Window; if ($h -eq [IntPtr]::Zero) { throw 'no "PencilCAD Setup" window' }; [Win]::SetForegroundWindow($h) | Out-Null; $shell.SendKeys($Keys) }
 
   # A first install through the wizard, choosing "just for me".
   $p = Start-Process msiexec -ArgumentList '/i', "`"$V1`"", 'WIXUI_EXITDIALOGOPTIONALCHECKBOX=0', '/l*v', "`"$(Join-Path $Out 'ui-install.log')`"" -PassThru

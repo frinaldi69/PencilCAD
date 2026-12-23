@@ -1,4 +1,4 @@
-# Self-host SolidCraft in the browser (see "Self-hosting with Docker" in the book's Getting started).
+# Self-host PencilCAD in the browser (see "Self-hosting with Docker" in the book's Getting started).
 # From this folder, or from anywhere with -f packaging/docker/compose.yaml:
 #
 #   docker compose up -d             the published image from GitHub's container registry
@@ -10,7 +10,7 @@
 name: solidcraft
 services:
   solidcraft:
-    image: ghcr.io/tangency-labs/solidcraft-web:latest
+    image: ghcr.io/frinaldi69/pencilcad-web:latest
     build:
       context: ../..
       dockerfile: packaging/docker/Dockerfile

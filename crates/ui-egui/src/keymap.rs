@@ -780,7 +780,7 @@ pub fn bind_at(app: &mut SolveApp, id: &str, slot: Option<usize>, key: &str, rep
     let canonical = if key.is_empty() { String::new() } else { canonical_key(key).ok_or("unknown shortcut key")? };
     let key = canonical.as_str();
     if reserved_for(id, key) {
-        return Err(format!("{key} is used by SolidCraft itself"));
+        return Err(format!("{key} is used by PencilCAD itself"));
     }
     let mut list = keys(app, id);
     if slot.is_some_and(|n| n >= list.len()) && list.len() >= MAX_KEYS {
@@ -1197,7 +1197,7 @@ pub fn page(app: &mut SolveApp, ui: &mut egui::Ui) {
         Some((id, "reset")) => reset(app, Some(&id)),
         Some((_, "export")) => {
             let text = crate::toolbar_custom::export(app).to_string();
-            app.pick_save("SolidCraft shortcuts.json", &["json"], move |app, path| {
+            app.pick_save("PencilCAD shortcuts.json", &["json"], move |app, path| {
                 if let Some(path) = path {
                     // Through `vfs`, like every other save: the web app hands it out as a download.
                     app.keymap.message = solidcraft_engine::io::vfs::write(&path, text.as_bytes()).err().map(|e| format!("export: {e}"));
@@ -2187,7 +2187,7 @@ mod tests {
         let mut h = box_harness();
         for key in ["Ctrl+0", "Ctrl+Minus", "Ctrl+Plus", "Ctrl+Equals", "Ctrl+Shift+Minus", "Ctrl+Alt+0"] {
             let e = bind(&mut h.app, "edit.undo", key, true).unwrap_err();
-            assert!(e.contains("SolidCraft itself"), "{key}: {e}");
+            assert!(e.contains("PencilCAD itself"), "{key}: {e}");
             assert_eq!(saved_keys("edit.undo", &json!(key)), Some(Vec::new()), "{key}");
         }
         // The same digit or sign without Ctrl is still free.
@@ -3179,12 +3179,12 @@ mod tests {
     #[test]
     fn a_keyboard_profile_sits_under_the_users_own_keys_and_survives_save_and_switching() {
         let mut a = app();
-        assert_eq!(a.preferences.keyboard_profile, "solidcraft", "SolidCraft's keys by default");
+        assert_eq!(a.preferences.keyboard_profile, "solidcraft", "PencilCAD's keys by default");
         // Before choosing NX, the user put F8 on Home View.
         bind(&mut a, "view.home", "F8", false).unwrap();
         a.preferences.keyboard_profile = "nx".into();
         assert_eq!(keys(&a, "view.fit"), ["Ctrl+F"], "End went to Isometric View");
-        assert_eq!(keys(&a, "view.isometric"), ["End", "Ctrl+7"], "the profile's key first, SolidCraft's kept");
+        assert_eq!(keys(&a, "view.isometric"), ["End", "Ctrl+7"], "the profile's key first, PencilCAD's kept");
         assert_eq!(command_for(&a, "End"), Some("view.isometric"));
         assert_eq!(keys(&a, "file.save_as"), ["Ctrl+Shift+A", "Ctrl+Shift+S"]);
         assert!(keys(&a, "ui.assistant").is_empty(), "Save As took Ctrl+Shift+A from Assistant");
@@ -3368,7 +3368,7 @@ mod tests {
         let source_of = |a: &SolveApp| row_of(a, "view.isometric", "Isometric View");
         let mut a = app();
         let (plain, _, rows, _) = source_of(&a).unwrap();
-        assert_eq!((plain.as_str(), rows), ("Isometric View", 1), "SolidCraft's own keys say nothing");
+        assert_eq!((plain.as_str(), rows), ("Isometric View", 1), "PencilCAD's own keys say nothing");
         a.preferences.keyboard_profile = "nx".into();
         let (text, x, rows, last) = source_of(&a).unwrap();
         assert_eq!(text, "Isometric View\nFrom NX");
@@ -3400,7 +3400,7 @@ mod tests {
         h.frames(3);
         assert_eq!(h.app.preferences.keyboard_profile, "nx");
         // The note names the key as this platform writes it (the Command key on macOS).
-        let note = format!("{} for Show/Hide Selection is not used: SolidCraft keeps this key for itself.", crate::ui_kit::chord_label("Ctrl+W"));
+        let note = format!("{} for Show/Hide Selection is not used: PencilCAD keeps this key for itself.", crate::ui_kit::chord_label("Ctrl+W"));
         assert!(h.widget(&note).is_some(), "the left-out key is reported: {note}");
         h.app.keymap.filter = "view.fit".into();
         h.frames(3);

@@ -296,7 +296,7 @@ fn a_shell_of_two_sweeps_from_one_circle_meets_past_their_tangent_point() {
 /// A box with a curved tunnel lofted through it (from a circle on its side, through a tilted
 /// circle, to a circle on its bottom), shelled 2 mm with its top open. The shell builds but
 /// SMLib's check refuses it ("Face Near missing Seam": an edge close to the seam of the tunnel's
-/// wall) ([T-202](https://tickets.solidcraft.io/t/202), solidcore#3318). It must give a valid
+/// wall) (T-202, solidcore#3318). It must give a valid
 /// body that weighs less than the solid.
 #[test]
 fn shell_of_a_box_with_a_lofted_tunnel() {
@@ -324,7 +324,7 @@ fn shell_of_a_box_with_a_lofted_tunnel() {
     assert!(shelled > 0.0 && shelled < solid, "{shelled} vs {solid}");
 }
 
-/// [T-5172](https://tickets.solidcraft.io/t/5172)'s sections and rails (CC0 test case): two
+/// T-5172's sections and rails (CC0 test case): two
 /// 50 mm circles, one on XY and one on a plane at the end of a 90° arc on XZ (features 2 and 5),
 /// and two 3-point arc rails between them (feature 6, curves `a1` and `a2`).
 fn railed_loft_sketches(s: &mut Session) {
@@ -370,11 +370,11 @@ fn railed_loft_sketches(s: &mut Session) {
     );
 }
 
-/// [T-5172](https://tickets.solidcraft.io/t/5172): a loft between its two circles guided by its
+/// T-5172: a loft between its two circles guided by its
 /// two rails ([`railed_loft_sketches`]), shelled 2 mm with its far end (on the plane) open, or
 /// both ends open. The shell built, but its floor's rim vertex stayed 3e-8 beside the offset
 /// loft's seam and the check refused it ("Face Near missing Seam", the
-/// [T-202](https://tickets.solidcraft.io/t/202) group, solidcore#3318): moving that vertex onto
+/// T-202 group, solidcore#3318): moving that vertex onto
 /// the seam waited on a bound of the seam against its old curve that gave up past the edge's
 /// tolerance. Each shell is one valid
 /// closed body lighter than the loft.
@@ -406,7 +406,7 @@ fn shell_of_a_railed_loft_open_at_its_far_end() {
 }
 
 /// The same railed loft built as a surface loft, two patches and a stitch, as in the
-/// [T-202](https://tickets.solidcraft.io/t/202) group's lofts: the stitch splits each end
+/// T-202 group's lofts: the stitch splits each end
 /// circle where a rail meets it, so the floor's rim is two edges that both end at the vertex
 /// beside the offset loft's seam. Moving that vertex onto the seam asked for one closed rim
 /// edge and gave up, so the check refused the shell ("Face Near missing Seam") with the far

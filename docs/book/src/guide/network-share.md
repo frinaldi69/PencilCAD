@@ -1,8 +1,8 @@
 # Keeping designs on a network share (Nextcloud, ownCloud, a NAS, WebDAV)
 
-SolidCraft opens and saves `.sc` designs in any folder. To keep designs on a server, mount the
+PencilCAD opens and saves `.sc` designs in any folder. To keep designs on a server, mount the
 share with your operating system and use it like a local folder: **File → Open** and **File → Save**
-work on it as they do anywhere else. SolidCraft never asks for a server address or password, so
+work on it as they do anywhere else. PencilCAD never asks for a server address or password, so
 your credentials stay with the operating system.
 
 You need the share's address (for Nextcloud or ownCloud, the WebDAV address on your account's
@@ -12,7 +12,7 @@ settings page) and your user name and password or app password.
 
 - **Map network drive.** In File Explorer choose **This PC → Map network drive**, pick a drive
   letter, and enter the WebDAV address (`https://…`) or a `\\server\share` path. The share then
-  appears as a drive in SolidCraft's file dialogs.
+  appears as a drive in PencilCAD's file dialogs.
 - **Sync client.** Install the Nextcloud or ownCloud desktop sync client and open designs from its
   synced folder.
 
@@ -28,7 +28,7 @@ settings page) and your user name and password or app password.
 
 - **File manager.** In GNOME Files or KDE Dolphin, open **Other Locations** (or the network
   places) and connect to `davs://host/path`. The share appears as a folder you can pick in
-  SolidCraft's file dialogs.
+  PencilCAD's file dialogs.
 - **`davfs2`.** Install `davfs2`, then add a line to `/etc/fstab`:
 
   ```
@@ -43,7 +43,7 @@ settings page) and your user name and password or app password.
 
 SMB (Windows file sharing) and NFS shares from a NAS are mounted the same way: map the drive on
 Windows, use Connect to Server on macOS, or mount them from your file manager or `/etc/fstab` on
-Linux. Once mounted, SolidCraft sees an ordinary folder.
+Linux. Once mounted, PencilCAD sees an ordinary folder.
 
 ## Sync client or live mount
 

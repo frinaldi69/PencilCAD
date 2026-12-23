@@ -337,7 +337,7 @@ fn hello(pid: Option<&str>) -> Vec<u8> {
     let mut entries = vec![
         ("type", Pack::str("hello")),
         ("proto", Pack::str(PROTO)),
-        ("client_name", Pack::str("SolidCraft")),
+        ("client_name", Pack::str("PencilCAD")),
         ("client_version", Pack::str(env!("CARGO_PKG_VERSION"))),
     ];
     if let Some(pid) = pid {
@@ -1023,7 +1023,7 @@ mod tests {
         assert_eq!(keys, ["type", "proto", "client_name", "client_version", "target"]);
         assert_eq!(get(&sent, "type"), &Pack::str("hello"));
         assert_eq!(get(&sent, "proto"), &Pack::str("openaxis/1.0"));
-        assert_eq!(get(&sent, "client_name"), &Pack::str("SolidCraft"));
+        assert_eq!(get(&sent, "client_name"), &Pack::str("PencilCAD"));
         assert_eq!(get(&sent, "client_version"), &Pack::str(env!("CARGO_PKG_VERSION")));
         assert_eq!(get(&sent, "target"), &Pack::Map(vec![(Pack::str("pid"), Pack::str("4639"))]));
         assert_eq!(check_hello(&sent), Ok(()));
@@ -1158,7 +1158,7 @@ mod tests {
         let mut peer = Peer::accept(&listener);
         let hello = peer.hello();
         assert_eq!(get(&hello, "proto").as_str(), Some(PROTO));
-        assert_eq!(get(&hello, "client_name").as_str(), Some("SolidCraft"));
+        assert_eq!(get(&hello, "client_name").as_str(), Some("PencilCAD"));
         let Pack::Map(target) = get(&hello, "target") else { panic!("no target") };
         assert_eq!(get(target, "pid").as_str(), target_pid().as_deref());
         // Nothing else (focus, heartbeats) goes out until the server accepts the hello.

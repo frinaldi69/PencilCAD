@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package SolidCraft for Linux (<arch> is x86_64, aarch64 or riscv64):
+# Build and package PencilCAD for Linux (<arch> is x86_64, aarch64 or riscv64):
 #
 #   $DIST/solidcraft-<version>-linux-<arch>.AppImage        any distro with glibc >= the build host's
 #   $DIST/solidcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -46,7 +46,7 @@ esac
 export SOLIDCRAFT_MAINTAINER="${SOLIDCRAFT_MAINTAINER:-Tangency Labs <contact@tangencylabs.io>}"
 BASENAME="solidcraft-$VERSION-linux-$ARCH"
 
-echo "==> SolidCraft $VERSION for Linux $ARCH ($FORMATS)"
+echo "==> PencilCAD $VERSION for Linux $ARCH ($FORMATS)"
 
 # The package ships stripped, so the line tables the release profile keeps (for Windows' .pdb)
 # would be thrown away here: leave them out. Measured on a clean 16-vCPU build of the app and the
@@ -172,7 +172,7 @@ if has appimage; then
   # Update information: AppImageUpdate and the like fetch only the changed blocks of a newer
   # release through the .zsync published next to each AppImage. `latest` is the newest published
   # release that is not a pre-release.
-  REPO="${GITHUB_REPOSITORY:-bherbruck/solidcraft}"
+  REPO="${GITHUB_REPOSITORY:-frinaldi69/PencilCAD}"
   UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|solidcraft-*-linux-$ARCH.AppImage.zsync"
   # Extract-and-run: works without FUSE (containers, CI). With zsyncmake on the host appimagetool
   # also writes the .zsync, into its working directory, hence the cd.

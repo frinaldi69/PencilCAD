@@ -4,7 +4,7 @@ The original catalog, preset and prepared-resource review below is dated **2026-
 
 ## Current native-source status — 2026-10-22
 
-The owner supplied the improved [SELENE-showcase.solidcraft](../../assets/render/selene/source/SELENE-showcase.solidcraft), and the [source lock](../../assets/render/selene/source-lock.json) is now `pinned_native`. [SOURCE.md](../../assets/render/selene/SOURCE.md) records the verified author commit, SHA-256, retained notices and executor/format boundary. The [native package](../../assets/render/selene/README.md) now includes source-container mechanism bindings and reproducible command generators for [mechanisms](../../assets/render/selene/MECHANISMS.md) and [electronics](../../assets/render/selene/ELECTRONICS.md).
+The owner supplied the improved `SELENE-showcase.solidcraft`, and the [source lock](../../assets/render/selene/source-lock.json) is now `pinned_native`. [SOURCE.md](../../assets/render/selene/SOURCE.md) records the verified author commit, SHA-256, retained notices and executor/format boundary. The [native package](../../assets/render/selene/README.md) now includes source-container mechanism bindings and reproducible command generators for [mechanisms](../../assets/render/selene/MECHANISMS.md) and [electronics](../../assets/render/selene/ELECTRONICS.md).
 
 The [native package validation record](../../assets/render/selene/VALIDATION.md) is the authority for the derivative's actual model hash, native executor, sampled mechanism checks, scoped interference and preview exports. [RENDER.md](../../assets/render/selene/RENDER.md) records the separately executed product-render checks and whole-model executor limits. Source-container inspection, component fixtures, final-model acceptance and renderer results retain their individual scopes. The broader catalog remains unbound; repository-wide gate results are reported explicitly rather than inferred from the native runs.
 
@@ -38,7 +38,7 @@ python3 docs/render-materials/validate_catalog.py --json
 
 Checks include unique IDs and names, expected series and counts, required data fields, finite numbers, capability/provenance/source references, roadmap dependency cycles, sample and path-depth bounds, output capabilities, light geometry, passive modifiers, unit declarations, physical-vacuum environment rules, scene dependency unions, ground/rock role references and solar-source ownership.
 
-The six current-contract examples were checked against the pinned `docs/render-settings.md`: command/field shape, backend/mode/format, setup names, dimensions, pixel product, color bytes and exposure/environment bounds. They were not executed in a SolidCraft application. Preflight against a real document must also account for existing setup names and the 32-setup total limit.
+The six current-contract examples were checked against the pinned `docs/render-settings.md`: command/field shape, backend/mode/format, setup names, dimensions, pixel product, color bytes and exposure/environment bounds. They were not executed in a PencilCAD application. Preflight against a real document must also account for existing setup names and the 32-setup total limit.
 
 Analytic fixture expectations were recomputed for constant-gravity flight, millimeter/SI conversion including inertia and torque, offset release velocity, principal-inertia admissibility and sample mass bookkeeping. These checks validate the specification's arithmetic; they do not test an implemented physics solver.
 

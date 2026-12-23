@@ -5,10 +5,6 @@
 #   <site>/app-rc/    release candidate: the web build of the newest published v*-rc.* pre-release
 #   <site>/app-edge/  edge: <edge-build>, built from main in this run
 #
-# It also adds app-transfer.html and app-transfer.js at the top of the site (packaging/web/transfer):
-# how designs saved at /app/ get to https://app.solidcraft.io/, in the browser's storage for this
-# address. It stays while people may still have designs here.
-#
 # Stable and the release candidate are not rebuilt: the release workflow already attaches
 # solidcraft-web-<version>.zip (packaging/web/package.sh, built by that tag's own workflow), and
 # a deploy takes that zip as it is. Rebuilding old tags here would need each tag's own build steps
@@ -23,9 +19,6 @@ set -euo pipefail
 site="${1:?site directory required}"
 edge="${2:?edge build directory required}"
 repo="${GITHUB_REPOSITORY:?}"
-
-# Outside /app/, so the app's service worker has no part in it.
-cp "$(dirname "${BASH_SOURCE[0]}")"/web/transfer/app-transfer.{html,js} "$site"/
 
 # Version order, newest last: 0.31.0-rc.2 sorts after 0.31.0-rc.1 and before 0.31.0.
 version_sort() { sed 's/-/~/' | sort -V | sed 's/~/-/'; }
@@ -53,7 +46,7 @@ placeholder() {
   local dir="$1" why="$2"
   mkdir -p "$dir"
   cat >"$dir/index.html" <<HTML
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>SolidCraft release candidate</title></head><body style="font-family:sans-serif;max-width:40em;margin:3em auto;padding:0 1em"><h1>No release candidate right now</h1><p>$why</p><p><a href="../app/">Open SolidCraft (the latest release)</a> or <a href="../app-edge/">the edge build</a>.</p></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>PencilCAD release candidate</title></head><body style="font-family:sans-serif;max-width:40em;margin:3em auto;padding:0 1em"><h1>No release candidate right now</h1><p>$why</p><p><a href="../app/">Open PencilCAD (the latest release)</a> or <a href="../app-edge/">the edge build</a>.</p></body></html>
 HTML
 }
 

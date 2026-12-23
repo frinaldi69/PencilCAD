@@ -1,9 +1,9 @@
 ---
 name: solidcraft-plugins
-description: Use when authoring, packaging or testing a SolidCraft command plugin or importer, including its manifest, permissions and execution budgets.
+description: Use when authoring, packaging or testing a PencilCAD command plugin or importer, including its manifest, permissions and execution budgets.
 ---
 
-# Author a SolidCraft plugin
+# Author a PencilCAD plugin
 
 Read [Writing a plugin](../../docs/book/src/dev/plugins.md) for Rust instructions,
 [Plugins](../../docs/plugins.md) for packaging and importers, and

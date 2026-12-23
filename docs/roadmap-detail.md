@@ -1,4 +1,4 @@
-# SolidCraft roadmap: developer detail
+# PencilCAD roadmap: developer detail
 
 The [user roadmap](../ROADMAP.md) covers available workflows. Use the references below
 to check the status of an area, its tested limits or the version in which a change shipped.
@@ -11,28 +11,23 @@ to check the status of an area, its tested limits or the version in which a chan
 | What can a drawing or render produce? | The command reference includes drawing sheets, views and exports. The [Render workspace](render-workspace.md) documents materials, lighting, image output and host capabilities. |
 | What can be exchanged or reopened? | The [file guide](book/src/guide/files.md) lists each format and direction. Older design formats upgrade on open. Newer formats open with a warning and unreadable features stay on the timeline. Saving retains unknown data and the newer format number. |
 | How is behaviour checked? | [Reference tests](oracle.md) describe the geometry cases and their expected results. The [CI workflow](../.github/workflows/ci.yml) defines the checks. [Performance measurements](perf.md) give the versions, cases and test conditions for individual results. |
-| Which build contains a change? | Read the notes for that version in the [release history](https://github.com/tangency-labs/solidcraft/releases). |
+| Which build contains a change? | Read the notes for that version in the [release history](https://github.com/frinaldi69/PencilCAD/releases). |
 
 ## Milestones
 
-The [GitHub milestones](https://github.com/tangency-labs/solidcraft/milestones) list open and
-closed work by area. The [user roadmap](../ROADMAP.md#in-progress-now) links directly to the
-modelling, assembly, sheet metal, drawing, rendering, interchange and app milestones.
+PencilCAD keeps no milestones yet: the [user roadmap](../ROADMAP.md) lists what it adds itself, and
+the modelling core follows the project it is based on.
 
-SolidCraft can send selected bodies to a slicer today. For CNC machining, the plan is
-to add CamCraft as a workspace inside SolidCraft. The
-[Manufacturing / CAM milestone](https://github.com/tangency-labs/solidcraft/milestone/9)
-tracks manufacturing work. The
-[earlier CAM decision](https://github.com/tangency-labs/solidcraft/pull/5751#issuecomment-6853354577)
-and [draft Craft bridge RFC](rfcs/0001-craft-bridge.md) document the previous plan for
-separate applications.
+PencilCAD can send selected bodies to a slicer today. It does no CNC machining; the
+[draft Craft bridge RFC](rfcs/0001-craft-bridge.md) documents an earlier plan for separate
+applications.
 
 ## Known limitations
 
 - A curvature-continuous (G2) fillet takes straight edges between planar faces, with one
   planar face at each end. Curved edges and intersecting corner blends are outside this
   operation's supported geometry. [Modelling guide](book/src/guide/features.md)
-- After you shell an already shelled body, SolidCraft can no longer identify its faces
+- After you shell an already shelled body, PencilCAD can no longer identify its faces
   individually. You cannot attach a sketch to one or mark it as a print face for the
   slicer. [Print faces and Send to Slicer](book/src/guide/files.md)
 - Contact sets check tessellated bodies along a motion. The contact tolerance and the spacing
@@ -50,7 +45,7 @@ current work for each area is linked [above](#milestones).
 <details>
 <summary>Read the earlier roadmap and implementation notes</summary>
 
-Status as of **2026-10-14**. SolidCraft supports parametric modelling (sketch →
+Status as of **2026-10-14**. PencilCAD supports parametric modelling (sketch →
 features → parametric timeline) as an open, pure-Rust, agent-drivable application.
 
 ### October status at a glance
@@ -114,7 +109,7 @@ PCB / Package, Render, Animation, Simulation, Manufacture/CAM, Drawings.
 | M12 | Release: cross-platform packages, verification and deliberate publication implemented; original current-UI demo refreshed. macOS Developer ID signing and notarization are in the release workflow (#5749; they switch on when the Apple secrets exist). Windows installer signing and broader performance work remain | in progress | 16 |
 | M14 | Configurations: a table of rows (parameter expressions and feature suppressions per row) switched with config.activate (undoable, all or nothing), kept through parameter renames and feature deletes (config.configure, config.table, config.column/row/activate). Per-row body materials and appearances (library looks, custom colour/opacity and clearing overrides), undoable activation and save/reopen: done. Ordered typed configuration rules, atomic validation and structured rule editing: done. Component appearance and certified semantic face style columns, atomic preview/apply and independent-copy remapping: done. Exact constructed sketch-side and immutable imported-face lineage now preserve legacy names and reject retargeting. Left: ambiguous shifted/two-sided caps | in progress | 4 |
 | M13 | Never lose work: atomic saves (temporary file, flush, rename; a crash at any moment leaves the old file or the new one) with the replaced version kept as `<file>.bak`; autosave of unsaved changes to the recovery folder every 5 minutes (preference) and after big operations, only when something changed; "Recover unsaved design?" on the next launch (`doc.recovery_list`, `doc.recover`, `doc.recovery_discard`); a kill-mid-save test (process killed while saving a 0.5 MB design 25 times). File format: `"format": "solidcraft/12"`, older formats upgraded step by step (`doc::format`), newer ones refused with a message, out-of-range numbers and broken placements refused; a corpus of designs saved by M0, components-era, joints-era and current builds (apps/solidcraft-cli/tests/corpus) that must open and evaluate as saved; damaged and hostile variants (truncation, bit flips, hostile values, removed keys, repeated features, deep nesting) never panic | done | 6 |
-| M15 | Frames and weldments (#4003): structural members along 2D and 3D sketch lines, butt and mitre corners, trim to faces and bodies, end caps, gussets, cosmetic welds and a cut list. Done: the profile library (`frame.profile.list`, `frame.profile.properties`, `frame.profile.insert`): bar, round bar, rectangular and round tube, angle, channel and I-beam, each SolidCraft's own parametric definition with exact fillet arcs and exact section properties (area, centroid, second moments), tested against hand-computed values; members (`frame.member`): separate selected 2D/3D lines or circular arcs, or one continuous tangent line/arc path per physical member (#9792), following parameter edits, with a built-in profile (its dimensions parameter expressions) or a profile sketch (its drawn material by alternating nested loops), anchor, angle and mirror; each member's name kept with its line or continuous path; Rotate Member (`frame.rotate_member`): turn a member about its line by an angle or until a side is parallel to a picked line; end caps (`frame.end_cap`); trims (`frame.trim`): butt joints to members and trim/extend to planes and planar faces, with weld gaps and an analytic tower reference case; the Weldments tab and member/end-cap/trim dialogs; mounting and bolted end plates (`frame.plate`) on persistent planar faces, with rectangular or round outlines, offsets and rotation, four-hole rectangular patterns or bolt circles, live preview and Edit Feature; retained round-tube cope cuts and full-size DXF templates. Left: corners, gussets, welds, cut list, bend lists (#9795) | in progress | 60 |
+| M15 | Frames and weldments (#4003): structural members along 2D and 3D sketch lines, butt and mitre corners, trim to faces and bodies, end caps, gussets, cosmetic welds and a cut list. Done: the profile library (`frame.profile.list`, `frame.profile.properties`, `frame.profile.insert`): bar, round bar, rectangular and round tube, angle, channel and I-beam, each PencilCAD's own parametric definition with exact fillet arcs and exact section properties (area, centroid, second moments), tested against hand-computed values; members (`frame.member`): separate selected 2D/3D lines or circular arcs, or one continuous tangent line/arc path per physical member (#9792), following parameter edits, with a built-in profile (its dimensions parameter expressions) or a profile sketch (its drawn material by alternating nested loops), anchor, angle and mirror; each member's name kept with its line or continuous path; Rotate Member (`frame.rotate_member`): turn a member about its line by an angle or until a side is parallel to a picked line; end caps (`frame.end_cap`); trims (`frame.trim`): butt joints to members and trim/extend to planes and planar faces, with weld gaps and an analytic tower reference case; the Weldments tab and member/end-cap/trim dialogs; mounting and bolted end plates (`frame.plate`) on persistent planar faces, with rectangular or round outlines, offsets and rotation, four-hole rectangular patterns or bolt circles, live preview and Edit Feature; retained round-tube cope cuts and full-size DXF templates. Left: corners, gussets, welds, cut list, bend lists (#9795) | in progress | 60 |
 
 M6 navigation preferences include **Touchpad**: Shift + pointer movement pans, Alt/Option +
 pointer movement orbits without a mouse button, and vertical scrolling zooms. Other presets
@@ -346,8 +341,8 @@ completed drawings publish atomically. The browser still exports synchronously.
   anywhere. See [crash reports](crash-reports.md).
 - Agent chat (off by default, desktop): a side panel that drives a coding agent the user
   already has (Claude Code through its ACP adapter, Codex, Gemini CLI, OpenCode, Grok Build, …) over the
-  Agent Client Protocol, under the user's own login; SolidCraft stores no keys. The agent works
-  through SolidCraft's MCP tools on a gated endpoint of its own: file actions wait for Allow or
+  Agent Client Protocol, under the user's own login; PencilCAD stores no keys. The agent works
+  through PencilCAD's MCP tools on a gated endpoint of its own: file actions wait for Allow or
   Deny, crash reports are off limits, 24 changes per message, one undo step per message, and
   the agent's whole process group ends with the panel or the app. Docks left or right,
   minimises to a strip. Grok Build discovery includes `~/.grok/bin` and reuses the user's
@@ -725,7 +720,7 @@ and reference-object placement remain separate work, as do loft rails and center
   format. Generated-mesh storage measurements reduce serialization and decoding work;
   a seekable reader defers original blobs until after provisional display.
   See [container format](design-container.md) and [performance measurements](perf.md).
-- Warm saves with explicit `cache: true` can include a versioned native B-rep cache through SolidCraft-owned topology
+- Warm saves with explicit `cache: true` can include a versioned native B-rep cache through PencilCAD-owned topology
   and geometry records, with a separate kernel adapter and bounded binary reader. Exact
   face-source certificates and operation history survive codec round trips. A provisional
   picture can be generated before original blobs are read; editing and measurement wait

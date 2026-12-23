@@ -18,12 +18,12 @@ use crate::root;
 
 /// The kind of reason a case is not expressible, for the counts per area.
 fn reason_kind(why: &str) -> &'static str {
-    if why.starts_with("SolidCraft has no command") {
-        "SolidCraft has no command for it yet"
-    } else if why.starts_with("no kernel operation ran before the failure") || why.starts_with("the failure is SolidCraft's") {
-        "refused or failed in SolidCraft, not in a kernel operation"
+    if why.starts_with("PencilCAD has no command") {
+        "PencilCAD has no command for it yet"
+    } else if why.starts_with("no kernel operation ran before the failure") || why.starts_with("the failure is PencilCAD's") {
+        "refused or failed in PencilCAD, not in a kernel operation"
     } else if why.contains("is no kernel operation's output nor an operand") {
-        "a final body built or changed by SolidCraft (its own geometry or a change to the kernel's record)"
+        "a final body built or changed by PencilCAD (its own geometry or a change to the kernel's record)"
     } else if why.starts_with("no kernel operation made a body") || why.starts_with("the case ends with no body") {
         "no kernel operation makes the result"
     } else if why.starts_with("the rig's run") {
@@ -210,8 +210,8 @@ mod tests {
     #[test]
     fn every_reason_the_export_gives_has_its_kind() {
         for (why, kind) in [
-            ("the failure is SolidCraft's, not a kernel operation's: x", "refused or failed in SolidCraft"),
-            ("body \"Body1\" is no kernel operation's output nor an operand: SolidCraft built it", "a final body built or changed"),
+            ("the failure is PencilCAD's, not a kernel operation's: x", "refused or failed in PencilCAD"),
+            ("body \"Body1\" is no kernel operation's output nor an operand: PencilCAD built it", "a final body built or changed"),
             ("the rig's run hang: no result", "the rig's run hung"),
         ] {
             assert!(reason_kind(why).starts_with(kind), "{why}: {}", reason_kind(why));

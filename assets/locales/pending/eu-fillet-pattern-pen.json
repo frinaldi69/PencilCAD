@@ -86,7 +86,7 @@
     "ui.edit_in_place_configuration_source": "Editatu konfigurazio hau jatorrizko diseinuan, eta eguneratu estekak.",
     "ui.edit_in_place_none": "Ez dago estekatutako diseinurik lekuan editatzen",
     "ui.edit_in_place_not_saved": "Piezak gorde gabeko aldaketak ditu; gorde ezazu edizioa amaitzeko",
-    "ui.edit_in_place_open_elsewhere": "{name} beste SolidCraft batean dago irekita",
+    "ui.edit_in_place_open_elsewhere": "{name} beste PencilCAD batean dago irekita",
     "ui.edit_in_place_opens_after_turn": "Pieza agentearen txanda amaitzean irekitzen da",
     "ui.edit_in_place_refresh_dropped": "Multzoa aldatu da estekak eguneratzen ari zirela; exekutatu berriro",
     "ui.edit_in_place_refresh_stopped": "Esteken eguneratzea amaitu aurretik gelditu da",

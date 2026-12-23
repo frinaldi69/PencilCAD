@@ -1,7 +1,7 @@
 # How a design is built
 
-SolidCraft is a parametric, history-based modeller. You don't shape geometry directly: you
-describe the steps that make it, and SolidCraft computes the result from those steps. Change a
+PencilCAD is a parametric, history-based modeller. You don't shape geometry directly: you
+describe the steps that make it, and PencilCAD computes the result from those steps. Change a
 step or a value and everything after it is computed again. This page explains that idea and the
 usual ways of working with it. The pages after it cover each tool in detail; the
 [glossary](../reference/glossary.md) defines most of the terms used here.
@@ -99,9 +99,9 @@ are not supported there yet).
 
 ## Terms if you come from another CAD program
 
-Other programs use other words for the same ideas. SolidCraft uses one term for each:
+Other programs use other words for the same ideas. PencilCAD uses one term for each:
 
-| SolidCraft | You may know it as |
+| PencilCAD | You may know it as |
 |---|---|
 | timeline (shown as the History strip) | history, feature tree |
 | rollback marker | rollback bar, end-of-part marker |
@@ -122,5 +122,4 @@ The full list, with what each term must not be confused with, is in the
 - The [command reference](../reference/commands.md) describes every command and its parameters.
 - **Report a bug**, in the title bar, drafts an issue report with the details the maintainers
   need, for you to review and file on GitHub; the app doesn't send anything itself.
-- Questions and ideas: the [Discord](https://discord.gg/FtU4NQNVDH) and the
-  [issue tracker](https://github.com/tangency-labs/solidcraft/issues).
+- Questions and ideas: PencilCAD's [issue tracker](https://github.com/frinaldi69/PencilCAD/issues).

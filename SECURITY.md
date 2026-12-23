@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-SolidCraft is young and moves quickly, so only the latest release gets security fixes. Please
-update to the [latest release](https://github.com/tangency-labs/solidcraft/releases/latest) before
+PencilCAD is young and moves quickly, so only the latest release gets security fixes. Please
+update to the [latest release](https://github.com/frinaldi69/PencilCAD/releases/latest) before
 reporting, and check whether the problem is still on `main`.
 
 | Version | Supported |
@@ -15,9 +15,9 @@ reporting, and check whether the problem is still on `main`.
 ## Reporting a vulnerability
 
 Please **don't open a public issue** for a security problem. Report it privately through GitHub:
-open the repository's [Security tab](https://github.com/tangency-labs/solidcraft/security) and choose
+open the repository's [Security tab](https://github.com/frinaldi69/PencilCAD/security) and choose
 **Report a vulnerability**
-([direct link](https://github.com/tangency-labs/solidcraft/security/advisories/new)).
+([direct link](https://github.com/frinaldi69/PencilCAD/security/advisories/new)).
 
 Please include what you found, the steps you ran to reproduce it (a design file, command or MCP
 request), the version and platform, and what an attacker gains. I'll acknowledge the report as soon
@@ -31,7 +31,7 @@ access to your computer or your account. For example:
 
 - opening a design, STEP, STL or 3MF file from someone else runs code, or reads or overwrites files
   it shouldn't
-- a website or another computer can reach or control SolidCraft
+- a website or another computer can reach or control PencilCAD
 - an agent gets past a prompt that promised to ask you first
 - the web app reaches beyond the page's own storage
 - a release package or an update can be tampered with
@@ -39,7 +39,7 @@ access to your computer or your account. For example:
 
 ## What to report as a normal bug
 
-Please [open an issue](https://github.com/tangency-labs/solidcraft/issues/new) for these. They're
+Please [open an issue](https://github.com/frinaldi69/PencilCAD/issues/new) for these. They're
 still worth fixing, but they aren't security issues:
 
 - anything that needs a program already running on your computer, or the control token. A program

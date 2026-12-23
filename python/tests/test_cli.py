@@ -69,7 +69,7 @@ def test_no_binary_is_a_clear_error_not_a_traceback(tmp_path):
     r = run(["--version"], env)
     assert r.returncode == 1
     assert "Traceback" not in r.stderr
-    assert "SOLIDCRAFT_CLI" in r.stderr and "install SolidCraft from solidcraft.io" in r.stderr
+    assert "SOLIDCRAFT_CLI" in r.stderr and "install PencilCAD from github.com/frinaldi69/PencilCAD" in r.stderr
 
 
 def test_a_path_cli_that_cannot_start_names_the_file(tmp_path):

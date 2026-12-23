@@ -15,9 +15,9 @@ not as a claim that the outstanding design proposals have been accepted.
 
 `craft-plugin` owns the manifest, typed errors, permissions and `PluginHost` trait.
 `craft-plugin-wasm` runs components against that trait without app dependencies.
-SolidCraft's engine implements the trait with its command schemas and transaction surface.
+PencilCAD's engine implements the trait with its command schemas and transaction surface.
 The runtime takes ownership of a host and returns `(host, result)` on success and failure.
-This satisfies Wasmtime's requirement for store data without borrowed references. SolidCraft
+This satisfies Wasmtime's requirement for store data without borrowed references. PencilCAD
 supplies an owned scratch session and adopts its edits only after a successful call.
 
 1. Install a plugin zip through **Preferences > Plugins** or `plugin.install`. Its `dry_run: true`
@@ -38,7 +38,7 @@ supplies an owned scratch session and adopts its edits only after a successful c
    limiter, and links only the published component interfaces. No WASI is linked. Reserved
    sockets, HTTP and fetch imports are refused even if unused. Instantiation and the entry
    share the same execution budget, including component start functions.
-5. `commands.run` reaches `PluginHost::run_command`, which SolidCraft implements with
+5. `commands.run` reaches `PluginHost::run_command`, which PencilCAD implements with
    `Session::execute` on a scratch session, under an empty file scope (a granted `file` or
    `doc` command sees only the granted folders; see below).
    Explicit paths and implicit reads during feature evaluation cannot inherit the caller's broader
@@ -73,7 +73,7 @@ characters and unknown fields are refused. The manifest has a 16 KiB byte cap.
 `capabilities` lists the host capabilities the plugin needs, as `name@major.minor`. A package with
 a `runtime` needs `"commands@0.1"`. The host checks the list when it reads the manifest
 (inspection, listing, running) and refuses an unknown or newer capability with a typed
-`unsupported_capability` error in plain words, for example `needs commands 0.2; update SolidCraft
+`unsupported_capability` error in plain words, for example `needs commands 0.2; update PencilCAD
 or the plugin`. Nothing crashes and no code runs. A manifest from the earlier preview, which named
 `runtime.api: "solidcraft:plugin@1.0.0"`, is told what it was built for. A component importing
 another version of the `craft:plugin` interfaces is refused the same way before it is instantiated.
@@ -90,7 +90,7 @@ another version of the `craft:plugin` interfaces is refused the same way before 
 
 Entry inputs are object schemas; selection and target fields are arrays. Named slots use
 `{"kind":"menu","name":"…"}` or `{"kind":"ribbon","name":"…"}`; the app decides which
-slots exist. SolidCraft matches File and Help menu names ignoring case; other menu names draw no
+slots exist. PencilCAD matches File and Help menu names ignoring case; other menu names draw no
 host menu items. The Model tab's Plugins group (and its Plugins menu) lists every installed entry regardless of its slots.
 Ribbon names match the existing Design tabs ignoring case; Model and unknown names draw no extra
 button, and there is no separate Plugins tab.
@@ -176,7 +176,7 @@ the bindings by the version the component's imports and exports name, so plugins
 A design container reserves `plugins/<plugin-id>/` for files a plugin keeps with that design, one
 part each, held as their bytes while the design is open. A plain JSON design can't carry them:
 saving one that has plugin data as `.json` is refused, and an older JSON design's base64
-`plugin_data` is decoded as it opens and never written again. SolidCraft
+`plugin_data` is decoded as it opens and never written again. PencilCAD
 keeps those files and saves them back byte for byte whether or not the plugin is installed;
 opening a design never needs, loads or runs a plugin. A plugin with the `storage@0.1` capability
 reads and writes its own folder through the `storage.*` commands (see
@@ -352,7 +352,7 @@ epoch interruption included; an entry that fails Wasmtime's checks is compiled a
 entry's format and settings, not its machine code, so whoever can write that folder can change the code
 a plugin call runs: it is the user's own folder, as trusted as the app's files.
 
-There is no unsafe deserialization in SolidCraft's code, no WASI filesystem/clock/socket/process API,
+There is no unsafe deserialization in PencilCAD's code, no WASI filesystem/clock/socket/process API,
 network integration, persistent guest store, signed index or plugin-supplied icons.
 The optional `ui@0.1` capability provides host-drawn panels, with declarations in `runtime.ui`
 and the matching `ui-provider.describe` export. Panel updates use the command transaction and
@@ -364,7 +364,7 @@ A plugin keeps data in a design through the `storage.*` commands, not a WIT inte
 
 Plugin packages, examples and converters live outside this repository, as specified in
 [the plugin RFC](rfcs/0002-plugins.md). This repository contains the host, WIT and synthetic test
-fixtures. The host compiles no plugin algorithm into SolidCraft. Rust first builds a core module with WIT metadata; `wasm-tools component new`
+fixtures. The host compiles no plugin algorithm into PencilCAD. Rust first builds a core module with WIT metadata; `wasm-tools component new`
 wraps it as a component without a WASI adapter. Other languages may use the same published
 [WIT](../crates/craft-plugin/wit/plugin.wit) if they produce compatible components without unsupported imports;
 JavaScript works with `jco componentize` with its WASI features turned off (`stdio`, `random`,

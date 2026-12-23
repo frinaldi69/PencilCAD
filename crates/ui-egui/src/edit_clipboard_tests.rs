@@ -282,7 +282,7 @@ fn copy_leaves_text_on_the_system_clipboard_so_paste_can_follow() {
             _ => None,
         }));
     }
-    assert!(copied.iter().any(|t| t.starts_with("SolidCraft sketch geometry")), "{copied:?}");
+    assert!(copied.iter().any(|t| t.starts_with("PencilCAD sketch geometry")), "{copied:?}");
 }
 
 #[test]
@@ -347,7 +347,7 @@ fn completed_sketch_copies_and_pastes_into_a_new_design() {
     select(&mut h.app, json!({"type": "feature", "id": id}));
     clipboard_event(&mut h, egui::Event::Copy, None);
     crate::documents::new_tab(&mut h.app);
-    clipboard_event(&mut h, egui::Event::Paste("SolidCraft features".into()), None);
+    clipboard_event(&mut h, egui::Event::Paste("PencilCAD features".into()), None);
     assert_eq!(h.app.session.doc.features.len(), 1, "{:?}", h.app.status);
     let copied = &h.app.session.doc.features[0];
     let sketch = h.app.session.doc.sketch(copied.id).unwrap();
@@ -373,7 +373,7 @@ fn sketch_geometry_copies_into_a_sketch_of_another_design() {
     let menu = crate::context_menu::items(&h.app, &crate::context_menu::Target::Viewport);
     assert!(menu.iter().any(|i| i.id == "ui.paste" && i.enabled), "the sketch menu's Paste is on");
     let undo = h.app.session.undo.len();
-    clipboard_event(&mut h, egui::Event::Paste("SolidCraft sketch geometry".into()), Some([60.0, 40.0]));
+    clipboard_event(&mut h, egui::Event::Paste("PencilCAD sketch geometry".into()), Some([60.0, 40.0]));
     let pasted = curves(&h);
     assert_eq!(pasted.len(), 4, "{:?}", h.app.status);
     // Where it was in the copied sketch, its corner on the origin, not at the cursor (#21646).
@@ -453,7 +453,7 @@ fn copied_into_a_second_sketch() -> Harness {
 #[test]
 fn ctrl_v_into_another_sketch_pastes_at_the_copied_coordinates() {
     let mut h = copied_into_a_second_sketch();
-    clipboard_event(&mut h, egui::Event::Paste("SolidCraft sketch geometry".into()), Some([60.0, 40.0]));
+    clipboard_event(&mut h, egui::Event::Paste("PencilCAD sketch geometry".into()), Some([60.0, 40.0]));
     let pasted = curves(&h);
     assert_eq!(pasted.len(), 4, "{:?}", h.app.status);
     let corner = start(&h, &pasted[0]);
@@ -680,7 +680,7 @@ fn contribution_native_copy_paste_events_insert_the_saved_design_in_another_tab(
     clipboard_event(&mut h, egui::Event::Copy, None);
     assert!(h.app.linked_design_clipboard.is_some());
     crate::documents::open_tab(&mut h.app, solidcraft_engine_app::session()).unwrap();
-    clipboard_event(&mut h, egui::Event::Paste("SolidCraft linked design".into()), None);
+    clipboard_event(&mut h, egui::Event::Paste("PencilCAD linked design".into()), None);
     assert_eq!(h.app.session.doc.links.len(), 1, "{:?}", h.app.status);
     assert_eq!(h.app.session.undo.len(), 1);
 }

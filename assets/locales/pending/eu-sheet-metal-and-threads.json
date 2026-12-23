@@ -37,7 +37,7 @@
     "sheet.library.export": "Esportatu paketea…",
     "sheet.library.export_failed": "Arau-paketea ez da gorde",
     "sheet.library.export_needs_design": "Kanpoan utzi dira, haien 90°-ko balioa kalkulatzeko diseinu baten parametroak behar baitira: {names}.",
-    "sheet.library.export_newer": "Kanpoan utzi dira, SolidCraft berriago batek gordetako balioak baitituzte: {names}.",
+    "sheet.library.export_newer": "Kanpoan utzi dira, PencilCAD berriago batek gordetako balioak baitituzte: {names}.",
     "sheet.library.exported": "{count} arau pertsonal esportatu dira.",
     "sheet.library.gauge": "Lodiera",
     "sheet.library.import": "Inportatu paketea…",

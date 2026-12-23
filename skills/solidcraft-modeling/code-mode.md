@@ -1,6 +1,6 @@
 # Code mode: one TypeScript script instead of many calls
 
-`run_script {source}` runs a TypeScript program inside SolidCraft. The program calls the same commands as `batch`, plus its own maths, loops and checks, in one tool call. Use it when a part needs more than a few steps, computed positions, or a check between steps. For one or two quick changes, `call_command` is enough.
+`run_script {source}` runs a TypeScript program inside PencilCAD. The program calls the same commands as `batch`, plus its own maths, loops and checks, in one tool call. Use it when a part needs more than a few steps, computed positions, or a check between steps. For one or two quick changes, `call_command` is enough.
 
 The script is TypeScript with the types stripped, not checked. It runs in a sandbox: no files, network, clock or `Math.random`, and `Math.sin` and the rest give the same bits on every machine. Write powers as `Math.pow(a, b)`: `**` is refused, because it would use the platform's maths.
 
@@ -13,7 +13,7 @@ The script is TypeScript with the types stripped, not checked. It runs in a sand
 
 ## Checked steps
 
-Write down what the design must measure, and let SolidCraft check it as it builds:
+Write down what the design must measure, and let PencilCAD check it as it builds:
 
 - **A step's expectation:** the second argument of any command. `solid.extrude({distance: "T", name: "Plate"}, {expect: {bodies: 1, volume_mm3: 80 * 50 * 6}})` checks the design right after that step. Keys: `volume_mm3` with `tol` (relative, default 0.002), `bodies`, `bbox: {min: [x, y, z], max: [x, y, z]}` (each coordinate within 0.05 mm).
 - **`expect({...})`** checks the design as it is, anywhere in the script, with the same keys. It returns what it measured.

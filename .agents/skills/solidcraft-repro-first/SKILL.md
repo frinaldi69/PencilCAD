@@ -9,7 +9,7 @@ These bugs show up on one kind of machine and not on yours. A fix written from a
 
 ## A behaviour someone wants "fixed"
 - Push back first: ask why and which settings they have on. If a setting or tool option already controls it, or the behaviour is intended (orbiting around the view center is a chosen setting; geometry far from the part is legitimate), the answer is that setting, not a code change.
-- Defaults (camera, orbit and navigation feel above all) never change in a PR on their own: talk to the maintainers on Discord first.
+- Defaults (camera, orbit and navigation feel above all) never change in a PR on their own: talk to the maintainers first.
 
 ## Before you write code
 - Get a recording or the log from a **released build** (a release or a nightly, with its version) on the machine where it fails. A build of your own branch doesn't count: it is not what users run.

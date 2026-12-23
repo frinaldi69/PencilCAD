@@ -450,7 +450,7 @@ pub(crate) fn run_script(b: &mut dyn Backend, a: &Map<String, Value>, opts: Opti
 }
 
 /// The tool's description: what an MCP-only agent reads to write a script.
-pub(crate) const RUN_SCRIPT_DESCRIPTION: &str = "Run one TypeScript program inside SolidCraft that builds or edits the model with many \
+pub(crate) const RUN_SCRIPT_DESCRIPTION: &str = "Run one TypeScript program inside PencilCAD that builds or edits the model with many \
 commands, its own maths, loops and checks, in one call. Commands are functions taking one object: `solid.box({length: 100, width: 60, \
 height: 8})`; a failure throws (`e.error.message`). Checked steps: `solid.extrude({...}, {expect: {bodies: 1, volume_mm3: 48000}})`, \
 `expect({...})` anywhere, `check(ok, \"what\")`. The run stops at the first wrong step (uncaught error, failed expectation, a step \

@@ -62,7 +62,7 @@ class AppRunCli(unittest.TestCase):
         lines = r.stderr.strip().splitlines()
         self.assertEqual(len(lines), 1, r.stderr)
         self.assertIn(f"no longer at {self.image}", lines[0])
-        self.assertIn("open SolidCraft once from where it is now", lines[0])
+        self.assertIn("open PencilCAD once from where it is now", lines[0])
 
     def test_a_file_that_is_not_ours_is_left_alone(self):
         self.wrapper.parent.mkdir(parents=True)

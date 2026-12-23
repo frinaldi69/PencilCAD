@@ -24,7 +24,7 @@ fn utc(secs: u64) -> String {
 }
 
 /// An app with no token files and no environment: a client sends only the token it is given.
-const APP: App = App { name: "Probe", data_dir: no_dir, env: no_env, utc, default_port: 0 };
+const APP: App = App { name: "Probe", program: "probe", data_dir: no_dir, env: no_env, utc, default_port: 0 };
 
 /// An app whose requests all may change its document.
 struct Probe;

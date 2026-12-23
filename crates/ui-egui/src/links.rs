@@ -1,4 +1,4 @@
-//! Support and community links: the Donate and Discord pills in the title bar before Report a bug, the
+//! Support and community links: the pills in the title bar before Report a bug, the
 //! Help menu entries, the About window's buttons and the start page's links all come from [`LINKS`],
 //! so a URL or a label is written once. Clicking one opens its page in the system browser; nothing
 //! here opens a page by itself.
@@ -9,9 +9,6 @@
 
 use crate::SolveApp;
 use crate::prefs::Prefs;
-
-pub const KOFI_URL: &str = "https://ko-fi.com/bherbruck";
-pub const DISCORD_URL: &str = "https://discord.gg/FtU4NQNVDH";
 
 /// One link and every place that shows it.
 pub struct Link {
@@ -40,42 +37,9 @@ pub struct Link {
     pub pref: &'static str,
 }
 
-pub const LINKS: &[Link] = &[
-    Link {
-        id: "kofi",
-        url: KOFI_URL,
-        icon: "kofi",
-        menu: "links.kofi_menu",
-        button: "links.kofi_button",
-        label: "links.kofi_label",
-        tip: "links.kofi_tip",
-        hide_tip: "links.kofi_hide",
-        name: "links.kofi_name",
-        hide_name: "links.kofi_hide_name",
-        named: true,
-        fill: solidcraft_ui_kit::app_bar::brand::KOFI,
-        shown: |p| p.show_donate_button,
-        hide: |p| p.show_donate_button = false,
-        pref: "show_donate_button",
-    },
-    Link {
-        id: "discord",
-        url: DISCORD_URL,
-        icon: "discord",
-        menu: "links.discord_menu",
-        button: "links.discord_button",
-        label: "links.discord_label",
-        tip: "links.discord_tip",
-        hide_tip: "links.discord_hide",
-        name: "links.discord_name",
-        hide_name: "links.discord_hide_name",
-        named: false,
-        fill: solidcraft_ui_kit::app_bar::brand::DISCORD,
-        shown: |p| p.show_discord_button,
-        hide: |p| p.show_discord_button = false,
-        pref: "show_discord_button",
-    },
-];
+/// PencilCAD has no donation page or chat community of its own, and SolidCraft's are not its to
+/// show: add a [`Link`] here and every place above lists it.
+pub const LINKS: &[Link] = &[];
 
 pub fn by_id(id: &str) -> Option<&'static Link> {
     LINKS.iter().find(|l| l.id == id)
@@ -122,8 +86,6 @@ mod tests {
     fn each_link_opens_its_own_page_and_only_that() {
         crate::i18n::install();
         let ctx = egui::Context::default();
-        let urls: Vec<_> = LINKS.iter().map(|l| l.url).collect();
-        assert_eq!(urls, ["https://ko-fi.com/bherbruck", "https://discord.gg/FtU4NQNVDH"]);
         for link in LINKS {
             ctx.begin_pass(egui::RawInput::default());
             assert!(run(&ctx, link.id), "{}", link.id);
@@ -154,14 +116,10 @@ mod tests {
     }
 
     #[test]
-    fn both_buttons_are_on_by_default_and_the_switches_hide_only_their_own() {
-        let mut app = SolveApp::new(Default::default(), Default::default());
-        assert_eq!(title_bar(&app).map(|l| l.id).collect::<Vec<_>>(), ["kofi", "discord"]);
-        (LINKS[0].hide)(&mut app.preferences);
-        assert_eq!(title_bar(&app).map(|l| l.id).collect::<Vec<_>>(), ["discord"]);
-        (LINKS[1].hide)(&mut app.preferences);
+    fn no_place_shows_a_donation_or_community_link() {
+        let app = SolveApp::new(Default::default(), Default::default());
+        assert!(LINKS.is_empty());
         assert_eq!(title_bar(&app).count(), 0);
-        // The links themselves stay: the Help menu, About and the start page list all of LINKS.
-        assert_eq!(LINKS.len(), 2);
+        assert!(by_id("kofi").is_none() && by_id("discord").is_none());
     }
 }

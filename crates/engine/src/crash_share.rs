@@ -546,7 +546,7 @@ mod tests {
     fn a_saved_unknown_command_is_absent_from_the_public_summary() {
         let report = json!({
             "kind": "unclean_exit",
-            "message": format!("SolidCraft ended without a clean exit while running `{CANARY}`"),
+            "message": format!("PencilCAD ended without a clean exit while running `{CANARY}`"),
             "location": format!("unclean exit in {CANARY}"),
             "command": {"command": CANARY}
         });

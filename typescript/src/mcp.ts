@@ -34,7 +34,7 @@ export class McpClient {
     });
     this.p.on("exit", () => {
       this.exited = true;
-      for (const w of this.waiting.values()) w.reject(new SolidCraftError("the SolidCraft MCP server exited"));
+      for (const w of this.waiting.values()) w.reject(new SolidCraftError("the PencilCAD MCP server exited"));
       this.waiting.clear();
     });
   }
@@ -52,7 +52,7 @@ export class McpClient {
   }
 
   private send(msg: object): void {
-    if (this.exited) throw new SolidCraftError("the SolidCraft MCP server exited");
+    if (this.exited) throw new SolidCraftError("the PencilCAD MCP server exited");
     this.p.stdin.write(JSON.stringify(msg) + "\n");
   }
 
@@ -74,7 +74,7 @@ export class McpClient {
     return r;
   }
 
-  /** A tool's result; throws SolidCraftError with SolidCraft's message on an error result. */
+  /** A tool's result; throws SolidCraftError with PencilCAD's message on an error result. */
   async callTool(name: string, args: object): Promise<unknown> {
     const r = (await this.rpc("tools/call", { name, arguments: args })) as {
       structuredContent?: { result?: unknown };

@@ -38,9 +38,9 @@ folder (see [Troubleshooting](troubleshooting.md#reset-the-settings)) and restar
 default) puts the application bar back.
 
 The operating system's window title automatically shows the active design, such as
-`Bracket — SolidCraft`. Unsaved changes add an asterisk: `Bracket * — SolidCraft`.
+`Bracket — PencilCAD`. Unsaved changes add an asterisk: `Bracket * — PencilCAD`.
 Taskbars and window switchers use this title; the application bar itself is unchanged.
-With no design open, the title is `SolidCraft`.
+With no design open, the title is `PencilCAD`.
 
 ### Quick-access bar
 
@@ -333,7 +333,7 @@ menu is a separate setting, and gestures take the right button from it while the
 
 ## Axis view and Home
 
-The axis view shows the world's X/Y/Z directions in SolidCraft's colors. Click a signed
+The axis view shows the world's X/Y/Z directions in PencilCAD's colors. Click a signed
 axis tip to look along that axis; click the aligned tip again to look from the opposite side.
 Drag the axis view to orbit around the view centre, with Shift for snapping. Top and bottom
 keep the nearest quarter-turn heading. The house, the navigation bar's Home button and a
@@ -504,8 +504,8 @@ it, yours stay as they are. Scripts and agents reach the same actions with the
 Interface › **Theme** lists Dark, Light and System (follows the operating system, and changes
 with it; on Linux it reads the desktop's dark or light style through the desktop portal, as
 GNOME and KDE set it), the built-in
-themes and any themes you have imported. A choice applies at once. Under the themes, **Viewport** draws the 3D view in the Light or Dark theme's colours whatever the window uses, for example the model on a light view in a dark window (**Follow theme**, the default, keeps the theme's own). **Logo** draws the SolidCraft logo at the top left in shades of the theme's accent instead of the theme's logo colours. The built-in themes are Gruvbox
-(dark and light, each in hard, normal and soft contrast), SolidCraft 95, Platinum 9, Cupertino,
+themes and any themes you have imported. A choice applies at once. Under the themes, **Viewport** draws the 3D view in the Light or Dark theme's colours whatever the window uses, for example the model on a light view in a dark window (**Follow theme**, the default, keeps the theme's own). **Logo** draws the PencilCAD logo at the top left in shades of the theme's accent instead of the theme's logo colours. The built-in themes are Gruvbox
+(dark and light, each in hard, normal and soft contrast), PencilCAD 95, Platinum 9, Cupertino,
 Green Phosphor, Amber Phosphor, Blueprint, One Dark, Tokyo Night, Solarized Light, Nord, High
 Contrast, Graphite, Nosferatu, Catppuccin Mocha, Okibi and Akari (dark and light, from the
 [Okibi design system](https://kaievns.github.io/okibi-akiri-design-system-spec/)), Clay and
@@ -554,7 +554,7 @@ respectively. The first four style small accents through large surfaces; `contro
 styles form controls, and `sketch_mode_radius` styles sketch creation buttons. Themes own
 these settings, with matching shapes across light and dark variants. Dock joins remain
 square, circular controls remain circular, and control sizes and spacing stay the same.
-Platinum 9, 1-bit, 1-bit Dark, and the phosphor themes use square corners, SolidCraft 95 uses subtle 3-point
+Platinum 9, 1-bit, 1-bit Dark, and the phosphor themes use square corners, PencilCAD 95 uses subtle 3-point
 corners, Blueprint uses the standard radii, Cupertino uses softer corners, and Clay and Clay Dark use rounded corners. Other built-in
 themes retain the defaults.
 
@@ -576,7 +576,7 @@ inside panel chrome, with a `gap` from 0 to 12 points. Missing settings keep exi
 Blueprint uses a single white outer outline, dotted section lines and dark minor dividers. Secondary rules optionally accept `pattern: "dotted"`; the default is `solid`. Focus, selection and
 error outlines retain their semantic colours. See the UI-kit border hierarchy for the schema.
 
-SolidCraft 95 also defines optional `borders.bevel`: a per-band `width` and the
+PencilCAD 95 also defines optional `borders.bevel`: a per-band `width` and the
 `highlight`, `light`, `shadow` and `dark_shadow` colours. The shared UI uses these
 for raised panels/buttons, recessed fields and reversed pressed-button lighting.
 Themes that omit this setting keep their existing flat borders.
@@ -769,7 +769,7 @@ or `{"colour", "colors", "icon_palette"}` with overlays for that swatch), `custo
 `hue`, `vividness`, `lightness` and `default`), `default`, `reach` (`controls`, `selection`, `viewport`,
 `logo`, `icons`, `file`), `recipe`, `pin` and `floors` (raise only). The saved value is a swatch position or
 `{"hue", "vividness"}`. The 1-bit themes, CGA and the phosphor themes opt out; High Contrast, Platinum 9,
-SolidCraft 95 and Onyx override.
+PencilCAD 95 and Onyx override.
 
 The optional integer `requires` defaults to 1; this app supports levels through 3. A larger level
 loads the authored base value tables, disables options and overlays, and exposes a
@@ -814,7 +814,7 @@ workspace colours and status colours while retaining their meaning. As with othe
 ### Follow a theme file
 
 In the desktop app, **Follow a theme file** (under the themes) takes a theme file that another
-tool writes and keeps it as the theme: whenever the file changes, SolidCraft reloads it within
+tool writes and keeps it as the theme: whenever the file changes, PencilCAD reloads it within
 about a second, and again when its window comes back to the front, without a restart. This suits
 tools that generate a colour scheme from your wallpaper or keep one scheme across your desktop
 and applications (pywal and matugen are two examples); have them write a `solidcraft-theme/1`

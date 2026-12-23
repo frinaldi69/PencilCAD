@@ -41,7 +41,7 @@
     "config.suppress_joint": "Desaktibatu juntura",
     "config.update": "Eguneratu",
     "config.update_tip": "Eguneratu konfigurazio hau diseinuaren uneko balioekin",
-    "crash.announce": "SolidCraft ustekabean itxi zen edo barne-errore bat izan zuen azken aldian. Hutsegite-txosten bat gorde da («Help > Hutsegite-txostenak…»).",
+    "crash.announce": "PencilCAD ustekabean itxi zen edo barne-errore bat izan zuen azken aldian. Hutsegite-txosten bat gorde da («Help > Hutsegite-txostenak…»).",
     "crash.copy_folder": "Kopiatu karpetaren bidea",
     "crash.copy_path": "Kopiatu bidea",
     "crash.deleted": "{count} txosten ezabatu dira.",
@@ -55,7 +55,7 @@
     "crash.kind_internal": "Barne-errorea",
     "crash.kind_kernel": "Kernel-errorea (berreskuratua)",
     "crash.kind_unclean": "Ustekabean itxia",
-    "crash.previous_session": "SolidCraft-en aurreko saio bat ustekabean amaitu zen edo barne-errore bat izan zuen. Gaizki itxitakoen txostenak abiaraztean antzematen dira. Ikusi «Help > Hutsegite-txostenak…» xehetasunetarako.",
+    "crash.previous_session": "PencilCAD-en aurreko saio bat ustekabean amaitu zen edo barne-errore bat izan zuen. Gaizki itxitakoen txostenak abiaraztean antzematen dira. Ikusi «Help > Hutsegite-txostenak…» xehetasunetarako.",
     "crash.replayable": "errepikagarria",
     "crash.report": "Jakinarazi…",
     "crash.unclean_explanation": "Geroagoko abiarazte batean antzeman da; irteeraren ordu zehatza ez da erregistratu. Sistema itzaltzeak edo behartutako geldialdi batek ere irteera okerra eragin dezake.",
@@ -208,7 +208,7 @@
     "sketch_panel.flip_vertical": "Bertikala",
     "pattern.alignment": "Lerrokatzea",
     "import_options.names_help": "Inportatutako gorputz bakoitzak nondik hartzen duen izena.\nAutomatikoa: solidoaren izena bera, gorputza benetan izendatzen duenean. Leku-marka bat (izen hutsa, Body1, Solid 2 edo bihurgailu baten etiketa, «Open CASCADE STEP translator 7.8 1» adibidez) solidoa daukan piezaren izenaren ordez uzten da; hura ez badago, gaineko muntaketa izendun hurbilenaren izenaren ordez; bestela, muntaketako agerpenaren ordez. NONE izeneko solidoak bere aurpegi guztiek partekatzen duten izena hartzen du, halakorik badago eta hura ere leku-marka ez bada. Bihurgailu baten etiketa ez da inoiz gordetzen: beste ezer ez badago, gorputzak fitxategiaren izena hartzen du.\nSolidoaren izena bera: fitxategiak solidoan bertan idazten duen izena, dagoen bezala, Body1 bezalako leku-marka bat bada ere. Programek modu desberdinetan betetzen dute: batzuek piezaren izena idazten dute, beste batzuek azken eragiketarena, eta beste batzuek ezer ez.\nHura daukan pieza: solidoa zein piezaren parte den, pieza horren izena, berdina haren kopia guztietan. Piezak izen erabilgarririk ez badu, solidoaren izena bera.\nMuntaketako agerpena: piezaren kopia honek bere muntaketan duen izena, adibidez Post-1 eta Post-2 Post-en bi kopientzat. Fitxategiak kopiari izen erabilgarririk ematen ez badio, piezaren izena, eta bestela solidoaren izena bera.",
-    "import_options.split_to_files_help": "Idatzi pieza bakoitza behin SolidCraft fitxategi gisa, eta muntaketa bakoitza bere umeak estekatzen dituen diseinu gisa.",
+    "import_options.split_to_files_help": "Idatzi pieza bakoitza behin PencilCAD fitxategi gisa, eta muntaketa bakoitza bere umeak estekatzen dituen diseinu gisa.",
     "import_options.structure_help": "Estekatutako muntaketa bakoitzak bere osagaiak mantentzen ditu estekaren barruan. Desaktibatuta: osagai bakar batek ditu bere gorputz guztiak."
   }
 }

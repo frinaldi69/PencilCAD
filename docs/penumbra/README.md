@@ -1,6 +1,6 @@
 # Penumbra Render: experimental development
 
-Penumbra is an opt-in SolidCraft **image renderer** for product visualization and CAD optics. This is a draft engineering checkpoint, not a release or a change to the default renderer. The interactive CAD viewport is separate. Start with the [product roadmap](ROADMAP.md), [implementation and evidence](VALIDATION.md), and [experiment index](../../tools/penumbra/README.md).
+Penumbra is an opt-in PencilCAD **image renderer** for product visualization and CAD optics. This is a draft engineering checkpoint, not a release or a change to the default renderer. The interactive CAD viewport is separate. Start with the [product roadmap](ROADMAP.md), [implementation and evidence](VALIDATION.md), and [experiment index](../../tools/penumbra/README.md).
 
 For the full development story, see the [milestone history](HISTORY.md) and the [expanded render archive](GALLERY.md): 26 contact sheets from the first software Vulkan experiments through native Radeon Opus tests.
 

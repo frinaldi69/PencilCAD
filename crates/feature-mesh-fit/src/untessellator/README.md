@@ -29,7 +29,7 @@ face by face against its original STEP: changes to the fitting are proven there 
 Every `.rs` file here is byte-identical to upstream's `crates/untessellator-core/src`, the tests
 included; upstream's `lib.rs` is `mod.rs` here. Upstream's modules reach each other with `super::`,
 never `crate::`, so they work one level down unchanged, and its lint block stays at the top of
-`mod.rs`, covering this module only. The rest of the crate (`Cargo.toml`, `lib.rs`) is SolidCraft's.
+`mod.rs`, covering this module only. The rest of the crate (`Cargo.toml`, `lib.rs`) is PencilCAD's.
 
 To sync from a new upstream tag:
 

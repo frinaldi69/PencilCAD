@@ -2,7 +2,7 @@
 
 A design with components and joints exports as an MJCF model, MuJoCo's own format. It is the
 same robot the [URDF export](urdf.md) writes: a body for each placement of a component, with its
-mesh, mass and inertia, and joints that move the parts the way SolidCraft does. MJCF can say
+mesh, mass and inertia, and joints that move the parts the way PencilCAD does. MJCF can say
 more than URDF, so the model keeps what a URDF has to drop:
 
 - A joint with several values (cylindrical, pin-slot, planar, parallel) is one body with a joint
@@ -19,7 +19,7 @@ more than URDF, so the model keeps what a URDF has to drop:
 - **CLI:** `solidcraft-cli run script.json --out robot.mjcf`
 
 `.xml` is the usual name of an MJCF file, but a `.xml` path alone does not pick MJCF: it is any
-XML, and a file extension SolidCraft does not write goes to the exporter plugin that claims it.
+XML, and a file extension PencilCAD does not write goes to the exporter plugin that claims it.
 Name the format, or end the path in `.mjcf`, which MuJoCo reads as it reads any MJCF.
 
 MJCF always exports the whole assembly, so `bodies` is refused. Load the file with MuJoCo
@@ -52,7 +52,7 @@ meshes are written first and the `.xml` last.
 
 Every body is written where the design places it now, and each hinge's and slide's `ref` is its
 current value. So MuJoCo's initial configuration (`qpos0`) is the design as it is, a loop's
-constraint holds there, and each joint's value in MuJoCo equals SolidCraft's: the same angle (in
+constraint holds there, and each joint's value in MuJoCo equals PencilCAD's: the same angle (in
 radians) or distance (in metres). A body with several joints keeps the URDF chain's motion: each
 joint's `pos` and `axis` are where that step of the chain is, seen from the body.
 
@@ -60,7 +60,7 @@ A ball joint's value is a quaternion. It is the identity where the design is now
 
 ## Joints
 
-| SolidCraft joint | MJCF |
+| PencilCAD joint | MJCF |
 |---|---|
 | Rigid | no joint: the body is nested in the one it hangs on |
 | Revolute | `hinge` about z, with `range` when it has limits |

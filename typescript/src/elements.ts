@@ -12,7 +12,7 @@ interface Placement {
   y?: number;
   z?: number;
   at?: Vec3;
-  /** Feature name in SolidCraft's timeline (default: the element and its line). */
+  /** Feature name in PencilCAD's timeline (default: the element and its line). */
   name?: string;
 }
 interface Placement2D {
@@ -22,9 +22,9 @@ interface Placement2D {
 }
 
 export interface PartProps extends Placement, Children {
-  /** The body's name in SolidCraft. */
+  /** The body's name in PencilCAD. */
   name?: string;
-  /** A SolidCraft material (Steel, Aluminum, PLA, PETG, ...). */
+  /** A PencilCAD material (Steel, Aluminum, PLA, PETG, ...). */
   material?: string;
 }
 export interface BoxProps extends Placement {

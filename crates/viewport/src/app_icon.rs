@@ -1,50 +1,63 @@
-//! Application mark: five faces with transparent gaps, shared by desktop, packaging and CLI.
+//! Application mark: a cube drawn in lines, one edge of it the pencil that draws it, shared by
+//! desktop, packaging and CLI. `assets/icons/app/shared/source/mark.py` computes the coordinates
+//! here and writes the SVG masters from the same numbers.
 //! Geometry and colours are supplied here without reading application environment variables.
 type P = (f32, f32);
 
-/// One face in that SVG's units: its outline, and its linear gradient from one point and
+/// One part in the mark's units: its outline, and its linear gradient from one point and
 /// colour to another.
 struct Face {
-    outline: &'static [P],
+    outline: [P; 4],
     from: (P, [u8; 3]),
     to: (P, [u8; 3]),
 }
 
-const FACES: [Face; 5] = [
-    // Inner side of the upper step.
+/// A piece of the cube's lines: they share one gradient, so no seam shows where two meet.
+const fn line(outline: [P; 4]) -> Face {
+    Face { outline, from: ((390.4, 50.8), [45, 212, 191]), to: ((390.4, 850.8), [13, 148, 136]) }
+}
+
+const FACES: [Face; 13] = [
+    // The cube's outline, open where the pencil crosses it.
+    line([(390.4, 0.0), (390.4, 101.6), (563.8, 201.7), (651.8, 150.9)]),
+    line([(0.0, 225.4), (88.0, 276.2), (390.4, 101.6), (390.4, 0.0)]),
+    line([(0.0, 676.2), (88.0, 625.4), (88.0, 276.2), (0.0, 225.4)]),
+    line([(390.4, 901.6), (390.4, 800.0), (88.0, 625.4), (0.0, 676.2)]),
+    line([(780.8, 676.2), (692.8, 625.4), (390.4, 800.0), (390.4, 901.6)]),
+    line([(692.8, 625.4), (780.8, 676.2), (780.8, 374.4), (692.8, 425.2)]),
+    // The two edges that meet the pencil's tip.
+    line([(346.4, 476.2), (22.0, 288.9), (66.0, 212.7), (434.4, 425.4)]),
+    line([(346.4, 476.2), (346.4, 850.8), (434.4, 850.8), (434.4, 425.4)]),
+    // The pencil: its point, in the line's colour,
+    line([(390.4, 450.8), (437.8, 384.8), (471.2, 442.8), (471.2, 442.8)]),
+    // the sharpened wood,
     Face {
-        outline: &[(547.883, 282.66), (709.797, 188.211), (709.797, 375.985)],
-        from: ((619.14, 179.734), [29, 99, 198]),
-        to: ((694.687, 396.761), [21, 73, 158]),
+        outline: [(437.8, 384.8), (524.8, 263.5), (619.8, 428.1), (471.2, 442.8)],
+        from: ((454.5, 413.8), [255, 237, 204]),
+        to: ((572.3, 345.8), [253, 221, 170]),
     },
-    // Top of the lower step.
+    // the lit and
     Face {
-        outline: &[(727.797, 593.626), (727.797, 407.136), (889.571, 500.381)],
-        from: ((619.14, 413.244), [69, 159, 255]),
-        to: ((790.839, 605.547), [35, 121, 231]),
+        outline: [(524.8, 263.5), (827.9, 88.5), (875.4, 170.8), (572.3, 345.8)],
+        from: ((572.3, 345.8), [252, 211, 77]),
+        to: ((875.4, 170.8), [251, 191, 36]),
     },
-    // Right face, with the recess.
+    // the shaded side of its body,
     Face {
-        outline: &[(530.0, 521.17), (691.797, 427.912), (691.797, 655.928), (907.594, 531.545), (907.594, 740.159), (530.0, 957.8)],
-        from: ((632.876, 399.508), [27, 102, 207]),
-        to: ((783.971, 968.175), [18, 69, 150]),
+        outline: [(572.3, 345.8), (875.4, 170.8), (922.9, 253.1), (619.8, 428.1)],
+        from: ((572.3, 345.8), [245, 158, 11]),
+        to: ((875.4, 170.8), [217, 119, 6]),
     },
-    // Left face, stepped.
+    // and the eraser.
     Face {
-        outline: &[(116.406, 510.769), (116.406, 303.529), (494.0, 521.17), (494.0, 957.8), (314.203, 854.167), (314.203, 624.777)],
-        from: ((207.063, 303.357), [37, 141, 245]),
-        to: ((426.837, 968.175), [20, 97, 218]),
-    },
-    // Top of the extruded profile.
-    Face {
-        outline: &[(134.374, 272.334), (512.0, 53.364), (691.828, 157.015), (476.117, 282.846), (673.752, 396.761), (512.0, 489.993)],
-        from: ((385.63, 53.364), [81, 173, 255]),
-        to: ((522.989, 510.769), [43, 131, 241]),
+        outline: [(850.4, 75.5), (910.2, 41.0), (1005.2, 205.6), (945.4, 240.1)],
+        from: ((827.9, 88.5), [251, 146, 120]),
+        to: ((922.9, 253.1), [225, 90, 70]),
     },
 ];
 
-/// The mark's extent in SVG units: left, top, width, height.
-const BOUNDS: (f32, f32, f32, f32) = (116.406, 53.364, 791.188, 904.436);
+/// The mark's extent in its units: width, height.
+const EXTENT: P = (1005.2, 901.6);
 
 /// Render the application mark as row-major, straight-alpha RGBA pixels.
 ///
@@ -57,9 +70,9 @@ pub fn rgba(size: usize) -> Result<Vec<u8>, String> {
     let ss = if size > 512 { 2 } else { 4 };
     let n = size * ss;
     let mut buf = vec![[0u8; 4]; n * n];
-    let (bx, by, bw, bh) = BOUNDS;
-    let s = n as f32 / bh; // SVG units -> samples: the mark fills the height
-    let (ox, oy) = ((n as f32 - bw * s) / 2.0 - bx * s, -by * s); // and is centred sideways
+    let (w, h) = EXTENT;
+    let s = n as f32 / w.max(h); // mark units -> samples: the mark fills the longer side
+    let (ox, oy) = ((n as f32 - w * s) / 2.0, (n as f32 - h * s) / 2.0); // and is centred
     // Fill each face's outline (even-odd spans per row, so concave outlines work) with its gradient.
     for face in &FACES {
         let v: Vec<P> = face.outline.iter().map(|p| (ox + p.0 * s, oy + p.1 * s)).collect();
@@ -80,7 +93,7 @@ pub fn rgba(size: usize) -> Result<Vec<u8>, String> {
             xs.sort_by(f32::total_cmp);
             for &[from, to] in xs.as_chunks::<2>().0 {
                 for x in ((from - 0.5).ceil() as i32).max(0)..=((to - 0.5).floor() as i32).min(n as i32 - 1) {
-                    // The sample's place along the gradient, in SVG units.
+                    // The sample's place along the gradient, in mark units.
                     let (px, py) = ((x as f32 + 0.5 - ox) / s, (cy - oy) / s);
                     let t = (((px - fx) * gx + (py - fy) * gy) / g2).clamp(0.0, 1.0);
                     let mix = |k: usize| (f32::from(c0[k]) + (f32::from(c1[k]) - f32::from(c0[k])) * t).round() as u8;
@@ -123,26 +136,29 @@ mod tests {
         for size in [16, 24, 32, 48, 64, 128, 256] {
             let pixels = super::rgba(size).expect("valid size");
             assert_eq!(pixels.len(), size * size * 4);
-            assert!(pixels.as_chunks::<4>().0.iter().any(|p| p[3] == 0));
-            assert!(pixels.as_chunks::<4>().0.iter().any(|p| p[3] == 255 && p[2] > p[0]));
+            let pixels = pixels.as_chunks::<4>().0;
+            assert!(pixels.iter().any(|p| p[3] == 0));
+            // The cube's green lines and the pencil's yellow body.
+            assert!(pixels.iter().any(|p| p[3] == 255 && p[1] > p[0] && p[2] > p[0]), "{size}");
+            assert!(pixels.iter().any(|p| p[3] == 255 && p[0] > p[2] && p[1] > p[2]), "{size}");
         }
         assert!(super::rgba(0).is_err());
         assert!(super::rgba(2049).is_err());
     }
 
-    /// Borderless: no white edge lines, and the gaps between faces are see-through. At 256 px
-    /// the gap between the left and right faces (SVG x 494..530) is transparent on the row
-    /// through the middle of the mark, and no opaque pixel is white.
+    /// The cube is open: the background shows through its left face and through the gap between
+    /// the pencil and the outline, while the lines around them are solid.
     #[test]
-    fn shared_mark_is_borderless() {
+    fn shared_mark_shows_the_background_through_the_cube() {
         let size = 256;
         let pixels = super::rgba(size).expect("valid size");
-        let px = |x: usize, y: usize| pixels.as_chunks::<4>().0[y * size + x];
-        let s = size as f32 / 904.436;
-        let gap_x = ((size as f32 - 791.188 * s) / 2.0 + (512.0 - 116.406) * s) as usize;
-        let row = ((750.0 - 53.364) * s) as usize;
-        assert_eq!(px(gap_x, row)[3], 0, "the seam between the left and right faces is a gap");
-        assert!(px(gap_x - 8, row)[3] == 255 && px(gap_x + 8, row)[3] == 255, "faces on both sides of the gap");
-        assert!(pixels.as_chunks::<4>().0.iter().all(|p| p[3] == 0 || p[0] < 200), "no white edges");
+        let s = size as f32 / super::EXTENT.0;
+        let top = (size as f32 - super::EXTENT.1 * s) / 2.0;
+        let alpha = |x: f32, y: f32| pixels.as_chunks::<4>().0[(top + y * s) as usize * size + (x * s) as usize][3];
+        assert_eq!(alpha(217.0, 520.0), 0, "the left face");
+        assert_eq!(alpha(670.0, 170.0), 0, "the gap above the pencil");
+        assert_eq!(alpha(44.0, 450.0), 255, "the left edge");
+        assert_eq!(alpha(390.0, 700.0), 255, "the middle edge");
+        assert_eq!(alpha(690.0, 230.0), 255, "the pencil");
     }
 }

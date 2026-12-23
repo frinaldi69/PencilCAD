@@ -116,7 +116,7 @@ impl Download {
         };
         let Some((_, path)) = self.opening.take() else { return };
         if !ok && !cancelled {
-            app.set_status("Could not open design link: the downloaded file is not a valid SolidCraft design", true);
+            app.set_status("Could not open design link: the downloaded file is not a valid PencilCAD design", true);
         }
         let _ = vfs::remove(&path);
     }

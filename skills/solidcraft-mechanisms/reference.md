@@ -1,4 +1,4 @@
-# SolidCraft mechanism reference for agents
+# PencilCAD mechanism reference for agents
 
 These are the shapes of the commands an assembly needs, so an agent rarely has to call `find_commands`. All of them run through the `call_command` tool or a `batch`. The lines below are `batch` steps (`command`, `params`); for a direct `call_command`, send the same object as `id` and `params`. The worked example below runs in CI (`mechanisms_skill_example_moves_as_documented` in `crates/mcp/src/tests.rs`).
 

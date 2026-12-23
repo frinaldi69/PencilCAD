@@ -104,7 +104,7 @@ fn entry(out: &mut Vec<u8>, kind: u16, name: u16, flags: u16, language: u16, dat
 /// PRODUCTVERSION major,minor,patch,0
 /// FILEOS 0x40004
 /// FILETYPE 0x1
-/// { BLOCK "StringFileInfo" { BLOCK "040904B0" { VALUE "CompanyName", "SolidCraft contributors" ... } }
+/// { BLOCK "StringFileInfo" { BLOCK "040904B0" { VALUE "CompanyName", "PencilCAD contributors" ... } }
 ///   BLOCK "VarFileInfo" { VALUE "Translation", 0x0409, 1200 } }
 /// ```
 pub fn version_info(version: &str) -> Vec<u8> {
@@ -130,12 +130,12 @@ pub fn version_info(version: &str) -> Vec<u8> {
         put32(&mut fixed, value);
     }
     let strings = [
-        ("CompanyName", "SolidCraft contributors"),
-        ("FileDescription", "SolidCraft, parametric 3D CAD"),
+        ("CompanyName", "PencilCAD contributors"),
+        ("FileDescription", "PencilCAD, parametric 3D CAD"),
         ("FileVersion", version),
         ("InternalName", "solidcraft"),
         ("OriginalFilename", "solidcraft.exe"),
-        ("ProductName", "SolidCraft"),
+        ("ProductName", "PencilCAD"),
         ("ProductVersion", version),
     ];
     let strings: Vec<Vec<u8>> = strings.iter().map(|(key, text)| node(key, Value::Text(text), &[])).collect();

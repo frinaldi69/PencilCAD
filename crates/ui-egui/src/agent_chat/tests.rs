@@ -70,7 +70,7 @@ fn transcript_paste_does_not_insert_a_previously_copied_body() {
         assert_eq!(h.app.session.undo.len(), undo);
         // A deliberate click outside the panel returns ownership to CAD.
         transcript_click(&mut h, egui::pos2(700.0, 500.0));
-        h.frame_with(vec![egui::Event::Paste("SolidCraft bodies".into())]);
+        h.frame_with(vec![egui::Event::Paste("PencilCAD bodies".into())]);
         assert_eq!(h.app.session.model.state().bodies.len(), 2, "{layout:?}: CAD paste still works after returning to the model");
     }
 }
@@ -118,7 +118,7 @@ fn transcript_shortcut_ownership_ends_when_the_panel_is_hidden() {
             }
             _ => h.app.preferences.ai_features = false,
         }
-        h.frame_with(vec![egui::Event::Paste("SolidCraft bodies".into())]);
+        h.frame_with(vec![egui::Event::Paste("PencilCAD bodies".into())]);
         assert_eq!(h.app.session.model.state().bodies.len(), 2, "{hidden}: the invisible panel must not retain CAD keys");
     }
 }
@@ -1404,7 +1404,7 @@ fn the_agents_own_questions_are_answered_by_the_mode_or_asked() {
     let before = app.agent_chat.items.len();
     on_permission(&mut app, question(1, "mcp__solidcraft-app__batch".into(), Some("other"), opts(), None));
     assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"));
-    assert_eq!(app.agent_chat.items.len(), before, "SolidCraft's own tool leaves nothing in the chat");
+    assert_eq!(app.agent_chat.items.len(), before, "PencilCAD's own tool leaves nothing in the chat");
     on_permission(&mut app, question(2, "Run ls".into(), None, opts(), None));
     assert!(matches!(app.agent_chat.items.last(), Some(Item::Permission { answer: None, .. })));
     let n = app.agent_chat.items.len() - 1;
@@ -1434,7 +1434,7 @@ fn automatic_answers_leave_nothing_in_the_chat() {
     let before = app.agent_chat.items.len();
     app.preferences.agent_permissions.insert("codex".into(), agents::Mode::Ask);
     on_permission(&mut app, question(1, "mcp__solidcraft-app__find_commands".into(), Some("other"), opts(), None));
-    assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"), "SolidCraft's own tool");
+    assert_eq!(answer(1).as_deref(), Some("permission: 1 Some(\"allow\")"), "PencilCAD's own tool");
     agents::remember(&mut app.preferences, "codex", "Run make");
     on_permission(&mut app, question(2, "Run make".into(), Some("execute"), opts(), None));
     assert_eq!(answer(2).as_deref(), Some("permission: 2 Some(\"always\")"), "remembered");
@@ -6030,7 +6030,7 @@ fn an_attached_selection_goes_as_text_for_the_agent_and_as_chips_in_the_conversa
     *app.agent_chat.attach_selection = true;
     send(&mut app, &ctx, "round this".into());
     let prompt = script.calls().pop().expect("a prompt");
-    assert!(prompt.starts_with("prompt: round this\n\n[Selected in SolidCraft"), "{prompt}");
+    assert!(prompt.starts_with("prompt: round this\n\n[Selected in PencilCAD"), "{prompt}");
     for want in ["Elements:", "- Flat face ", "planar", "area ", "- Edge ", "length ", "name ", "Features:", "feature id", "Bodies:", "- Body1"] {
         assert!(prompt.contains(want), "{want:?} missing from {prompt}");
     }
@@ -6056,7 +6056,7 @@ fn attach_selection_starts_on() {
     app.session.selection = box_selection(&mut app);
     send(&mut app, &ctx, "round this".into());
     let prompt = script.calls().pop().expect("a prompt");
-    assert!(prompt.starts_with("prompt: round this\n\n[Selected in SolidCraft"), "{prompt}");
+    assert!(prompt.starts_with("prompt: round this\n\n[Selected in PencilCAD"), "{prompt}");
 }
 
 /// A queued message keeps the selection of the moment it was typed; queued messages go as one
@@ -6681,7 +6681,7 @@ fn picks_reach_the_agent_at_the_place_they_were_made() {
     let prompt = script.calls().pop().expect("a prompt");
     assert!(prompt.starts_with("prompt: make «1: Flat face"), "the face picked second stands first and is 1: {prompt}");
     assert!(prompt.contains(" match «2: Body1» \n\n[Selected"), "the body's mark follows 'match': {prompt}");
-    let block = &prompt[prompt.find("[Selected in SolidCraft").expect("the block")..];
+    let block = &prompt[prompt.find("[Selected in PencilCAD").expect("the block")..];
     assert!(block.contains("stands for the numbered group below"), "{block}");
     let g1 = block.find("\n«1: ").expect("group 1");
     let g2 = block.find("\n«2: Body1»\nBodies:\n- Body1").expect("group 2");
@@ -9235,7 +9235,7 @@ fn markdown_snapshot_preserves_retained_message_bodies_in_order() {
     assert_eq!(
         snapshot,
         format!(
-            "# SolidCraft Assistant conversation\n\n> Snapshot of the retained conversation. Earlier messages may have been discarded.\n\n\
+            "# PencilCAD Assistant conversation\n\n> Snapshot of the retained conversation. Earlier messages may have been discarded.\n\n\
              ## User\n\n{prompt}\n\n## Assistant\n\n{reply}\n\n## Assistant\n\n \t\n  \n\n## User\n\n\n\n"
         )
     );
@@ -11049,7 +11049,7 @@ fn sending_and_queueing_quotes_expand_blockquotes_and_preserve_selection_pills()
     assert!(prompt.contains("> First quoted paragraph\n> with two lines"), "{prompt}");
     assert!(prompt.contains("> Second quoted passage with extra detail"), "{prompt}");
     assert!(prompt.contains("compare them"), "{prompt}");
-    assert!(prompt.contains("«1: Body1»") && prompt.contains("[Selected in SolidCraft"), "{prompt}");
+    assert!(prompt.contains("«1: Body1»") && prompt.contains("[Selected in PencilCAD"), "{prompt}");
 
     let Some(Item::User { text, quotes, context, .. }) = h.app.agent_chat.items.last() else {
         panic!("expected sent Item::User");

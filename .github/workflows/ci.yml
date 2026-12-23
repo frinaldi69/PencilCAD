@@ -1134,7 +1134,7 @@ jobs:
       # would skip for want of an adapter fails instead.
       SOLIDCRAFT_GPU: software
       SOLIDCRAFT_REQUIRE_GPU: "1"
-      # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
+      # The same for the shared viewport crate's own GPU tests, which read no PencilCAD variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
       # The test threads' stack, as `cargo xtask test` and `cargo xtask ci` give it (TEST_STACK in
@@ -1410,7 +1410,7 @@ jobs:
       # As in Native Linux tests: lavapipe draws, and a test without an adapter fails.
       SOLIDCRAFT_GPU: software
       SOLIDCRAFT_REQUIRE_GPU: "1"
-      # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
+      # The same for the shared viewport crate's own GPU tests, which read no PencilCAD variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
       # The test threads' stack, as `cargo xtask test` and `cargo xtask ci` give it (TEST_STACK in
@@ -1777,7 +1777,7 @@ jobs:
       # WARP is a software (Cpu) adapter.
       SOLIDCRAFT_GPU: software
       SOLIDCRAFT_REQUIRE_GPU: "1"
-      # The same for the shared viewport crate's own GPU tests, which read no SolidCraft variable.
+      # The same for the shared viewport crate's own GPU tests, which read no PencilCAD variable.
       VIEWPORT_TEST_GPU: software
       VIEWPORT_TEST_REQUIRE_GPU: "1"
     steps:
@@ -1794,7 +1794,7 @@ jobs:
       # One test at a time: WARP's shader JIT crashes now and then (a null read in
       # d3d10warp.dll's JIT optimizer, about 1 run in 60) when several devices compile compute
       # pipelines at once, which the parallel tests do. Minidumps showed it in WARP itself, not
-      # in SolidCraft or FXC; serial runs never hit it.
+      # in PencilCAD or FXC; serial runs never hit it.
       # Test targets only: the crate's 85 examples have no tests (clippy checks they compile).
       - run: cargo test -p solidcraft-gpu --lib --bins --tests --profile ci --locked -- --test-threads=1
 
@@ -2257,7 +2257,7 @@ jobs:
   # solidcore/** (Select checks' `solidcore`), where `ci` requires it; skipped otherwise. Its build
   # and kernel-rig jobs are one entry here, so the rig binary is built without an artifact between
   # jobs. The goldens' workloads run nightly instead (solidcore-nightly.yml).
-  # solidcore/ exported alone (as the mirror to tangency-labs/solidcore carries it) must still check: the
+  # solidcore/ exported alone must still check: the
   # `layers` rule reads the manifests, this builds them without the rest of the repository around.
   solidcore-standalone:
     name: SolidCore builds on its own

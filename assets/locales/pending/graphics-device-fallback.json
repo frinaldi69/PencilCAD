@@ -1,29 +1,29 @@
 {
   "en": {
-    "graphics.device_replaced_fallback": "SolidCraft is now using software rendering."
+    "graphics.device_replaced_fallback": "PencilCAD is now using software rendering."
   },
   "ar": {
-    "graphics.device_replaced_fallback": "يستخدم SolidCraft الآن العرض البرمجي."
+    "graphics.device_replaced_fallback": "يستخدم PencilCAD الآن العرض البرمجي."
   },
   "de": {
-    "graphics.device_replaced_fallback": "SolidCraft verwendet jetzt die Softwaredarstellung."
+    "graphics.device_replaced_fallback": "PencilCAD verwendet jetzt die Softwaredarstellung."
   },
   "fr": {
-    "graphics.device_replaced_fallback": "SolidCraft utilise maintenant le rendu logiciel."
+    "graphics.device_replaced_fallback": "PencilCAD utilise maintenant le rendu logiciel."
   },
   "he": {
-    "graphics.device_replaced_fallback": "SolidCraft משתמש כעת בעיבוד תוכנה."
+    "graphics.device_replaced_fallback": "PencilCAD משתמש כעת בעיבוד תוכנה."
   },
   "ja": {
-    "graphics.device_replaced_fallback": "SolidCraft は現在、ソフトウェアレンダリングを使用しています。"
+    "graphics.device_replaced_fallback": "PencilCAD は現在、ソフトウェアレンダリングを使用しています。"
   },
   "ko": {
-    "graphics.device_replaced_fallback": "SolidCraft는 현재 소프트웨어 렌더링을 사용합니다."
+    "graphics.device_replaced_fallback": "PencilCAD는 현재 소프트웨어 렌더링을 사용합니다."
   },
   "vi": {
-    "graphics.device_replaced_fallback": "SolidCraft hiện đang dùng kết xuất phần mềm."
+    "graphics.device_replaced_fallback": "PencilCAD hiện đang dùng kết xuất phần mềm."
   },
   "zh": {
-    "graphics.device_replaced_fallback": "SolidCraft 目前正在使用软件渲染。"
+    "graphics.device_replaced_fallback": "PencilCAD 目前正在使用软件渲染。"
   }
 }

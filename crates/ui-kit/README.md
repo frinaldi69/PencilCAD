@@ -39,4 +39,4 @@ See `docs/ui-kit.md` for the controls and their rules.
 
 ## Licence
 
-MIT OR Apache-2.0, like the rest of SolidCraft.
+MIT OR Apache-2.0, like the rest of PencilCAD.

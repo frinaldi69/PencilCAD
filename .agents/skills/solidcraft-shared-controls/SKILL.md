@@ -1,6 +1,6 @@
 ---
 name: solidcraft-shared-controls
-description: "Use when adding or changing how a SolidCraft tool, workspace or page handles selection, picking, keys, Esc, Delete, undo or the tool's start and finish, or when a change wants a new option or setting. Covers the shared controls and where runtime choices go."
+description: "Use when adding or changing how a PencilCAD tool, workspace or page handles selection, picking, keys, Esc, Delete, undo or the tool's start and finish, or when a change wants a new option or setting. Covers the shared controls and where runtime choices go."
 ---
 
 # Shared controls

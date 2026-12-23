@@ -676,7 +676,7 @@ fn freeze_body_snapshot(
     }
     let offset = source.model_body_offset(base).copied().unwrap_or(solidcraft_doc::IDENTITY);
     let geometry = solidcraft_kernel::transform_matrix(&base.body, offset)?;
-    let exported = solidcraft_kernel::step_export_with_face_ids(&[&geometry], "SolidCraft independent reassigned body")?;
+    let exported = solidcraft_kernel::step_export_with_face_ids(&[&geometry], "PencilCAD independent reassigned body")?;
     let step: std::sync::Arc<str> = exported.text.into();
     let imported = solidcraft_kernel::step_import_shared(&step)?;
     // From another design it is named as what it is there, an imported body, numbered as

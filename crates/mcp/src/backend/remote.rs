@@ -485,11 +485,11 @@ impl Backend for Remote {
     }
     fn describe(&self) -> String {
         if self.conn.is_connected() {
-            format!("connected to the SolidCraft app at {} (the user watches the viewport)", self.conn.addr())
+            format!("connected to the PencilCAD app at {} (the user watches the viewport)", self.conn.addr())
         } else {
             // Still "connected to the SolidCraft app": the skills tell bridged from headless by it.
             format!(
-                "connected to the SolidCraft app at {} once it runs (the user watches the viewport). It was not running \
+                "connected to the PencilCAD app at {} once it runs (the user watches the viewport). It was not running \
                  when this server started; until it is (`solidcraft --control {}`), tool calls say so",
                 self.conn.addr(),
                 self.conn.port()
@@ -529,7 +529,7 @@ fn parse_subscription_event(msg: &Value) -> Option<ChangeEvent> {
 /// holding the current seats when the app reports them (#32652).
 fn format_too_many_connections(addr: &str, reply: &Value) -> String {
     let base = format!(
-        "the SolidCraft app at {addr} {}: it is serving as many connections as it takes (each \
+        "the PencilCAD app at {addr} {}: it is serving as many connections as it takes (each \
          MCP server, CLI run or script connected to it holds one)",
         super::REFUSED_UNRUN
     );
@@ -674,8 +674,8 @@ impl Auto {
         if self.had_work || self.headless.as_ref().is_some_and(Self::headless_has_work) {
             "This session stays headless to keep the work started here. The user cannot see it in the app"
         } else {
-            "The user cannot see this headless session in the app. No SolidCraft control channel was found. \
-             To connect, ask the user to open SolidCraft if needed and enable Preferences > Assistant > Agents through MCP > Let AI agents connect. \
+            "The user cannot see this headless session in the app. No PencilCAD control channel was found. \
+             To connect, ask the user to open PencilCAD if needed and enable Preferences > Assistant > Agents through MCP > Let AI agents connect. \
              The next call can connect while no work has started here"
         }
     }
@@ -720,7 +720,7 @@ impl Auto {
             return;
         }
         if let Some(port) = (self.discover)() {
-            solidcraft_engine::note!("solidcraft mcp: the SolidCraft app is running now; bridged to 127.0.0.1:{port}");
+            solidcraft_engine::note!("solidcraft mcp: the PencilCAD app is running now; bridged to 127.0.0.1:{port}");
             if self.render_gpu {
                 solidcraft_engine::note!("solidcraft mcp: --render-gpu is ignored while bridged to the running app");
             }
@@ -744,7 +744,7 @@ impl Auto {
         let Some(old) = self.remote.as_ref().map(Remote::port) else { return false };
         match (self.discover)() {
             Some(port) if port != old => {
-                solidcraft_engine::note!("solidcraft mcp: the SolidCraft app moved from port {old} to {port}; bridged there");
+                solidcraft_engine::note!("solidcraft mcp: the PencilCAD app moved from port {old} to {port}; bridged there");
                 self.bridge(port);
                 true
             }

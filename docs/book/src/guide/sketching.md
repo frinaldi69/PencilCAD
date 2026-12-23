@@ -106,7 +106,7 @@ constraint status and **Finish Sketch** button remain visible.
 Hover over a circle or arc centre, or the midpoint of a straight sketch edge, then move
 horizontally or vertically to see a dotted alignment guide. The guide connects that reference
 to the cursor's projection on the sketch axis, within the viewport; it disappears when you
-move away from the axis. SolidCraft keeps the two most recent of these references and can
+move away from the axis. PencilCAD keeps the two most recent of these references and can
 draw both guides. One guide on its own does not move the cursor. While a drawing tool (Line,
 Rectangle, Circle, Arc, Polygon, Slot, Point…) waits for a point, any sketch point is a
 reference too: the end of a line or arc, a rectangle's corner, or a free point. Preferences ›
@@ -196,7 +196,7 @@ left out, and the reply counts them. Insert as group and Simplify do not
 apply. In scripts, pass `three_d: true` to `sketch.insert_dxf`. Three more keys apply then:
 `layers` reads only the named layers, `by_layer: false` puts everything in one sketch, and
 `flatten: 2` snaps each closed loop that lies within 2 mm of a plane (measured after the drawing is
-placed) onto that plane. Measured corners are never exactly flat, so without `flatten` SolidCraft
+placed) onto that plane. Measured corners are never exactly flat, so without `flatten` PencilCAD
 finds none of them as planar 3D loops; with it, it finds the loops that are flat enough.
 
 The Sketch Palette's **Sketch Grid** option, under **More**, hides the open sketch's grid. New
@@ -266,11 +266,11 @@ becomes a dimension of that side, and the other sides stay equal to it.
 `sketch.edit_text` take a `font`, the family or full name of an installed font ("DejaVu Sans") or the path
 of a `.ttf` / `.otf` file, and the **Edit Text** dialog has a **Font** field for it. An unknown font is an
 error, and the font is kept with the text in the design, so the text stays editable in it. `SOLIDCRAFT_FONT_DIRS`
-adds folders to the ones searched for installed fonts. On Linux, SolidCraft also finds fonts
-registered with Fontconfig when its `fc-list` tool is available. On Windows, SolidCraft reads installed
+adds folders to the ones searched for installed fonts. On Linux, PencilCAD also finds fonts
+registered with Fontconfig when its `fc-list` tool is available. On Windows, PencilCAD reads installed
 font files from the current user's and machine's `Software\Microsoft\Windows NT\CurrentVersion\Fonts`
 registry keys, including absolute file paths outside the standard Windows and per-user Fonts
-folders. Restart SolidCraft after installing fonts to refresh the cached list. A text's `height`, its
+folders. Restart PencilCAD after installing fonts to refresh the cached list. A text's `height`, its
 `angle`, each coordinate of its `at`, its `letter_spacing` and its `line_spacing` (a factor) can be
 expressions of the design's parameters, given as strings (`"height": "plate_height / 10"`,
 `"at": ["plate_width / 2", 5]`, `"line_spacing": "leading"`), in the commands and in the **Edit Text**
@@ -667,7 +667,7 @@ Scripts use the same command, with a midpoint reference in the `points` array:
 
 `mode` can be `horizontal` or `vertical`; omitting it chooses from the current positions.
 
-The solver is SolidCraft's own (damped Gauss–Newton with degree-of-freedom analysis). Constraints:
+The solver is PencilCAD's own (damped Gauss–Newton with degree-of-freedom analysis). Constraints:
 coincident, horizontal/vertical, parallel, perpendicular, tangent, equal, concentric, collinear,
 midpoint, symmetry, fix, curvature (G2) and polygon. **Sketch Dimension** (D) adds linear,
 aligned, horizontal, vertical, point-to-line, line-to-circle, point-to-circle, circle-to-circle,
@@ -886,7 +886,7 @@ driver. Older offsets retain their saved fixed distances.
 ## 3D Brush
 
 Use **3D Brush** in the Model or Sketch toolbar, or press **W**, to sketch ideas and annotations
-in 3D. When no sketch is open, SolidCraft creates the next available sketch named `Brush1`,
+in 3D. When no sketch is open, PencilCAD creates the next available sketch named `Brush1`,
 `Brush2`, and so on. To continue a sketch, right-click its Browser row or one of its strokes
 and choose **3D Brush**. The view stays where it is.
 
@@ -921,6 +921,6 @@ change gives every selected stroke the same diameter. Use **Scale** to resize th
 uniformly about its center, including the stroke diameters. Use Copy and Paste on one or more
 selected strokes to place a copy near the cursor, with the same widths, colors, and spacing.
 Use **Paste in Place** to keep their original position. Paste into an open sketch or let
-SolidCraft create a new 3D Brush sketch.
+PencilCAD create a new 3D Brush sketch.
 
 Strokes and their styling are saved with the design. Undo and Redo work for stroke changes.

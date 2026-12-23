@@ -1,8 +1,8 @@
-# Contributing to SolidCraft
+# Contributing to PencilCAD
 
 Agents: start from the router in [AGENTS.md](AGENTS.md), which points to a short skill in [`.agents/skills/`](.agents/skills/README.md) for each kind of work. This page stays the full human guide.
 
-SolidCraft is an open-source parametric 3D CAD app written in pure Rust.
+PencilCAD is an open-source parametric 3D CAD app written in pure Rust.
 You sketch on a plane, constrain the sketch, turn profiles into solids, and
 change a parameter to watch the timeline rebuild. It runs as a desktop app (Windows, macOS, Linux), in
 the browser (wasm + WebGPU/WebGL2), headless from a CLI, and as an MCP server that AI agents can
@@ -15,26 +15,27 @@ needed most.
 Before choosing a task, check the [command inventory](docs/features.md) and
 [roadmap](docs/roadmap-detail.md) for implemented capabilities and current priorities.
 
-Questions, ideas or want to say what you're working on? Join the [Discord](https://discord.gg/FtU4NQNVDH).
+PencilCAD is a modified version of SolidCraft. This guide is inherited from it: the rules for the code
+apply here, and issue numbers and labels mean its tracker.
 
 ## Kernel work goes in solidcore/
 
 Kernel work is welcome: booleans, fillets, chamfers, shell, offsets, sweeps and lofts, curves and
 surfaces, STEP/IGES import and export, tessellation. It goes in `solidcore/`, the vendored solidcore
 kernel, following [`solidcore/docs/layers.md`](solidcore/docs/layers.md) and
-`.agents/skills/solidcraft-layers/SKILL.md`. SolidCraft's own `crates/kernel`, `crates/smlib` and
+`.agents/skills/solidcraft-layers/SKILL.md`. PencilCAD's own `crates/kernel`, `crates/smlib` and
 `crates/geom` only shrink toward the seam (ops, tess, record); please don't grow them.
 
 solidcore is a general kernel, usable by any CAD application the way OCCT is. Only kernel operations
-go in it. The test: **would any CAD app need this operation, or is it one SolidCraft feature?**
+go in it. The test: **would any CAD app need this operation, or is it one PencilCAD feature?**
 
 - **Kernel operations go in solidcore:** B-rep, curves and surfaces, evaluation and measurement,
   intersections, booleans, blends, shells and offsets, sweeps and lofts, sewing and healing,
   tessellation, import and export. B-spline and NURBS curves and surfaces are kernel too, including
   the fitting and evaluation of sketch splines: they stay in solidcore.
-- **Feature and product math goes in SolidCraft crates:** a cam profile, dogbone reliefs, weld
+- **Feature and product math goes in PencilCAD crates:** a cam profile, dogbone reliefs, weld
   symbol marks, shaft spline teeth, a sheet-metal flat pattern, gear and thread tables, and the like.
-  It lives in a SolidCraft crate named for the feature, `crates/feature-<name>` (sheet metal in
+  It lives in a PencilCAD crate named for the feature, `crates/feature-<name>` (sheet metal in
   `crates/feature-sheet-metal`, for example). A feature crate takes its plain values from
   `cad-values`, its maths from the shared `crates/math` (it keeps no maths module of its own), and
   reaches the kernel only through `kernel-api`, which `solidcore-ops` implements. It depends on no
@@ -43,7 +44,7 @@ go in it. The test: **would any CAD app need this operation, or is it one SolidC
 
 The split:
 
-- **SolidCraft** is the application: commands, the timeline, sketches, the UI, file handling, and the
+- **PencilCAD** is the application: commands, the timeline, sketches, the UI, file handling, and the
   feature crates that hold each feature's math. A new feature builds on the operations the kernel
   offers through `kernel-api`.
 - **solidcore** holds the kernel: evaluators, intersections, booleans, blends, shells, sweeps,
@@ -85,7 +86,7 @@ Drawings work targets the `drawings` branch, not `main`.
 solidcore's open PRs were re-opened here on `moved/solidcore-N` branches in tangency-labs, so
 contributors without write access can't push to them. To update one:
 
-1. `git fetch https://github.com/tangency-labs/solidcraft moved/solidcore-N:moved/solidcore-N`, then
+1. `git fetch https://github.com/frinaldi69/PencilCAD moved/solidcore-N:moved/solidcore-N`, then
    `git switch moved/solidcore-N`.
 2. Commit your changes on it and push it to your fork: `git push <your-fork> moved/solidcore-N`.
 3. Open a PR against `main` that says "Replaces #M" (M is the moved PR's number). The moved one
@@ -101,13 +102,13 @@ you also need [`trunk`](https://github.com/trunk-rs/trunk)
 ([documentation](https://trunk-rs.github.io/trunk/)).
 
 ```sh
-git clone https://github.com/tangency-labs/solidcraft && cd solidcraft
+git clone https://github.com/frinaldi69/PencilCAD && cd solidcraft
 cargo run --release -p solidcraft -- --sample      # desktop app with a sample part
 cargo xtask test                                   # unit, engine and UI-scenario tests
 cargo xtask ci                                     # before pushing: runs what your change needs
 ```
 
-SolidCraft is the product, repository, Cargo package and executable name.
+PencilCAD is the product, repository, Cargo package and executable name.
 Build the desktop app with `cargo build --release -p solidcraft`, or the CLI with
 `cargo build --release -p solidcraft-cli`. Run the CLI with
 `cargo run --release -p solidcraft-cli -- commands` (or `target/release/solidcraft-cli commands`
@@ -160,8 +161,7 @@ The [architecture page](docs/architecture.md) has the layer table. The short ver
 - `crates/kernel`: the B-rep kernel boundary: solids, extrude/revolve, booleans, fillets,
   meshes, measures and STEP, behind our own API (implemented with `solidcore`). `crates/smlib` is
   the safe wrapper around `solidcore`, and `solidcore` is vendored in this repository at
-  `solidcore/`; `.github/workflows/solidcore-mirror.yml` mirrors changes to it back to
-  [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore).
+  `solidcore/`, from [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore).
 - `crates/doc`: the document. It holds parameters and expressions, the feature timeline and its
   incremental rebuild, components and occurrences, joints, appearances, and persistent naming.
 - `crates/io`: design files and mesh formats (3MF, STL, OBJ).
@@ -174,23 +174,23 @@ The [architecture page](docs/architecture.md) has the layer table. The short ver
 
 `cargo xtask layers` fails the build if a lower layer depends on a higher one.
 
-Whether a change belongs in SolidCraft or in SolidCore is decided by
+Whether a change belongs in PencilCAD or in SolidCore is decided by
 [`solidcore/docs/layers.md`](solidcore/docs/layers.md). Its tests: the **kernel** (`solidcore`)
 computes geometry any client could use; **ops** (`solidcore-ops`) is a recipe of kernel calls for a
-workflow any CAD app has, with no geometric quantity of its own; a **feature crate** (SolidCraft)
+workflow any CAD app has, with no geometric quantity of its own; a **feature crate** (PencilCAD)
 holds one feature's math on plain values, uses `crates/math`, and calls the kernel through
-`kernel-api` only; the **app** (SolidCraft's
+`kernel-api` only; the **app** (PencilCAD's
 document, engine and UI) holds state and maps input to commands, with no geometry math.
 
 ## Rules that aren't negotiable
 
-1. **Independent.** SolidCraft is independent. Behaviour is designed from public
+1. **Independent.** PencilCAD is independent. Behaviour is designed from public
    documentation, general CAD conventions and user feedback. Reference tests use analytic values
    and open-source tools. We don't drive, script, automate or extract data from commercial CAD
    products, and we never copy another product's code, icons, artwork, help text, tooltips,
    templates or materials. Command ids are our own (`solid.fillet`).
 2. **No GPL/LGPL/AGPL code, not even reading it.** That rules out OpenCASCADE, FreeCAD
-   (including planegcs), SolveSpace, CadQuery/OCP, LibreCAD and QCAD. SolidCraft is
+   (including planegcs), SolveSpace, CadQuery/OCP, LibreCAD and QCAD. PencilCAD is
    MIT OR Apache-2.0, and its solver and blends are written from the maths. (Running an
    open-source application to get reference values for a test is fine; reading its source is
    not.) Permissive
@@ -224,12 +224,12 @@ document, engine and UI) holds state and maps input to commands, with no geometr
    `navigation::handle`; never read drags, the wheel or pinch to move the camera yourself. The
    `hand_rolled_camera_input_is_rejected` test fails if a page does.
 7. **Build UI from the kit.** See the component gallery at
-   [docs.solidcraft.io/kit/](https://docs.solidcraft.io/kit/) before adding UI: every `ui_kit`
+   the component gallery (`apps/ui-kit-gallery`, `trunk serve`) before adding UI: every `ui_kit`
    component live, with how to call it and its do's and don'ts (`cargo run -p ui-kit-gallery`
    opens it on the desktop).
 
 Labels, parameter docs, messages and docs use the terms in the
-[glossary](https://docs.solidcraft.io/reference/glossary.html): one term for each idea. A change that adds a new
+[glossary](https://github.com/frinaldi69/PencilCAD/blob/main/docs/book/src/reference/glossary.md): one term for each idea. A change that adds a new
 idea adds its term there.
 
 [AGENTS.md](AGENTS.md) has the long form of these rules. It's written for AI agents, but it's
@@ -255,7 +255,7 @@ in closed form or exact. Draft it as a rig case here, export it with
 that folder's README describes. The mirror workflow pushes the change to
 [tangency-labs/solidcore](https://github.com/tangency-labs/solidcore). `tests/kernel-cases/` takes
 no new cases: its `CASES` list only shrinks (`cargo xtask lists`). App-level cases (what a command
-does, the UI, product rules) stay in SolidCraft, as tests in their area's existing test file or UI
+does, the UI, product rules) stay in PencilCAD, as tests in their area's existing test file or UI
 scenarios.
 
 The naming corpus checks persistent names: every name a corpus design stores still finds a face or
@@ -353,7 +353,7 @@ A pull request that makes an action pass should record it with `cargo xtask acti
 one that makes a passing action fail fails the sample every CI run checks.
 
 **The reference tests** live in [`tests/oracle/`](tests/oracle/), each a `recipe.json`
-in our own format with an `expected.json` beside it. SolidCraft rebuilds the recipe and compares
+in our own format with an `expected.json` beside it. PencilCAD rebuilds the recipe and compares
 body count, volume, area, centre of mass and bounding box (and, where there is a `reference.stl`,
 the surface itself). Expected values are either worked out in closed form
 (`tools/oracle-analytic/`) or computed by building the same recipe in FreeCAD, run as a separate
@@ -362,7 +362,7 @@ program (`tools/freecad-oracle/`); each file says which. The generated
 CI job runs `cargo xtask oracle` during full validation, and on pull requests that reach
 `solidcraft-cli`. A case that
 fails because of a known bug names its issue in `expected.json` (`"known_failure": "#123"`);
-never change an expected value to match SolidCraft's output.
+never change an expected value to match PencilCAD's output.
 
 ### Quarantining a flaky test
 
@@ -459,11 +459,11 @@ and a fresh CI run:
 
 ## Sending a change
 
-1. Work is tracked in [GitHub issues](https://github.com/tangency-labs/solidcraft/issues), labelled
+1. Work is tracked in [GitHub issues](https://github.com/frinaldi69/PencilCAD/issues), labelled
    by area (`area:kernel`, `area:sketch`, `area:doc`, `area:ui`, `area:infra`). For anything
    bigger than a bug fix that has no issue yet, open one first. **Claim the issue with a draft
    PR** before you start, so two people don't build the same thing:
-   - Check nobody has it: `gh pr list -R tangency-labs/solidcraft --state open --search "#N"`.
+   - Check nobody has it: `gh pr list -R frinaldi69/PencilCAD --state open --search "#N"`.
    - Branch from the latest `main`, commit `git commit --allow-empty -m "claim: #N"`, push, and
      open a **draft** PR titled `<summary> (#N)`, e.g. `Fillet: variable radius along a chain (#123)`.
    - **The lowest-numbered open PR for an issue wins.** If yours lost, close it (or offer to help
@@ -527,7 +527,7 @@ to the project would understand: what it does and who it's for. Don't assume any
 of your tool, project or feature. If there's anything to look at, show it in the description: a
 picture or video has to be visible there without opening the changed files. "The GIF is the change"
 doesn't count. A PR that doesn't do this waits until it does. For a PR that adds to
-`docs/showcase.md` or `docs/screenshots/`, the Picture check fails until the description shows one.
+`docs/screenshots/`, the Picture check fails until the description shows one.
 
 Help reviewers see what the words mean. For observable CAD, UI or model behavior, please
 include actual descriptive screenshots or a short recording in the issue or PR. This evidence
@@ -571,7 +571,7 @@ Re-run only a job that runner trouble cancelled, with "Re-run failed jobs". Whil
 active, follow an open PR through its status changes; at handoff, clearly identify anything
 still awaiting merge.
 
-Much of SolidCraft so far was written by AI coding agents (Claude) working in parallel, each
+Much of PencilCAD so far was written by AI coding agents (Claude) working in parallel, each
 owning one area, with a human setting direction and reporting bugs. Their working notes are in
 [AGENTS.md](AGENTS.md). Human contributors are just as welcome. Use whatever tools you like, as
 long as the change meets the rules above.
@@ -603,14 +603,12 @@ correct them freely and it won't put them back.
   steps, removes the label; an issue that stays in `needs-info` for 14 days is closed, and can be
   reopened any time. Feature requests, app reports with their details, and maintainers' issues
   are never asked.
-- `needs-triage` is the queue: [open issues with it](https://github.com/tangency-labs/solidcraft/issues?q=is%3Aopen+label%3Aneeds-triage).
+- `needs-triage` is the queue: [open issues with it](https://github.com/frinaldi69/PencilCAD/issues?q=is%3Aopen+label%3Aneeds-triage).
 
 ## Where help is wanted most
 
-**Kernel speed (slow fillets, booleans, STEP):** report slow cases with a file under the `kernel-perf` label, and put kernel effort into the vendored kernel, [solidcore](https://github.com/tangency-labs/solidcore) ([progress](https://tangency-labs.github.io/solidcore/)). See [#1597](https://github.com/tangency-labs/solidcraft/issues/1597).
+**Kernel speed (slow fillets, booleans, STEP):** report slow cases with a file under the `kernel-perf` label, and put kernel effort into the vendored kernel, [solidcore](https://github.com/tangency-labs/solidcore) ([progress](https://tangency-labs.github.io/solidcore/)). See #1597.
 
-See the [`help wanted`](https://github.com/tangency-labs/solidcraft/labels/help%20wanted) and
-[`good first issue`](https://github.com/tangency-labs/solidcraft/labels/good%20first%20issue) labels.
 In order of how much they'd help users:
 
 1. **Fillet and blend robustness.** Fillets are the vendored kernel's code (`solidcore`).
@@ -651,6 +649,6 @@ about 250 KB and a clip under about 1 MB.
 ## Licence
 
 By contributing you agree that your contribution is licensed as MIT OR Apache-2.0, like the rest
-of SolidCraft. A contribution to the branding or the interface icon artwork (`assets/branding`,
+of PencilCAD. A contribution to the branding or the interface icon artwork (`assets/branding`,
 `assets/icons/app`, the SVG masters in `crates/look/icons/design/svg`) is licensed under
-[LICENSE-BRAND](LICENSE-BRAND), which lets the maintainers also license it as MIT OR Apache-2.0. SolidCraft isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).
+[LICENSE-BRAND](LICENSE-BRAND), which lets the maintainers also license it as MIT OR Apache-2.0. PencilCAD isn't affiliated with any CAD vendor; product names are trademarks of their owners (see NOTICE).

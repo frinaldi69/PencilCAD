@@ -236,7 +236,7 @@
     "ui.plugin_no_result": "Pluginaren exekuzioa emaitzarik gabe amaitu da.",
     "ui.plugin_panel_badge": "Plugina",
     "ui.plugin_panel_empty": "Oraindik ez dago errenkadarik.",
-    "ui.plugin_panel_newer": "Panel honek SolidCraft berriagoa behar du.",
+    "ui.plugin_panel_newer": "Panel honek PencilCAD berriagoa behar du.",
     "ui.plugin_panel_selection": "Hautapena",
     "ui.plugin_run_consent": "«{path}» bideko «{entry}» kanpoko plugin-sarrera exekutatu, deklaratutako komando-baimenekin?",
     "ui.plugin_standalone": "Bidali plugin.run engine.execute eskaera bereizi gisa.",
@@ -249,6 +249,6 @@
     "ui.plugin_workspace.tabs": "Pluginaren tresnak",
     "ui.plugin_workspace.unavailable": "Lan-eremu hau ez dago erabilgarri uneko diseinu edo eragiketarako.",
     "ui.plugin_workspace.unknown": "Pluginaren lan-eremu hau ez dago erabilgarri.",
-    "ui.plugin_workspace.updated": "Plugin hau aldatu egin da. Berrabiarazi SolidCraft bere lan-eremuan sartu aurretik."
+    "ui.plugin_workspace.updated": "Plugin hau aldatu egin da. Berrabiarazi PencilCAD bere lan-eremuan sartu aurretik."
   }
 }

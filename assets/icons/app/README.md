@@ -1,11 +1,7 @@
-# SolidCraft app icon
+# PencilCAD app icon
 
-The SolidCraft app icon: its sources (`shared/source`, `macos/source`) and the platform exports
-built from them (`linux`, `macos/exports`, `windows`).
+The app icon's source (`shared/source`) and the platform exports built from it (`ios`, `linux`,
+`macos/exports`, `windows`). How to change it: [the mark](../../branding/README.md).
 
-## Licence
-
-The app icon is part of SolidCraft's branding, under the SolidCraft Brand Licence
-([LICENSE-BRAND](../../../LICENSE-BRAND)), not MIT OR Apache-2.0. Use it as part of SolidCraft;
-using it for anything else, including a fork published under another name, needs the maintainers'
-written permission first. ATTRIBUTION.md lists every file with its licence.
+It is original PencilCAD artwork, under MIT OR Apache-2.0. ATTRIBUTION.md lists every file with
+its licence.

@@ -1,4 +1,4 @@
-# SolidCraft Conjure Mode — Quick Command Reference
+# PencilCAD Conjure Mode — Quick Command Reference
 
 Units are millimetres and degrees (`Z` is up). Lengths accept expressions (`"L/2 - 5"`, `"1 in"`). Edge/face picks (`[x, y, z]`) must be plain numbers.
 
@@ -18,7 +18,7 @@ Use `offset` on `sketch.create` to place a sketch parallel to an origin plane (`
 | Tool | Purpose |
 |---|---|
 | `conjure_mode {}` | Switch the active MCP session into Conjure mode in memory (or pass `{"enable":false}` to exit) |
-| `find_commands {"query":"..."}` | Search SolidCraft commands and see exact parameter signatures |
+| `find_commands {"query":"..."}` | Search PencilCAD commands and see exact parameter signatures |
 | `call_command {"id":"...","params":{...}}` | Run one command with schema validation, auto `delta`, auto-rollback, and auto iso screenshot |
 | `batch {"commands":[...]}` | Run a cohesive step sequence (e.g. sketch + extrude) atomically with auto `delta` and screenshot |
 | `capture_views {"views":["top","front","right","iso"]}` | Multi-view orthographic + iso PNG capture in one call |
@@ -26,7 +26,7 @@ Use `offset` on `sketch.create` to place a sketch parallel to an origin plane (`
 | `compare_picture {"reference":"...","view":"front"}` | Red/blue silhouette overlay against a reference image + mm edge deviations at 9 stations |
 | `measure {}` | Exact body count, volume, area, COM, bbox, face/edge counts, `closed` |
 | `body_topology {"body":"Body1","faces":"cylinders"}` | Merged cylinders (`radius`, `origin`, `axis`, `extent`, `names`) or filtered faces (`face_normal`) / edges (`edges: {min_length, max_length}`) |
-| `checkpoint {"name":"..."}` / `restore_checkpoint {"name":"..."}` | Named instant bookmarks backed by SolidCraft engine checkpoints |
+| `checkpoint {"name":"..."}` / `restore_checkpoint {"name":"..."}` | Named instant bookmarks backed by PencilCAD engine checkpoints |
 | `undo {}` / `redo {}` | Step backward or forward with auto screenshot + `delta` |
 | `open {"path":"..."}` | Open a `.sc` or `.step` file directly |
 | `finalize_part {"path":"output.step","canonical_pose":true}` | Validate single closed solid + timeline, optionally pose canonically, export STEP, and verify round-trip in a fresh session |

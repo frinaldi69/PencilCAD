@@ -21,7 +21,7 @@
     "diagnostic.save_cache_reason.not_up_to_date": "eredua ez zegoen diseinuarekin eguneratuta",
     "diagnostic.save_cache_reason.sketch_being_edited": "bozeto bat editatzen ari da",
     "diagnostic.save_limit_on_disk": "Gordeta, baina diseinuak {size} MB ditu eta \"Irekitzeko fitxategirik handiena\" mugak ezarritako {limit} MB gainditzen ditu:{guidance}",
-    "diagnostic.save_limit_raise_desktop": "Igo muga Hobespenak > Orokorra > Irekitzeko fitxategirik handiena atalean, edo hasi SolidCraft --max-file-size aukerarekin (adibidez --max-file-size 2GB).",
+    "diagnostic.save_limit_raise_desktop": "Igo muga Hobespenak > Orokorra > Irekitzeko fitxategirik handiena atalean, edo hasi PencilCAD --max-file-size aukerarekin (adibidez --max-file-size 2GB).",
     "diagnostic.save_limit_unpacked": "Diseinua gorde da. Berriz irekitzeko, deskonprimitutako edukiarentzat fitxategi-tamainaren muga handiagoa behar da.{guidance}",
     "diagnostic.save_limit_web_desktop": "Web aplikazioak ezin ditu fitxategi handiagoak ireki; mahaigaineko aplikazioak muga igo dezake.",
     "diagnostic.save_limit_web_tab": "web aplikazioak ezin ditu fitxategi handiagoak ireki: nabigatzaileko fitxa batek ezin ditu gorde"

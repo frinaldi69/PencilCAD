@@ -1837,7 +1837,7 @@ fn a_wrapping_footer_keeps_the_native_actions_at_wide_and_narrow_widths() {
             raw_frame(&ctx, egui::RawInput { screen_rect: Some(screen), events, focused: true, ..Default::default() }, |ui| {
                 action = Window::new(egui::Id::unique("wrap_actions"), "update", "Update available")
                     .cards(3.0)
-                    .actions("Install and close SolidCraft", "Remind me later", Some("Skip this version"))
+                    .actions("Install and close PencilCAD", "Remind me later", Some("Skip this version"))
                     .wrap_actions()
                     .show(ui.ctx(), true, |ui| {
                         for _ in 0..30 {

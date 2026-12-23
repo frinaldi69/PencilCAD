@@ -1,4 +1,4 @@
-# SolidCraft command reference for agents
+# PencilCAD command reference for agents
 
 Over MCP, build a part as one `run_script` program (TypeScript; each command below is a function taking the same parameters, `solid.box({...})`): see `code-mode.md` next to this file. The command shapes here are the same in a script, a `batch` and `call_command`.
 
