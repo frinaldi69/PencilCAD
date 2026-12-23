@@ -3631,15 +3631,16 @@ fn drag_arrow_to(
     };
     let on_dot = |p: Pos2| base_dot && base_dot_area(bs).contains(p);
     let on_handle = hover.is_some_and(|p| crate::place_gizmo::drawn_at(p) || on_other(p) || on_dot(p));
-    let on_stem = hover.filter(|p| !on_handle && !at_tip.contains(*p) && to_segment(*p, start(tail, ts), ts) <= ARROW_STEM_REACH);
+    let stem_reach = ARROW_STEM_REACH * crate::tablet_input::reach();
+    let on_stem = hover.filter(|p| !on_handle && !at_tip.contains(*p) && to_segment(*p, start(tail, ts), ts) <= stem_reach);
     let area = if on_handle {
         egui::Rect::NOTHING
     } else {
         on_stem.map_or(at_tip, |p| egui::Rect::from_center_size(p, vec2(2.0 * ARROW_STEM_REACH, 2.0 * ARROW_STEM_REACH)))
     };
-    let press_on_stem = ui.input(|i| i.pointer.press_origin()).is_some_and(|p| {
-        !crate::place_gizmo::drawn_at(p) && !on_dot(p) && !at_tip.contains(p) && to_segment(p, start(tail, ts), ts) <= ARROW_STEM_REACH
-    });
+    let press_on_stem = ui
+        .input(|i| i.pointer.press_origin())
+        .is_some_and(|p| !crate::place_gizmo::drawn_at(p) && !on_dot(p) && !at_tip.contains(p) && to_segment(p, start(tail, ts), ts) <= stem_reach);
     // Taken presses are the primary button's; what egui reads back for them is filtered again.
     let r = crate::motion::primary_only(take_press(ui, crate::motion::handle(ui, area, id, egui::Sense::DRAG), on_stem.is_some() && press_on_stem));
     let double = r.contains_pointer() && ui.input(|i| i.pointer.button_double_clicked(egui::PointerButton::Primary));

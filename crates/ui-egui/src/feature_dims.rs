@@ -383,7 +383,7 @@ fn hit(pos: Pos2) -> Option<(Shown, bool)> {
         // Each arrowhead is grabbed at its middle or its tip, whichever the pointer is nearer.
         let arrows: Vec<&Shown> = d.iter().filter(|s| s.tip.is_some()).collect();
         let grips = arrows.iter().filter_map(|s| s.tip).flat_map(|(tip, toward)| [scr(grip(tip, toward).to_vec2()), scr(tip.to_vec2())]);
-        let arrow = cad_geom::dimension::nearest_within(grips, scr(pos.to_vec2()), f64::from(GRAB_PX))
+        let arrow = cad_geom::dimension::nearest_within(grips, scr(pos.to_vec2()), f64::from(GRAB_PX * crate::tablet_input::reach()))
             .and_then(|i| arrows.get(i / 2))
             .map(|s| ((*s).clone(), true));
         arrow.or_else(|| d.iter().rev().find(|s| s.text.expand(2.0).contains(pos)).map(|s| (s.clone(), false)))

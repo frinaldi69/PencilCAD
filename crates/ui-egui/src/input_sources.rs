@@ -15,6 +15,7 @@
 
 use egui::{Event, PointerButton, Pos2, Vec2};
 
+use crate::pen_buttons::PenButton;
 use crate::pencil::PlatformTaps;
 
 /// The most events one frame keeps. Moves past it are dropped (and counted); downs, ups and
@@ -30,6 +31,8 @@ pub const MAX_PREDICTED: usize = 16;
 pub const MAX_CONTACTS: usize = 32;
 /// The most touches the platform names with a source in one frame.
 pub const MAX_TOUCH_SOURCES: usize = 32;
+/// The most gestures made with the pen itself that one frame keeps.
+pub const MAX_PEN_GESTURES: usize = 4;
 /// How far a bare pen tip may slide between press and lift and still click, in points: what
 /// Chromium's gesture detector allows a stylus. A tip slides a little as it lands on glass, often
 /// more than egui's 6-point mouse click distance.
@@ -199,6 +202,9 @@ pub struct PointerFrame {
     /// touch events for an Apple Pencil (`touchType: "stylus"`) as well as its pen pointer events,
     /// and eframe hands those on as egui touches.
     pub touch_sources: Vec<(egui::TouchId, Source)>,
+    /// What was done with the pen itself, in order: [`PenButton::DoubleTap`], [`PenButton::Squeeze`].
+    /// They come with no position.
+    pub pen_gestures: Vec<PenButton>,
     /// Every contact was lost (the window lost the focus, the page was hidden): none of them will
     /// be heard lifted.
     pub lost: bool,
@@ -234,9 +240,16 @@ impl PointerFrame {
         }
     }
 
+    /// Add a gesture made with the pen itself.
+    pub fn note_pen_gesture(&mut self, gesture: PenButton) {
+        if gesture.is_gesture() && self.pen_gestures.len() < MAX_PEN_GESTURES {
+            self.pen_gestures.push(gesture);
+        }
+    }
+
     /// Nothing happened.
     pub fn is_empty(&self) -> bool {
-        self.events.is_empty() && self.touch_sources.is_empty() && !self.lost
+        self.events.is_empty() && self.touch_sources.is_empty() && self.pen_gestures.is_empty() && !self.lost
     }
 }
 
@@ -312,6 +325,10 @@ pub struct PenCaps {
     pub side: bool,
     /// The pen moved above the screen without touching it.
     pub hover: bool,
+    /// The pen was tapped twice on its side.
+    pub double_tap: bool,
+    /// The pen was squeezed.
+    pub squeeze: bool,
 }
 
 impl PenCaps {
@@ -329,6 +346,13 @@ impl PenCaps {
         self.hover |= matches!(e.phase, Phase::Down | Phase::Move)
             && e.buttons & 1 == 0
             && (e.sample.pressure == Some(0.0) || (e.phase == Phase::Move && e.buttons == 0));
+    }
+
+    /// Take in a gesture made with the pen itself.
+    fn note_gesture(&mut self, gesture: PenButton) {
+        self.pen = true;
+        self.double_tap |= gesture == PenButton::DoubleTap;
+        self.squeeze |= gesture == PenButton::Squeeze;
     }
 }
 
@@ -485,6 +509,10 @@ impl Pointers {
             stylus: stylus_touches(&self.contacts, self.pen_contact.map(|(id, _)| id), &mut self.eraser_contact, &frame, events),
             ..Default::default()
         };
+        for gesture in &frame.pen_gestures {
+            self.pen_caps.note_gesture(*gesture);
+            self.observed_pen_caps.note_gesture(*gesture);
+        }
         let mut pen_lift = None;
         let mut pen_seen = false;
         for e in &frame.events {
@@ -1238,7 +1266,24 @@ mod tests {
         let mut eraser = pen(3, Phase::Down, P, 32, true);
         eraser.source = Source::Eraser;
         p.begin_frame(frame(vec![eraser, pen(3, Phase::Move, P, 4, true)]), &[]);
-        assert_eq!(p.pen_caps(), PenCaps { pen: true, eraser: true, barrel: true, side: true, hover: true });
+        assert_eq!(p.pen_caps(), PenCaps { pen: true, eraser: true, barrel: true, side: true, hover: true, ..PenCaps::default() });
+    }
+
+    /// A gesture made with the pen itself says that the pen has it, and a flood of them is cut off.
+    #[test]
+    fn pen_gestures_are_noted_and_capped() {
+        let mut made = PointerFrame::default();
+        made.note_pen_gesture(PenButton::Barrel);
+        assert!(made.is_empty(), "a button is no gesture");
+        for _ in 0..100 {
+            made.note_pen_gesture(PenButton::Squeeze);
+        }
+        assert!(!made.is_empty());
+        assert_eq!(made.pen_gestures, [PenButton::Squeeze; MAX_PEN_GESTURES]);
+        let mut p = Pointers::default();
+        p.begin_frame(made, &[]);
+        assert_eq!(p.pen_caps(), PenCaps { pen: true, squeeze: true, ..PenCaps::default() });
+        assert_eq!(p.observed_pen_caps(), p.pen_caps());
     }
 
     #[test]

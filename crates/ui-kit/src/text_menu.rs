@@ -164,12 +164,16 @@ thread_local! {
 }
 
 /// The system clipboard's text, if it holds any.
-fn clipboard_text() -> Option<String> {
+pub fn clipboard_text() -> Option<String> {
     #[cfg(test)]
     {
         TEST_CLIPBOARD.with(|c| c.borrow().clone())
     }
-    #[cfg(all(not(test), not(target_arch = "wasm32")))]
+    #[cfg(all(not(test), target_os = "ios"))]
+    {
+        egui_winit::clipboard::system_text().filter(|t| !t.is_empty())
+    }
+    #[cfg(all(not(test), not(any(target_arch = "wasm32", target_os = "ios"))))]
     {
         arboard::Clipboard::new().and_then(|mut c| c.get_text()).ok().filter(|t| !t.is_empty())
     }

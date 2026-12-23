@@ -164,6 +164,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("cli", Class::Exempt),
     ("quicklook", Class::Exempt),
     ("web", Class::Exempt),
+    ("ios", Class::Exempt),
     // the UI kit's component gallery (the docs site's /kit/), desktop and browser
     ("ui-kit-gallery", Class::Exempt),
     ("xtask", Class::Exempt),

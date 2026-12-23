@@ -438,6 +438,8 @@ pub(crate) fn field_row(app: &mut SolveApp, ui: &mut egui::Ui, rect: egui::Rect)
     crate::scenario::publish_rect("browser:search", field.rect);
     if std::mem::take(&mut app.tree.search.focus) {
         field.request_focus();
+        // The tap that opened it is a tap on the field.
+        crate::touch_keyboard::allow(ui.ctx(), field.id);
     }
     // Esc in the field ends the search and closes it (egui gives up the focus on Esc).
     let escaped = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape));

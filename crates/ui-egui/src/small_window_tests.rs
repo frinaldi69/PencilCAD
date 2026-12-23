@@ -156,6 +156,34 @@ fn a_narrow_window_hides_the_browser_and_its_button_shows_it_again() {
     assert_eq!(h.app.prefs(), prefs, "the preferences and the panel layout are untouched");
 }
 
+/// On an 11-inch iPad everything has room, and a tap folds each panel away until another tap.
+#[test]
+fn on_a_tablet_a_tap_folds_a_panel_with_room() {
+    let mut h = sample(1194.0, 834.0);
+    assert!(crate::scenario::rect_of("small_window:panels").is_none(), "not beside a mouse");
+    h.app.tablet = Some(Default::default());
+    h.frames(4);
+    let shown = |h: &Harness| (h.app.shell.browser.is_some(), h.app.shell.history.is_some());
+    assert_eq!(shown(&h), (true, true));
+    click(&mut h, "small_window:browser");
+    assert_eq!(shown(&h), (false, true));
+    click(&mut h, "small_window:history");
+    assert_eq!(shown(&h), (false, false));
+    // Turned over and back, what is folded stays so.
+    resize(&mut h, 834.0, 1194.0);
+    assert_eq!(shown(&h), (false, false));
+    resize(&mut h, 1194.0, 834.0);
+    click(&mut h, "small_window:browser");
+    assert_eq!(shown(&h), (true, false));
+    // Too narrow for the Browser, and wide enough again: it was not folded.
+    resize(&mut h, 480.0, 834.0);
+    assert_eq!(shown(&h), (false, false));
+    resize(&mut h, 1194.0, 834.0);
+    assert_eq!(shown(&h), (true, false));
+    click(&mut h, "small_window:history");
+    assert_eq!(shown(&h), (true, true));
+}
+
 #[test]
 fn a_shortcut_works_right_after_a_click_on_a_hidden_panels_button() {
     let mut h = sample(480.0, 720.0);

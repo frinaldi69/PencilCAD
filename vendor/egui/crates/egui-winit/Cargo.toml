@@ -92,12 +92,13 @@ objc2-app-kit = { workspace = true, default-features = false, features = [
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2.workspace = true
-objc2-foundation = { workspace = true, features = ["std", "NSThread"] }
+objc2-foundation = { workspace = true, features = ["std", "NSString", "NSThread"] }
 objc2-ui-kit = { workspace = true, features = [
   "std",
   "objc2-core-foundation",
   "UIApplication",
   "UIGeometry",
+  "UIPasteboard",
   "UIResponder",
   "UIScene",
   "UISceneDefinitions",
@@ -121,5 +122,6 @@ smithay-clipboard = { workspace = true, optional = true }
 # a slightly newer version. Remove this when winit upgrades past this version.
 wayland-cursor = { workspace = true, optional = true }
 
-[target.'cfg(not(target_os = "android"))'.dependencies]
+# SolidCraft: not on iOS either, where arboard has no backend and builds its Linux one.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 arboard = { workspace = true, optional = true, features = ["image-data"] }

@@ -166,10 +166,11 @@ fn screen(app: &SolveApp, proj: &Proj, f: &Frame) -> Option<Screen> {
 fn hit(app: &SolveApp, proj: &Proj, pos: Pos2) -> Option<(Frame, Grab)> {
     let f = frame(app, &target(app)?)?;
     let s = screen(app, proj, &f)?;
-    if s.knob.distance(pos) <= GRAB_PX {
+    let near = GRAB_PX * crate::tablet_input::reach();
+    if s.knob.distance(pos) <= near {
         return Some((f, Grab::Rotate));
     }
-    let corner = (0..4).find(|&i| s.corners.get(i).is_some_and(|c| c.distance(pos) <= GRAB_PX))?;
+    let corner = (0..4).find(|&i| s.corners.get(i).is_some_and(|c| c.distance(pos) <= near))?;
     Some((f, Grab::Corner(corner)))
 }
 

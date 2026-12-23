@@ -121,6 +121,8 @@ pub(crate) fn editor(app: &mut SolveApp, ui: &mut egui::Ui, row: egui::Id, label
         state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), egui::text::CCursor::new(end))));
         state.store(ui.ctx(), id);
         response.request_focus();
+        // On a touch screen it is there to be typed in, so it doesn't wait for a tap of its own.
+        crate::touch_keyboard::allow(ui.ctx(), id);
         ui.ctx().request_repaint();
         rename.focused = true;
     }

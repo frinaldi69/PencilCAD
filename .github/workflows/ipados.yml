@@ -1,0 +1,45 @@
+# The iPad app (apps/solidcraft-ios), for the simulator and for a real iPad. The .ipa is not signed:
+# it is signed with the person's own Apple ID while installing.
+name: iPadOS app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/project-thread-*"]
+    paths-ignore: ["docs/**", "**/*.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipad:
+    name: iPad
+    uses: ./.github/workflows/ipados-build.yml
+    with:
+      sdk: iphoneos
+      arch: arm64
+      target: aarch64-apple-ios
+      profile: ipados
+      mac: macos-26-intel
+  # The simulator only shows that the app starts, so it gets the quick profile the tests use. Both
+  # kinds of Mac, because GitHub often has none free of one kind and drops the job after 15 minutes
+  # (https://github.com/orgs/community/discussions/211885).
+  simulator:
+    name: Simulator
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, target: aarch64-apple-ios-sim, mac: macos-15 }
+          - { arch: x86_64, target: x86_64-apple-ios, mac: macos-26-intel }
+    uses: ./.github/workflows/ipados-build.yml
+    with:
+      sdk: iphonesimulator
+      arch: ${{ matrix.arch }}
+      target: ${{ matrix.target }}
+      profile: ci
+      mac: ${{ matrix.mac }}

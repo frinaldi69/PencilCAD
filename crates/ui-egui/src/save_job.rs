@@ -1730,6 +1730,23 @@ mod tests {
         }
     }
 
+    #[test]
+    fn an_ipads_paths_are_shown_as_the_files_app_does() {
+        let app = "/private/var/mobile/Containers/Data/Application/0F1C2D3E-0000-4A5B-8C7D-111111111111";
+        let provider = "/private/var/mobile/Containers/Shared/AppGroup/DF0B7891-0000-4CEB-9B7E-222222222222/File Provider Storage";
+        let cloud = "/private/var/mobile/Library/Mobile Documents";
+        for (path, shown) in [
+            (format!("{app}/Documents/Brackets/Lid.sc"), "Brackets/Lid.sc"),
+            (format!("{provider}/Lid.sc"), "Lid.sc"),
+            (format!("{cloud}/com~apple~CloudDocs/Documents/Lid.sc"), "Documents/Lid.sc"),
+            (format!("{cloud}/iCloud~com~example~notes/Documents/Lid.sc"), "Lid.sc"),
+            (format!("{app}/tmp/saving/Lid.sc"), &format!("{app}/tmp/saving/Lid.sc")),
+            (format!("{app}/Documents/"), &format!("{app}/Documents/")),
+        ] {
+            assert_eq!(crate::path_in_files_app(&path), shown, "{path}");
+        }
+    }
+
     /// #22699: saving through a browser virtual mount (`/disk/<id>/...` or `/opfs/...`) shows
     /// the human-readable file name in the save toast without leaking the synthetic mount prefix,
     /// while native desktop paths stay intact.

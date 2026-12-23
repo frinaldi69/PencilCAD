@@ -7,7 +7,7 @@
 //! Windows a pen's `WM_POINTER` messages arrive as touches (with its pressure as the force), on
 //! macOS a tablet pen moves the mouse, and Wayland's tablet protocol is not read. Tilt, twist,
 //! barrel buttons, the eraser and hover are therefore missing there, and on Windows a pen is
-//! reported as a touch. On X11 the mouse and the pen come from `x11_pointers` instead, which
+//! reported as a touch. On iOS an Apple Pencil's touches come with its angle, and only its. On X11 the mouse and the pen come from `x11_pointers` instead, which
 //! reads each device through XInput2; winit's mouse events are its fallback.
 
 use std::time::Instant;
@@ -18,6 +18,8 @@ use winit::event::{ElementState, Force, MouseButton, TouchPhase, WindowEvent};
 
 /// The mouse's id in the stream; touches use winit's own ids.
 const MOUSE: i64 = -1;
+/// A hovering pen's: iOS gives it no id, and the touch it becomes has one of its own.
+const HOVER: i64 = -2;
 
 /// The window's pointer events since the last frame.
 pub struct WinitPointers {
@@ -29,12 +31,14 @@ pub struct WinitPointers {
     buttons: u16,
     /// The touches down now, first first: the first is the primary one.
     touches: Vec<u64>,
+    /// Where a pen hovers.
+    hovering: Option<Pos2>,
     /// X11: the mouse and pen devices, read through XInput2; `None` before the window is known,
     /// on native Wayland, and once it failed (winit's mouse events then stand).
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(target_vendor = "apple")))]
     x11: Option<crate::x11_pointers::Reader>,
     /// The reader was tried (once).
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(target_vendor = "apple")))]
     x11_tried: bool,
 }
 
@@ -46,9 +50,10 @@ impl Default for WinitPointers {
             cursor: None,
             buttons: 0,
             touches: Vec::new(),
-            #[cfg(all(unix, not(target_os = "macos")))]
+            hovering: None,
+            #[cfg(all(unix, not(target_vendor = "apple")))]
             x11: None,
-            #[cfg(all(unix, not(target_os = "macos")))]
+            #[cfg(all(unix, not(target_vendor = "apple")))]
             x11_tried: false,
         }
     }
@@ -102,7 +107,7 @@ fn push(frame: &mut PointerFrame, mut event: PointerEvent) {
 
 impl WinitPointers {
     /// Read the main window's devices through XInput2 when it is an X11 window: tried once.
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(all(unix, not(target_vendor = "apple")))]
     pub fn attach_x11(&mut self, window: &dyn raw_window_handle::HasWindowHandle) {
         if std::mem::replace(&mut self.x11_tried, true) {
             return;
@@ -115,7 +120,7 @@ impl WinitPointers {
 
     /// The X11 reader's events so far, into the frame, before the winit event that follows them.
     fn poll_x11(&mut self, pixels_per_point: f32) {
-        #[cfg(all(unix, not(target_os = "macos")))]
+        #[cfg(all(unix, not(target_vendor = "apple")))]
         if let Some(reader) = &mut self.x11 {
             let mut events = Vec::new();
             let read = reader.poll(pixels_per_point, self.start.elapsed().as_secs_f64(), &mut events);
@@ -129,7 +134,7 @@ impl WinitPointers {
                 self.frame.lost = true;
             }
         }
-        #[cfg(not(all(unix, not(target_os = "macos"))))]
+        #[cfg(not(all(unix, not(target_vendor = "apple"))))]
         let _ = pixels_per_point;
     }
 
@@ -140,9 +145,9 @@ impl WinitPointers {
 
     /// winit's mouse events go in the stream: no device reader has them.
     fn winit_mouse(&self) -> bool {
-        #[cfg(all(unix, not(target_os = "macos")))]
+        #[cfg(all(unix, not(target_vendor = "apple")))]
         return self.x11.is_none();
-        #[cfg(not(all(unix, not(target_os = "macos"))))]
+        #[cfg(not(all(unix, not(target_vendor = "apple"))))]
         true
     }
 
@@ -191,23 +196,28 @@ impl WinitPointers {
                     TouchPhase::Ended => Phase::Up,
                     TouchPhase::Cancelled => Phase::Cancel,
                 };
-                if phase == Phase::Down && !self.touches.contains(&touch.id) && self.touches.len() < MAX_CONTACTS {
+                // winit gives an angle only for an Apple Pencil, which iOS names as one.
+                let altitude = match touch.force {
+                    Some(Force::Calibrated { altitude_angle, .. }) => altitude_angle,
+                    _ => None,
+                };
+                let pen = altitude.is_some();
+                if phase == Phase::Down && !pen && !self.touches.contains(&touch.id) && self.touches.len() < MAX_CONTACTS {
                     self.touches.push(touch.id);
                 }
-                let is_primary = self.touches.first() == Some(&touch.id);
+                let is_primary = pen || self.touches.first() == Some(&touch.id);
                 if matches!(phase, Phase::Up | Phase::Cancel) {
                     self.touches.retain(|t| *t != touch.id);
                 }
                 // The same bits, so every winit id stays its own (ids past i64::MAX turn negative).
                 let id = i64::from_ne_bytes(touch.id.to_ne_bytes());
-                let mut e = PointerEvent::new(Source::Touch, id, phase, pos, time);
+                let source = if pen { Source::Pen } else { Source::Touch };
+                let mut e = PointerEvent::new(source, id, phase, pos, time);
                 e.is_primary = is_primary;
                 e.buttons = u16::from(matches!(phase, Phase::Down | Phase::Move));
                 e.button = matches!(phase, Phase::Down | Phase::Up).then_some(0);
-                e.sample.pressure = touch.force.map(|f| f.normalized() as f32);
-                if let Some(Force::Calibrated { altitude_angle: Some(altitude), .. }) = touch.force {
-                    e.sample.tilt = Tilt { altitude: Some(altitude as f32), ..Tilt::default() };
-                }
+                e.sample.pressure = touch.force.map(|f| Force::normalized(&f) as f32);
+                e.sample.tilt = Tilt { altitude: altitude.map(|a| a as f32), ..Tilt::default() };
                 push(&mut self.frame, e);
             }
             WindowEvent::Focused(false) => {
@@ -217,6 +227,22 @@ impl WinitPointers {
             }
             _ => {}
         }
+    }
+
+    /// A pen over the screen without touching it, in points; `None` once it is gone. For a
+    /// platform that reports it beside winit's events (the iPad app).
+    #[allow(dead_code)]
+    pub fn hover(&mut self, over: Option<(Pos2, Option<f32>)>) {
+        let phase = match (over, self.hovering) {
+            (Some(_), None) => Phase::Enter,
+            (Some(_), Some(_)) => Phase::Move,
+            (None, _) => Phase::Leave,
+        };
+        let Some(pos) = over.map(|(pos, _)| pos).or(self.hovering) else { return };
+        self.hovering = over.map(|(pos, _)| pos);
+        let mut e = PointerEvent::new(Source::Pen, HOVER, phase, pos, self.start.elapsed().as_secs_f64());
+        e.sample.tilt.altitude = over.and_then(|(_, altitude)| altitude);
+        push(&mut self.frame, e);
     }
 
     /// The events since the last frame, once.
@@ -252,8 +278,8 @@ mod tests {
         assert!(p.take(1.0).is_empty(), "taken once");
     }
 
-    /// Touches keep their own ids, the first one down is primary, and the force is kept (with the
-    /// pen's altitude where iOS gives it).
+    /// Touches keep their own ids, the first finger down is primary, and the force is kept. One
+    /// with an angle is an Apple Pencil's.
     #[test]
     fn touches_keep_force_and_order() {
         let mut p = WinitPointers::default();
@@ -263,11 +289,26 @@ mod tests {
         p.note(&touch(5, TouchPhase::Ended, 10.0, None), 1.0);
         let f = p.take(1.0);
         assert_eq!(f.events.len(), 3);
-        assert!(f.events.iter().all(|e| e.source == Source::Touch));
+        assert_eq!(f.events.iter().map(|e| e.source).collect::<Vec<_>>(), [Source::Touch, Source::Pen, Source::Touch]);
         assert_eq!((f.events[0].id, f.events[0].is_primary, f.events[0].sample.pressure), (5, true, Some(0.25)));
-        assert_eq!((f.events[1].id, f.events[1].is_primary, f.events[1].sample.pressure), (6, false, Some(0.5)));
+        assert_eq!((f.events[1].id, f.events[1].is_primary, f.events[1].sample.pressure), (6, true, Some(0.5)));
         assert_eq!(f.events[1].sample.tilt.altitude, Some(std::f32::consts::FRAC_PI_2));
         assert_eq!((f.events[2].phase, f.events[2].buttons), (Phase::Up, 0));
+    }
+
+    /// A pen over the screen comes, moves and goes, with no button held.
+    #[test]
+    fn a_pen_hovers() {
+        let mut p = WinitPointers::default();
+        p.hover(None);
+        assert!(p.take(1.0).is_empty(), "nothing was there to go");
+        p.hover(Some((egui::pos2(10.0, 20.0), Some(1.0))));
+        p.hover(Some((egui::pos2(12.0, 20.0), Some(1.0))));
+        p.hover(None);
+        let f = p.take(1.0);
+        assert!(f.events.iter().all(|e| e.source == Source::Pen && e.buttons == 0));
+        assert_eq!(f.events.iter().map(|e| e.phase).collect::<Vec<_>>(), [Phase::Enter, Phase::Move, Phase::Leave]);
+        assert_eq!(f.events[2].sample.pos, egui::pos2(12.0, 20.0), "it goes from where it was last");
     }
 
     /// A frame's moves of one pointer become one move carrying every sample, its own last, as a

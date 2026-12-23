@@ -302,7 +302,7 @@ pub use test_support::textures_update as update_test_textures;
 pub use text::ellipsize_middle;
 pub use text::paint_anchored;
 pub use text::paint_text;
-pub use text_menu::menu_open as text_menu_open;
+pub use text_menu::{clipboard_text, menu_open as text_menu_open};
 pub use theme_picker::*;
 pub use toast::measure_inline_notice;
 pub use tree::*;

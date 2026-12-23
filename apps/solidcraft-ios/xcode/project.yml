@@ -1,0 +1,67 @@
+# The Xcode project, made by XcodeGen (`xcodegen generate` in this folder; the .xcodeproj is not
+# committed). It links the Rust library that `cargo build -p solidcraft-ios` made: build that first,
+# as build.sh does, for the SDK Xcode builds for.
+name: PencilCAD
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    # Where cargo put the library: target/<RUST_TARGET>/<RUST_PROFILE>/ (build.sh passes both).
+    RUST_TARGET: aarch64-apple-ios
+    RUST_PROFILE: ipados
+targets:
+  PencilCAD:
+    type: application
+    platform: iOS
+    sources:
+      - main.m
+      - path: build/Assets.xcassets
+        optional: true
+    dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: CoreFoundation.framework
+      - sdk: CoreGraphics.framework
+      - sdk: CoreText.framework
+      - sdk: Foundation.framework
+      - sdk: Metal.framework
+      - sdk: QuartzCore.framework
+      - sdk: Security.framework
+      - sdk: SystemConfiguration.framework
+      - sdk: UIKit.framework
+      - sdk: UniformTypeIdentifiers.framework
+    settings:
+      base:
+        PRODUCT_NAME: PencilCAD
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.frinaldi69.pencilcad
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "2"
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_BITCODE: NO
+        # The kernel recurses deeply (subdivision, intersection, filleting); iOS gives the main
+        # thread 1 MB unless the program asks for more.
+        OTHER_LDFLAGS: ["-lsolidcraft_ios", "-lc++", "-liconv", "-lobjc", "-Wl,-stack_size,0x1000000"]
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/../../../target/$(RUST_TARGET)/$(RUST_PROFILE)
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+    scheme:
+      testTargets: [Fingers]
+  # Uses the app in the simulator (try-simulator.sh). A simulator asks for no one's certificate.
+  Fingers:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Fingers.swift]
+    dependencies:
+      - target: PencilCAD
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.frinaldi69.pencilcad.fingers
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "2"
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_REQUIRED: NO

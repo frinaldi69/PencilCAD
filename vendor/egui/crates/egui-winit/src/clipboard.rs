@@ -107,6 +107,11 @@ impl Clipboard {
             };
         }
 
+        // SolidCraft: the system pasteboard on iOS, so text moves between apps.
+        #[cfg(target_os = "ios")]
+        return system_text();
+
+        #[cfg(not(target_os = "ios"))]
         Some(self.clipboard.clone())
     }
 
@@ -135,6 +140,15 @@ impl Clipboard {
                 log::error!("arboard copy/cut error: {err}");
             }
             return;
+        }
+
+        // SolidCraft: see `get`.
+        #[cfg(target_os = "ios")]
+        #[expect(unsafe_code)]
+        // SAFETY: a plain property setter, called on the window's (main) thread.
+        unsafe {
+            objc2_ui_kit::UIPasteboard::generalPasteboard()
+                .setString(Some(&objc2_foundation::NSString::from_str(&text)));
         }
 
         self.clipboard = text;
@@ -194,6 +208,14 @@ impl Clipboard {
         );
         _ = image;
     }
+}
+
+/// SolidCraft: the text on the iOS pasteboard, if it holds any. The system may ask the person first.
+#[cfg(target_os = "ios")]
+#[expect(unsafe_code)]
+pub fn system_text() -> Option<String> {
+    // SAFETY: a plain property getter, called on the window's (main) thread.
+    unsafe { objc2_ui_kit::UIPasteboard::generalPasteboard().string() }.map(|text| text.to_string())
 }
 
 // The X11/Wayland PRIMARY selection: filled in by selecting text, pasted with the middle mouse button.

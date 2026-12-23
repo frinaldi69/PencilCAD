@@ -384,7 +384,9 @@ pub(crate) mod plugin_menu;
 pub(crate) mod plugin_panels;
 pub(crate) mod plugin_run_failures;
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(target_os = "ios", allow(dead_code))] // Plugins do not run there.
 pub(crate) mod plugin_screen_shader;
+#[cfg_attr(target_os = "ios", allow(dead_code))] // Plugins do not run there.
 pub(crate) mod plugin_screens;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod plugin_shaders;
@@ -517,6 +519,7 @@ mod status_bar;
 pub(crate) mod surface_types_view;
 #[cfg(test)]
 mod sweep_dialog_tests;
+pub mod tablet_input;
 pub(crate) mod test_boat;
 pub mod theme;
 pub use solidcraft_ui_kit::theme_accent;
@@ -1390,6 +1393,9 @@ pub struct SolveApp {
     pub native_resize_border: bool,
     /// macOS: the traffic lights sit over the application bar's left end.
     pub integrated_titlebar: bool,
+    /// iPadOS: how much of the application bar's left end a window's own buttons cover, in points.
+    /// 0 where the app fills the screen.
+    pub window_buttons_room: f32,
     /// The desktop host installed native menus alongside the application bar controls.
     pub native_file_menu: bool,
     /// Where the application bar puts search, Report a bug and the version (set by the host).
@@ -1446,6 +1452,9 @@ pub struct SolveApp {
     pub(crate) pen_seen: bool,
     /// The desktop app reads a pen as a pen here (the X11 reader runs); the web app always does.
     pub desktop_pen_reader: bool,
+    /// The app runs on a tablet: a pen and fingers are its only pointers, and this makes egui's of
+    /// them (`tablet_input`). `None` where there is a mouse.
+    pub tablet: Option<tablet_input::TabletInput>,
     held_pen_release: Option<egui::Pos2>,
     held_pen_line_press: Option<egui::Pos2>,
     /// The pen contact whose bare tip press goes on from the last frame (`Pointers::bare_tip_press`).
@@ -1826,6 +1835,7 @@ impl SolveApp {
             custom_titlebar: false,
             native_resize_border: false,
             integrated_titlebar: false,
+            window_buttons_room: 0.0,
             native_file_menu: false,
             header: toolbar::HeaderLayout::DESKTOP,
             cpu_meshing: false,
@@ -1855,6 +1865,7 @@ impl SolveApp {
             touch_nav_seen: None,
             pen_seen: false,
             desktop_pen_reader: false,
+            tablet: None,
             held_pen_release: None,
             held_pen_line_press: None,
             synthetic_press: false,
@@ -6495,6 +6506,23 @@ impl SolveApp {
         self.raw_input_hook_with_pen(raw, None);
     }
 
+    /// On a tablet, make the frame's pointer and touch events again from the platform's raw pointer
+    /// events, which say what each contact is. The app calls this first, before anything reads the
+    /// frame's events, and then [`Self::raw_input_hook_with_input`] with the same ones.
+    pub fn tablet_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput, input: &input_sources::PointerFrame) {
+        let took_back = self.tablet.as_mut().is_some_and(|tablet| tablet.apply(ctx, raw, input));
+        if took_back {
+            // The press may have grown into a tool's drag, whose first points go with it.
+            let view = &mut self.viewport;
+            view.tool_click = false;
+            let dragged = view.draw_drag.take().is_some() | std::mem::take(&mut view.trim_drag);
+            if dragged && let Some(tool) = &mut self.tool {
+                tool.pts.clear();
+                sketch_dims::reset(tool);
+            }
+        }
+    }
+
     /// Process a frame with the platform's raw pointer events (`input_sources`): the taps Pencil
     /// mode and pen clicks need are read from them, and they stay readable in [`Self::pointers`]
     /// for navigation and tools. The web and desktop apps call this before each frame.
@@ -6507,6 +6535,12 @@ impl SolveApp {
         pencil::pen_turns_on_touch(&mut self.preferences, &mut self.touch_nav_seen, &input);
         // A pen tip that touched does the tools' work from then on; a pen hovering nearby doesn't.
         self.pen_seen |= input.events.iter().any(|e| e.is_pen() && e.phase == input_sources::Phase::Down);
+        // On a tablet the first pen turns Pencil mode on without asking, so that no finger draws
+        // beside it. Counts as the offer: turned off again, it stays off.
+        if self.tablet.is_some() && self.pen_seen && !self.preferences.pen_offered {
+            self.preferences.pencil_mode = true;
+            self.preferences.pen_offered = true;
+        }
         let taps = self.pointers.begin_frame(input, &raw.events);
         // A bare tip's press gets more room to slide than a mouse click, from the frame it lands in
         // to the frame it lifts in; then the old distance comes back. egui uses the same distance
@@ -6531,6 +6565,7 @@ impl SolveApp {
             _ => {}
         }
         pen_buttons::apply(self, raw);
+        pen_buttons::gestures(self, ctx, raw);
         self.raw_input_hook_with_taps(ctx, raw, taps);
     }
 
@@ -7711,7 +7746,11 @@ pub fn command_label(id: &str) -> &str {
 /// Native OS paths are returned unchanged. Browser virtual-filesystem mount
 /// prefixes (`/disk/<id>/...`, `/opfs/...`, `/downloads/...`, `/upload/...`)
 /// are stripped so internal mount tokens never appear in save or export toasts.
+/// On an iPad, the same goes for iOS's names of its folders ([`path_in_files_app`]).
 pub fn display_user_path(path: &str) -> &str {
+    if cfg!(target_os = "ios") {
+        return path_in_files_app(path);
+    }
     if let Some(rest) = path.strip_prefix("/disk/")
         && let Some((id, tail)) = rest.split_once('/')
         && !id.is_empty()
@@ -7729,6 +7768,16 @@ pub fn display_user_path(path: &str) -> &str {
         }
     }
     path
+}
+
+/// What the Files app shows of an iPad's path. iOS's own name for the place comes before it, with an
+/// identifier in it that tells a person nothing.
+fn path_in_files_app(path: &str) -> &str {
+    // iCloud Drive; On My iPad and the other apps' clouds; the folder of an app, this one's too.
+    ["/com~apple~CloudDocs/", "/File Provider Storage/", "/Documents/"]
+        .into_iter()
+        .find_map(|place| path.split_once(place).map(|(_, inside)| inside).filter(|inside| !inside.is_empty()))
+        .unwrap_or(path)
 }
 
 /// An engine error with the command's label instead of its id: "Shell: offset must be …".

@@ -23,7 +23,7 @@ pub fn settings_dir() -> Option<PathBuf> {
     }
     if cfg!(windows) {
         std::env::var_os("APPDATA").map(|p| PathBuf::from(p).join("SolidCraft/data"))
-    } else if cfg!(target_os = "macos") {
+    } else if cfg!(any(target_os = "macos", target_os = "ios")) {
         std::env::home_dir().map(|p| p.join("Library/Application Support/SolidCraft"))
     } else {
         std::env::var_os("XDG_DATA_HOME")

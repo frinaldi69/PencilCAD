@@ -336,6 +336,14 @@ fn chord(text: &str) -> Option<egui::KeyboardShortcut> {
     Some(egui::KeyboardShortcut::new(mods, key))
 }
 
+/// The press and release of the first key that runs `id`, for what presses it in the keyboard's
+/// place. `None` when it has no key.
+pub(crate) fn press_of(app: &SolveApp, id: &str) -> Option<[egui::Event; 2]> {
+    let shortcut = chord(&effective(app, id)?)?;
+    let (key, modifiers) = (shortcut.logical_key, shortcut.modifiers);
+    Some([true, false].map(|pressed| egui::Event::Key { key, physical_key: None, pressed, repeat: false, modifiers }))
+}
+
 /// A key press as a shortcut name: `E`, `Shift+E`, `Ctrl+Alt+K`, `F5`, `Delete`.
 ///
 /// A modifier key is the shortcut itself, and its two sides are the same shortcut (the app's

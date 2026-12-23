@@ -1,9 +1,9 @@
-//! Security-scoped bookmarks for the Mac App Store build (issue #26091).
+//! Security-scoped bookmarks for the Mac App Store build (issue #26091) and the iPad app.
 //!
-//! In the App Sandbox the app may touch a file outside its container only while it has access to
-//! it. It gets access to a file the user picked in an Open or Save panel or opened from Finder,
-//! and only for that run. A bookmark made while it has access brings the access back after a
-//! relaunch:
+//! In the App Sandbox, and always on iOS, the app may touch a file outside its container only while
+//! it has access to it. It gets access to a file the user picked in an Open or Save panel or opened
+//! from Finder, and only for that run. A bookmark made while it has access brings the access back
+//! after a relaunch:
 //!
 //! - [`remember`] makes one for a path the app can reach now (a design opened or saved, a file or
 //!   folder picked in a panel);
@@ -14,22 +14,35 @@
 //! The bookmarks are kept as raw bytes, one file per path in the folder given to [`init`], named
 //! after the SHA-256 of the path. Nothing else is kept: a bookmark says itself which file it is.
 //!
-//! Only the `mas` feature on macOS makes real bookmarks. Everywhere else every call does nothing
-//! and [`restore`] answers that access is there, as it always is without a sandbox.
+//! Only the `mas` feature makes real bookmarks, on macOS and on iOS. Everywhere else every call does
+//! nothing and [`restore`] answers that access is there, as it always is without a sandbox.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
+#[cfg(all(feature = "mas", target_os = "ios"))]
+mod cloud;
+#[cfg(all(feature = "mas", target_os = "ios"))]
+mod ios;
 #[cfg(all(feature = "mas", target_os = "macos"))]
 mod macos;
+
+#[cfg(all(feature = "mas", target_os = "ios"))]
+pub use cloud::Fetch;
+#[cfg(all(feature = "mas", target_os = "ios"))]
+use ios::System;
+#[cfg(all(feature = "mas", target_os = "ios"))]
+pub use ios::granted;
+#[cfg(all(feature = "mas", target_os = "macos"))]
+use macos::System;
 
 #[cfg(test)]
 mod tests;
 
-/// This build makes real bookmarks: the Mac App Store build on macOS.
-pub const ENABLED: bool = cfg!(all(feature = "mas", target_os = "macos"));
+/// This build makes real bookmarks: the Mac App Store build and the iPad app.
+pub const ENABLED: bool = cfg!(all(feature = "mas", any(target_os = "macos", target_os = "ios")));
 
-/// What makes and resolves bookmarks: the system's on macOS, a fake in tests.
+/// What makes and resolves bookmarks: the system's on macOS and iOS, a fake in tests.
 pub trait Backend: Send + Sync {
     /// A bookmark of `path`, made while the app has access to it; None when it can't be made.
     fn create(&self, path: &Path) -> Option<Vec<u8>>;
@@ -123,14 +136,14 @@ impl Backend for Box<dyn Backend> {
     }
 }
 
-/// Keep bookmarks in `dir` (the settings folder's `bookmarks`). Does nothing outside the Mac App
-/// Store build, or when called again.
+/// Keep bookmarks in `dir` (the settings folder's `bookmarks`). Does nothing in a build without
+/// bookmarks ([`ENABLED`]), or when called again.
 pub fn init(dir: Option<PathBuf>) {
-    #[cfg(all(feature = "mas", target_os = "macos"))]
+    #[cfg(all(feature = "mas", any(target_os = "macos", target_os = "ios")))]
     if let Some(dir) = dir {
-        let _ = STORE.set(Store::new(dir, Box::new(macos::System)));
+        let _ = STORE.set(Store::new(dir, Box::new(System)));
     }
-    #[cfg(not(all(feature = "mas", target_os = "macos")))]
+    #[cfg(not(all(feature = "mas", any(target_os = "macos", target_os = "ios"))))]
     let _ = dir;
 }
 
@@ -141,9 +154,27 @@ pub fn remember(path: &Path) {
     }
 }
 
-/// Start access to `path` ([`Store::restore`]). Always true outside the Mac App Store build.
+/// Start access to `path` ([`Store::restore`]). Always true in a build without bookmarks.
 pub fn restore(path: &Path) -> bool {
     STORE.get().is_none_or(|store| store.restore(path))
+}
+
+/// Wait until the file at `path` is on this device, before it is read: on an iPad a cloud folder may
+/// keep it elsewhere. Does nothing in other builds.
+pub fn fetch(path: &Path) {
+    #[cfg(all(feature = "mas", target_os = "ios"))]
+    Fetch::default().wait_for(path);
+    #[cfg(not(all(feature = "mas", target_os = "ios")))]
+    let _ = path;
+}
+
+/// The file at `path` was written in place: on an iPad the app whose cloud folder it is in sends it
+/// on. Does nothing in other builds.
+pub fn wrote(path: &Path) {
+    #[cfg(all(feature = "mas", target_os = "ios"))]
+    cloud::wrote(path);
+    #[cfg(not(all(feature = "mas", target_os = "ios")))]
+    let _ = path;
 }
 
 /// Drop `path`'s bookmark ([`Store::forget`]).

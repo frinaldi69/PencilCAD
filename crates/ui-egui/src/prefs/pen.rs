@@ -42,6 +42,8 @@ fn device(app: &mut SolveApp, ui: &mut egui::Ui) {
                             (caps.barrel, "ui.pen_barrel_button"),
                             (caps.side, "ui.pen_side_button"),
                             (caps.hover, "ui.pen_hover"),
+                            (caps.double_tap, "ui.pen_double_tap"),
+                            (caps.squeeze, "ui.pen_squeeze"),
                         ] {
                             if has {
                                 ui_kit::settings_state_badge(ui, app.tr_by_id(name), ui_kit::SettingsBadgeTone::Neutral);
@@ -267,8 +269,8 @@ fn touch(app: &mut SolveApp, ui: &mut egui::Ui) {
     });
 }
 
-/// What each pen button does: a row for each button the pen has shown it has, or that has a job
-/// saved, with the same searchable list of jobs a 3D mouse button gets, plus the pen's own.
+/// What each pen button and gesture does: a row for each one the pen has shown it has, or that has
+/// a job saved, with the same searchable list of jobs a 3D mouse button gets, plus the pen's own.
 fn buttons(app: &mut SolveApp, ui: &mut egui::Ui) {
     use crate::pen_buttons::PenButton;
     let caps = app.pointers.pen_caps();
@@ -276,6 +278,8 @@ fn buttons(app: &mut SolveApp, ui: &mut egui::Ui) {
         PenButton::Barrel => caps.barrel,
         PenButton::Side => caps.side,
         PenButton::Eraser => caps.eraser,
+        PenButton::DoubleTap => caps.double_tap,
+        PenButton::Squeeze => caps.squeeze,
     };
     let shown: Vec<PenButton> = PenButton::ALL.into_iter().filter(|&b| has(b) || app.preferences.pen_buttons.contains_key(&b)).collect();
     ui_kit::settings_form(ui, FORM_LABEL_WIDTH, |ui| {
@@ -335,7 +339,7 @@ fn pen_jobs() -> Vec<Option<crate::pen_buttons::PenJob>> {
     let views = ["home", "fit", "top", "front", "right", "left", "back", "bottom", "iso"].map(|view| ButtonJob::View(view.into()));
     let keys = [ButtonKey::Esc, ButtonKey::Enter, ButtonKey::Delete, ButtonKey::Tab, ButtonKey::Space].map(ButtonJob::Key);
     let commands = solidcraft_engine::command_specs().into_iter().map(|spec| ButtonJob::Command(spec.id.into()));
-    [None, Some(PenJob::RightClick), Some(PenJob::Orbit), Some(PenJob::Nothing)]
+    [None, Some(PenJob::RightClick), Some(PenJob::Orbit), Some(PenJob::Nothing), Some(PenJob::Trim)]
         .into_iter()
         .chain(views.into_iter().chain(keys).chain(commands).map(|job| Some(PenJob::Run(job))))
         .collect()
@@ -349,14 +353,23 @@ fn pen_job_entry(app: &SolveApp, job: Option<&crate::pen_buttons::PenJob>) -> (S
         Some(PenJob::RightClick) => ("right_click".into(), tr!(app, "ui.pen_button_right_click").to_string()),
         Some(PenJob::Orbit) => ("orbit".into(), tr!(app, "ui.pen_button_orbit").to_string()),
         Some(PenJob::Nothing) => ("nothing".into(), tr!(app, "ui.3d_mouse_button_nothing").to_string()),
+        Some(PenJob::Trim) => ("trim".into(), tr!(app, "ui.pen_button_trim").to_string()),
         Some(PenJob::Run(job)) => (button_job_value(Some(job)), button_job_label(app, false, Some(job))),
     }
 }
 
 /// A pen button's jobs in its picker's order, with each job's (value, label); without "as
-/// reported" for a button that `has_default`.
-fn pen_job_entries(app: &SolveApp, has_default: bool) -> (Vec<Option<crate::pen_buttons::PenJob>>, Vec<(String, String)>) {
-    let jobs: Vec<_> = pen_jobs().into_iter().filter(|job| job.is_some() || !has_default).collect();
+/// reported" for a button that has a job of its own until another is set, and without what is held
+/// or happens where the pen is for a gesture.
+fn pen_job_entries(app: &SolveApp, button: crate::pen_buttons::PenButton) -> (Vec<Option<crate::pen_buttons::PenJob>>, Vec<(String, String)>) {
+    use crate::pen_buttons::PenJob;
+    let has_default = crate::pen_buttons::default_job(app, button).is_some();
+    let fits = |job: &Option<PenJob>| match job {
+        None => !has_default,
+        Some(PenJob::RightClick | PenJob::Orbit) => !button.is_gesture(),
+        Some(_) => true,
+    };
+    let jobs: Vec<_> = pen_jobs().into_iter().filter(fits).collect();
     let entries = distinct_job_labels(app, jobs.iter().map(|job| pen_job_entry(app, job.as_ref())).collect());
     (jobs, entries)
 }
@@ -370,9 +383,8 @@ fn pen_job_picker(
     current: Option<&crate::pen_buttons::PenJob>,
 ) -> Option<Option<crate::pen_buttons::PenJob>> {
     // A pen's only side button is a right-click until another job is set: "as reported" would be
-    // the same choice under another name, so it isn't offered.
-    let has_default = crate::pen_buttons::only_side_button(app.pointers.observed_pen_caps()) == Some(button);
-    let (jobs, entries) = pen_job_entries(app, has_default);
+    // the same choice under another name, so it isn't offered. Nor is it for a gesture.
+    let (jobs, entries) = pen_job_entries(app, button);
     let options: Vec<_> = entries.iter().map(|(value, label)| ui_kit::SearchOption { value, label, handle: None }).collect();
     let filter_id = egui::Id::unique(("sc_pen_button_filter", button));
     let mut filter: String = ui.data_mut(|data| data.get_temp(filter_id).unwrap_or_default());
@@ -467,10 +479,25 @@ mod tests {
     #[test]
     fn the_pen_job_picker_tells_commands_with_the_same_label_apart() {
         let app = crate::SolveApp::new(Default::default(), Default::default());
-        let (_, entries) = super::pen_job_entries(&app, false);
+        let (_, entries) = super::pen_job_entries(&app, crate::pen_buttons::PenButton::Barrel);
         let label = |value: &str| entries.iter().find(|(v, _)| v == value).map(|(_, label)| label.as_str());
         assert_eq!(label("cmd:sketch.fillet"), Some("Fillet (SKETCH › MODIFY)"));
         assert_eq!(label("cmd:solid.fillet"), Some("Fillet (MODEL › MODIFY)"));
+    }
+
+    /// A gesture's picker offers only what can be done at once and anywhere, and its own job in
+    /// place of "as reported".
+    #[test]
+    fn a_gestures_picker_offers_no_held_job() {
+        use crate::pen_buttons::PenButton;
+        let app = crate::SolveApp::new(Default::default(), Default::default());
+        let offered = |button, value: &str| super::pen_job_entries(&app, button).1.iter().any(|(v, _)| v == value);
+        for value in ["none", "right_click", "orbit"] {
+            assert!(offered(PenButton::Side, value) && !offered(PenButton::Squeeze, value), "{value}");
+        }
+        for value in ["nothing", "trim", "cmd:edit.undo", "cmd:sketch.trim"] {
+            assert!(offered(PenButton::Side, value) && offered(PenButton::DoubleTap, value), "{value}");
+        }
     }
 
     #[test]

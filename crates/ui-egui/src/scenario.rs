@@ -365,6 +365,7 @@ impl Harness {
     /// web app hands them over.
     pub fn frame_with_input(&mut self, events: Vec<egui::Event>, input: crate::input_sources::PointerFrame) {
         let mut raw = self.input(events);
+        self.app.tablet_input_hook(&self.ctx, &mut raw, &input);
         self.app.raw_input_hook_with_input(&self.ctx, &mut raw, input);
         self.run_raw(raw);
     }

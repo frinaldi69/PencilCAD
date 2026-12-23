@@ -617,8 +617,8 @@ fn enable_production_for(app: &mut crate::SolveApp, window: &str, pop_out: Optio
             layout,
             HostCapabilities {
                 persistence: true,
-                native_windows: pop_out.is_none() && cfg!(not(target_arch = "wasm32")),
-                max_native_hosts: if pop_out.is_some() || cfg!(target_arch = "wasm32") { 0 } else { MAX_SECTIONS },
+                native_windows: pop_out.is_none() && cfg!(not(any(target_arch = "wasm32", target_os = "ios"))),
+                max_native_hosts: if pop_out.is_some() || cfg!(any(target_arch = "wasm32", target_os = "ios")) { 0 } else { MAX_SECTIONS },
             },
         )?,
         RuntimeEnvironment {

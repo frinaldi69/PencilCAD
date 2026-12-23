@@ -55,6 +55,80 @@ pub fn in_held_drag_reach(ui: &egui::Ui, pointer: egui::Pos2) -> bool {
     ui.clip_rect().expand2(egui::vec2(0.0, Tokens::get().space_24)).contains(pointer)
 }
 
+/// A list with more rows than it shows. Its rows take the drags, so a finger, which has no wheel,
+/// scrolls it by sliding on it ([`finger_scroll`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LongList {
+    id: egui::Id,
+    layer: egui::LayerId,
+    rect: egui::Rect,
+    /// It scrolls up and down, not sideways.
+    pub vertical: bool,
+}
+
+/// The long lists of the last pass that drew one, and how far each is to move when next drawn.
+#[derive(Clone, Default)]
+struct LongLists {
+    pass: u64,
+    drawn: Vec<LongList>,
+    asked: Vec<(egui::Id, f32)>,
+}
+
+impl LongLists {
+    fn with<R>(ctx: &egui::Context, read: impl FnOnce(&mut Self) -> R) -> R {
+        ctx.data_mut(|data| read(data.get_temp_mut_or_default(egui::Id::unique("sc_long_lists"))))
+    }
+}
+
+/// Let a finger scroll the list `ui` draws in a scroll area whose rows take the drags. Call it once
+/// the rows are laid out, as [`held_drag_scroll`]. What the finger does is the app's to tell, with
+/// [`long_list_at`] and [`scroll_long_list`].
+pub fn finger_scroll(ui: &egui::Ui, vertical: bool) {
+    let (view, rows) = (ui.clip_rect(), ui.min_rect());
+    let long = if vertical { rows.height() > view.height() + 1.0 } else { rows.width() > view.width() + 1.0 };
+    let list = LongList { id: ui.scope_id(), layer: ui.layer_id(), rect: view, vertical };
+    let pass = ui.ctx().cumulative_pass_nr();
+    let by = LongLists::with(ui.ctx(), |lists| {
+        if lists.pass != pass {
+            lists.pass = pass;
+            lists.drawn.clear();
+        }
+        if long {
+            lists.drawn.push(list);
+        }
+        let mut by = 0.0;
+        lists.asked.retain(|(id, asked)| {
+            by += if *id == list.id { *asked } else { 0.0 };
+            *id != list.id
+        });
+        by
+    });
+    if by != 0.0 {
+        let by = if vertical { egui::vec2(0.0, by) } else { egui::vec2(by, 0.0) };
+        ui.scroll_with_delta_animation(by, egui::style::ScrollAnimation::none());
+    }
+}
+
+/// The long list at `at` as last drawn, where nothing covers it.
+pub fn long_list_at(ctx: &egui::Context, at: egui::Pos2) -> Option<LongList> {
+    let pass = ctx.cumulative_pass_nr();
+    LongLists::with(ctx, |lists| if pass <= lists.pass + 1 { lists.drawn.clone() } else { Vec::new() })
+        .into_iter()
+        .find(|list| list.rect.contains(at) && ctx.layer_id_at(at).is_none_or(|top| top == list.layer))
+}
+
+/// Move the rows of `list` by `by` points when it is next drawn. False if it is gone, or short now.
+pub fn scroll_long_list(ctx: &egui::Context, list: LongList, by: f32) -> bool {
+    let pass = ctx.cumulative_pass_nr();
+    LongLists::with(ctx, |lists| {
+        let there = pass <= lists.pass + 1 && lists.drawn.iter().any(|drawn| drawn.id == list.id);
+        if there && by.is_finite() {
+            lists.asked.push((list.id, by));
+        }
+        there
+    })
+}
+
 /// A gap before the first centre to the right of the pointer; hostile coordinates append.
 pub fn drop_index(x: f32, centres: impl IntoIterator<Item = f32>) -> usize {
     let mut count = 0;

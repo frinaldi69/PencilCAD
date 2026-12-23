@@ -291,6 +291,8 @@ objc2-metal = { version = "0.3", default-features = false }
 objc2-quartz-core = { version = "0.3", default-features = false }
 objc2-quick-look-thumbnailing = { version = "0.3", default-features = false }
 objc2-quick-look-ui = { version = "0.3", default-features = false }
+objc2-ui-kit = { version = "0.3", default-features = false }
+objc2-uniform-type-identifiers = { version = "0.3", default-features = false }
 object = "0.40"
 percent-encoding = "2"
 proptest = { version = "1", default-features = false }
@@ -548,6 +550,14 @@ epaint_default_fonts = { path = "vendor/egui/crates/epaint_default_fonts" }
 # Deliver trackpad pinch and rotation gestures on Wayland (zwp_pointer_gestures_v1), which
 # winit 0.30 never binds and eframe 0.37 still requires winit 0.30.
 winit = { path = "vendor/winit" }
+
+# The iPad app (apps/solidcraft-ios): release without its thin LTO and line tables, which a GitHub
+# macOS runner's 7 GB of memory and 14 GB of disk have no room for.
+[profile.ipados]
+inherits = "release"
+lto = false
+debug = false
+strip = "debuginfo"
 
 # Mutation testing (cargo-mutants, docs/mutation-testing.md): the ci profile with incremental
 # builds, since every mutant rebuilds the crates above the one it changes.

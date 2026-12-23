@@ -1,0 +1,57 @@
+[package]
+name = "solidcraft-ios"
+description = "The iPadOS app: the desktop interface on winit's UIKit window and Metal, linked into an Xcode project"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+# The workspace lints, except unsafe_code: denied, not forbidden, so that src/lib.rs can export the
+# entry point and src/{pickers,hover,pencil,keyboard}.rs can call UIKit.
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+print_stderr = "deny"
+
+[lib]
+# A static library: Xcode links it into the app (xcode/project.yml). Other systems build an empty one.
+crate-type = ["staticlib", "rlib"]
+
+[features]
+default = ["profile", "mesh-convert", "cadir", "solidcore"]
+# The same switches as the browser build's (apps/solidcraft-web/Cargo.toml).
+solidcore = ["solidcraft-engine/solidcore", "solidcraft-engine-app/solidcore"]
+profile = ["solidcraft-engine/profile"]
+mesh-convert = ["solidcraft-engine/mesh-convert"]
+cadir = ["solidcraft-engine/cadir"]
+
+[target.'cfg(target_os = "ios")'.dependencies]
+solidcraft-engine = { workspace = true }
+solidcraft-engine-app = { workspace = true }
+# Access to the files picked in earlier runs, as in the Mac App Store build.
+solidcraft-bookmarks = { workspace = true, features = ["mas"] }
+solidcraft-ui-egui = { workspace = true }
+# The window device's request (`window_device_request`).
+solidcraft-viewport-gpu = { workspace = true }
+# SolidCraft's look (icons, glyphs, built-in themes), installed at startup.
+solidcraft-look = { workspace = true }
+solidcraft-ui-text = { workspace = true }
+solidcraft-theme = { workspace = true }
+egui = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "wgpu", "links"] }
+winit = { workspace = true, default-features = false }
+log = { workspace = true }
+block2 = { workspace = true }
+objc2 = { workspace = true }
+objc2-core-foundation = { workspace = true, default-features = false, features = ["std", "objc2", "CFCGTypes"] }
+objc2-foundation = { workspace = true, default-features = false, features = ["std", "NSArray", "NSDictionary", "NSNotification", "NSObject", "NSString", "NSURL", "NSValue"] }
+objc2-ui-kit = { workspace = true, default-features = false, features = [
+    "std", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers", "UIAlertController", "UIApplication", "UIColor", "UIDocumentPickerViewController", "UIGeometry", "UIGestureRecognizer", "UIHoverGestureRecognizer", "UIInteraction", "UIPencilInteraction", "UIPresentationController", "UIResponder", "UIScreen", "UITouch", "UIView", "UIViewController", "UIViewLayoutRegion", "UIWindow",
+] }
+objc2-uniform-type-identifiers = { workspace = true, default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+# Kept in the graph of the features above on every system.
+solidcraft-engine = { workspace = true }
+solidcraft-engine-app = { workspace = true }

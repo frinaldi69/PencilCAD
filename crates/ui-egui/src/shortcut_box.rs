@@ -460,11 +460,16 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                     ui.spacing_mut().item_spacing.y = 0.0;
                     let invalid = typed(&query).is_some_and(|(_, result)| result.is_err());
                     let key = crate::keymap::display_for(app, "ui.palette");
+                    let focus = std::mem::take(&mut app.sbox.focus);
+                    if focus {
+                        // The tap that opened it is a tap on the field.
+                        crate::touch_keyboard::allow(ctx, egui::Id::unique("sc_sbox_text"));
+                    }
                     let field = ui_kit::CommandSearch::field(
                         ui,
                         &mut query,
                         invalid,
-                        std::mem::take(&mut app.sbox.focus),
+                        focus,
                         open,
                         ui_kit::SearchFieldGeometry {
                             height: field_size.y,

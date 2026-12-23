@@ -83,9 +83,15 @@ pub fn grab<T: Clone + Send + Sync + 'static>(ui: &Ui, id: Id, r: &Response, at_
 
 /// A handle in the view that senses `sense` at `rect`: [`ui.interact`](Ui::interact) through
 /// [`primary_only`], so only the primary button drags it. Every handle a drag moves (tool arrows,
-/// gizmos, placement markers, spline and value-box grips) is made here.
+/// gizmos, placement markers, spline and value-box grips) is made here. A pen and a finger take it
+/// from [`room`] further on each side.
 pub fn handle(ui: &Ui, rect: egui::Rect, id: Id, sense: egui::Sense) -> Response {
-    primary_only(ui.interact(rect, id, sense))
+    primary_only(ui.interact(rect.expand(room()), id, sense))
+}
+
+/// How much further than a mouse a pen or a finger on a tablet takes a [`handle`] from, in points.
+pub fn room() -> f32 {
+    8.0 * (crate::tablet_input::reach() - 1.0)
 }
 
 /// `r` with any drag by a button other than the primary one taken out: such a drag never starts,

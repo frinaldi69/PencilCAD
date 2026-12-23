@@ -166,7 +166,9 @@ required-features = ["raytrace-cpu"]
 name = "wood_texture_workflow"
 required-features = ["raytrace-cpu"]
 
-[target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dependencies]
+# Not on iOS: the system refuses an app the executable memory compiled components need, so plugins
+# are left out there. Keep this the same as the `plugins` cfgs in src/plugin.rs and src/cmd/plugin.rs.
+[target.'cfg(all(any(target_arch = "x86_64", target_arch = "aarch64"), not(target_os = "ios")))'.dependencies]
 # Component-model sandbox; no WASI, cache deserialization, network or process imports.
 craft-plugin-wasm = { workspace = true, optional = true }
 
@@ -174,7 +176,6 @@ craft-plugin-wasm = { workspace = true, optional = true }
 # Every shipped app ships stripped and carries a symbol index for its crash reports instead
 # (src/crash_symbols.rs, docs/crash-reports.md): capture the frames' addresses, read the index, and
 # demangle the names it holds.
-backtrace = { workspace = true }
 flate2 = { workspace = true }
 rustc-demangle = { workspace = true }
 # Shared GitHub fetches for plugin installation and desktop updates. `win-system-proxy` lets the
@@ -184,6 +185,10 @@ rustls = { workspace = true, default-features = false, features = ["ring", "std"
 
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dev-dependencies]
 craft-plugin-wasm = { workspace = true, features = ["test-support"] }
+
+# The `backtrace` crate does not build for iOS (src/crash_symbols.rs names no frames there).
+[target.'cfg(all(any(unix, windows), not(target_os = "ios")))'.dependencies]
+backtrace = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 wat = { workspace = true }

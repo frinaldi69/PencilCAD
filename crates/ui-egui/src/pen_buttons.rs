@@ -12,7 +12,11 @@
 //!   and pick the way they do with a mouse;
 //! - Orbit turns the view by the pen's motion while the button is held ([`State::orbit`]);
 //! - Nothing does nothing, not even what the platform makes of the button;
+//! - Trim changes to the sketch's Trim tool, and from it back to the tool before ([`trim`]);
 //! - any 3D mouse job (a view, a key, a command such as Undo) runs once on the press.
+//!
+//! A pen can also be tapped twice on its side, or squeezed. These gestures have jobs too, done once
+//! each: Undo for the double tap and Trim for the squeeze, until someone sets others ([`gestures`]).
 //!
 //! The eraser counts as pressed while it touches the surface. Buttons are named by what they are
 //! on the pen, never by device; the platform's reader decides which bit is which
@@ -31,12 +35,16 @@ use serde::{Deserialize, Serialize};
 use crate::SolveApp;
 use crate::input_sources::{PenCaps, Phase, PointerEvent, Source};
 use crate::space_mouse::ButtonJob;
+use crate::toolbar::FileAction;
 
 /// How far the pen moves with an Orbit button held before the view turns, in points: a press
 /// that wobbles less is no drag.
 const DRAG_SLOP: f32 = 4.0;
 
-/// A pen button a job can be set for.
+/// The tool of [`PenJob::Trim`].
+const TRIM: &str = "sketch.trim";
+
+/// A pen button a job can be set for, or a gesture made with the pen itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PenButton {
@@ -46,10 +54,21 @@ pub enum PenButton {
     Side,
     /// The eraser end, or the button that turns the tip into one, touching the surface.
     Eraser,
+    /// Two taps on the side of the pen.
+    DoubleTap,
+    /// The pen pressed between the fingers.
+    Squeeze,
 }
 
 impl PenButton {
-    pub const ALL: [PenButton; 3] = [PenButton::Barrel, PenButton::Side, PenButton::Eraser];
+    pub const ALL: [PenButton; 5] = [PenButton::Barrel, PenButton::Side, PenButton::Eraser, PenButton::DoubleTap, PenButton::Squeeze];
+    /// Those that are held down and let go.
+    const HELD: [PenButton; 3] = [PenButton::Barrel, PenButton::Side, PenButton::Eraser];
+
+    /// A gesture is over as soon as it is made, and says nothing of where the pen is.
+    pub fn is_gesture(self) -> bool {
+        matches!(self, PenButton::DoubleTap | PenButton::Squeeze)
+    }
 
     /// Whether this button is held after `e`.
     fn held(self, e: &PointerEvent) -> bool {
@@ -61,6 +80,7 @@ impl PenButton {
             PenButton::Barrel => e.buttons & 2 != 0,
             PenButton::Side => e.buttons & 4 != 0,
             PenButton::Eraser => e.source == Source::Eraser && e.buttons & (1 | 32) != 0,
+            PenButton::DoubleTap | PenButton::Squeeze => false,
         }
     }
 
@@ -70,18 +90,25 @@ impl PenButton {
             PenButton::Barrel => "ui.pen_barrel_button",
             PenButton::Side => "ui.pen_side_button",
             PenButton::Eraser => "ui.pen_eraser",
+            PenButton::DoubleTap => "ui.pen_double_tap",
+            PenButton::Squeeze => "ui.pen_squeeze",
         }
     }
 }
 
-/// The job `button` has: the one saved for it, or Right-click when it is the only side button the
-/// pen has shown.
+/// The job `button` has: the one saved for it, or the one it has until then.
 pub(crate) fn job(app: &SolveApp, button: PenButton) -> Option<PenJob> {
-    app.preferences
-        .pen_buttons
-        .get(&button)
-        .cloned()
-        .or_else(|| (only_side_button(app.pointers.observed_pen_caps()) == Some(button)).then_some(PenJob::RightClick))
+    app.preferences.pen_buttons.get(&button).cloned().or_else(|| default_job(app, button))
+}
+
+/// A gesture's own job, or Right-click for the only side button the pen has shown. Any other button
+/// is left as the platform reports it.
+pub(crate) fn default_job(app: &SolveApp, button: PenButton) -> Option<PenJob> {
+    match button {
+        PenButton::DoubleTap => Some(PenJob::Run(ButtonJob::Command("edit.undo".into()))),
+        PenButton::Squeeze => Some(PenJob::Trim),
+        _ => (only_side_button(app.pointers.observed_pen_caps()) == Some(button)).then_some(PenJob::RightClick),
+    }
 }
 
 /// The pen's side button when it has shown exactly one, under whichever bit the platform uses.
@@ -103,6 +130,8 @@ pub enum PenJob {
     Orbit,
     /// Nothing, not even what the platform makes of it.
     Nothing,
+    /// The sketch's Trim tool, and from it back to the tool before.
+    Trim,
     /// A job a 3D mouse button can do, run once on the press.
     Run(ButtonJob),
 }
@@ -129,6 +158,10 @@ pub struct State {
     pub(crate) orbit: Vec2,
     /// The start point for accumulated motion, kept even when its button was released.
     orbit_origin: Option<Pos2>,
+    /// Gestures waiting for a frame of their own.
+    made: Vec<PenButton>,
+    /// The tool in hand when it last wasn't Trim.
+    before_trim: Option<&'static str>,
 }
 
 impl State {
@@ -167,7 +200,7 @@ impl State {
 /// platform made of a button with a job. Nothing at all without a job.
 pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
     let jobs: Vec<(usize, PenButton, PenJob)> =
-        PenButton::ALL.iter().enumerate().filter_map(|(slot, &button)| Some((slot, button, job(app, button)?))).collect();
+        PenButton::HELD.iter().enumerate().filter_map(|(slot, &button)| Some((slot, button, job(app, button)?))).collect();
     let state = &mut app.pen_buttons;
     state.take_orbit();
     if let Some(m) = raw.events.iter().rev().find_map(|e| if let Event::ModifiersChanged(m) = e { Some(*m) } else { None }) {
@@ -223,7 +256,7 @@ pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
                                 out.extend([Event::PointerMoved(pos), secondary(pos, true)]);
                             }
                         }
-                        PenJob::Run(job) => run.push(job.clone()),
+                        PenJob::Trim | PenJob::Run(_) => run.push(job.clone()),
                         PenJob::Orbit | PenJob::Nothing => {}
                     }
                 }
@@ -267,9 +300,76 @@ pub(crate) fn apply(app: &mut SolveApp, raw: &mut RawInput) {
     ended.append(&mut raw.events);
     raw.events = ended;
     raw.events.extend(out);
-    let modifiers = state.modifiers;
-    for job in run {
-        crate::space_mouse::run_button_job(app, &job, modifiers, raw);
+    for job in &run {
+        run_once(app, job, raw);
+    }
+}
+
+/// Before the frame: do the jobs of the gestures made with the pen itself, once each. One made
+/// while the tip is on the screen does nothing.
+pub(crate) fn gestures(app: &mut SolveApp, ctx: &egui::Context, raw: &mut RawInput) {
+    let tool = app.tool.as_ref().map(|tool| tool.cmd);
+    if tool != Some(TRIM) {
+        app.pen_buttons.before_trim = tool;
+    }
+    let mut made = std::mem::take(&mut app.pen_buttons.made);
+    made.extend_from_slice(&app.pointers.frame().pen_gestures);
+    if made.is_empty() || app.pointers.pen_down() {
+        return;
+    }
+    if raw.events.iter().any(|e| matches!(e, Event::PointerButton { .. })) {
+        // The tip's own tap came before, and is still to be done.
+        app.pen_buttons.made = made;
+        ctx.request_repaint();
+        return;
+    }
+    // As with the keyboard: a window that has to be answered and an open menu come first.
+    if !crate::toolbar::design_shown(app)
+        || app.file_picker_busy()
+        || crate::ui_kit::Container::modal_input_blocked(ctx)
+        || crate::ui_kit::Menu::any_open(ctx)
+    {
+        return;
+    }
+    for gesture in made {
+        if let Some(job) = job(app, gesture) {
+            run_once(app, &job, raw);
+        }
+    }
+}
+
+/// Do a job that is done once, on a press or for a gesture.
+fn run_once(app: &mut SolveApp, job: &PenJob, raw: &mut RawInput) {
+    match job {
+        PenJob::RightClick | PenJob::Orbit | PenJob::Nothing => {}
+        PenJob::Trim => trim(app),
+        // Their keys know what goes back first (what was typed in a field, a dialog's last drag, a
+        // spline's last point) and leave the tool in hand, which `start` would end.
+        PenJob::Run(ButtonJob::Command(id)) if matches!(id.as_str(), "edit.undo" | "edit.redo") => {
+            if let Some(key) = crate::keymap::press_of(app, id) {
+                raw.events.extend(key);
+            } else {
+                // No key is bound to it.
+                let button = if id == "edit.undo" { FileAction::Undo } else { FileAction::Redo };
+                button.run(app);
+            }
+        }
+        PenJob::Run(job) => {
+            let modifiers = app.pen_buttons.modifiers;
+            crate::space_mouse::run_button_job(app, job, modifiers, raw);
+        }
+    }
+}
+
+/// Change to Trim, or from Trim to the tool before it. Outside a sketch, nothing.
+fn trim(app: &mut SolveApp) {
+    let before = app.pen_buttons.before_trim;
+    if crate::toolbar::end_running_command(app, TRIM) {
+        if let Some(tool) = before {
+            app.start_pinned(tool, None);
+        }
+    } else if crate::space_mouse::job_runs_now(app, &ButtonJob::Command(TRIM.into())) {
+        app.start_pinned(TRIM, None);
     }
 }
 

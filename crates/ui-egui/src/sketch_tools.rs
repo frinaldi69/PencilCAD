@@ -1458,7 +1458,12 @@ pub(crate) fn glyph_px_now() -> f32 {
 
 /// The constraint glyph under a screen position (its constraint id).
 pub fn glyph_at(pos: Pos2) -> Option<String> {
-    let reach = GLYPH_PX.with(Cell::get) * 0.6;
+    glyph_near(pos, 1.0)
+}
+
+/// [`glyph_at`] from this many times further.
+pub(crate) fn glyph_near(pos: Pos2, reach: f32) -> Option<String> {
+    let reach = GLYPH_PX.with(Cell::get) * 0.6 * reach;
     GLYPHS.with(|g| nearest_glyph(g.borrow().iter().map(|(id, c)| (id.as_str(), *c)), pos, reach).map(|(id, _)| id.to_owned()))
 }
 

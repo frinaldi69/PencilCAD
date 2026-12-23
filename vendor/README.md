@@ -81,6 +81,8 @@ crates to this tree the same way, with
 `[patch.crates-io] egui-wgpu = { path = ".../vendor/egui/crates/egui-wgpu" }` and the same for the others.
 
 SolidCraft changes to egui and eframe:
+- `crates/egui-winit/Cargo.toml`, `src/clipboard.rs`: on iOS the clipboard is the system pasteboard
+  (`UIPasteboard`), and arboard, which has no iOS backend and built its Linux one there, is left out.
 - `crates/egui/src/context.rs`, `crates/epaint/src/mutex.rs`: a `Context` read taken on a thread
   that already holds a read of the same context goes ahead of a waiting writer
   (`RwLock::read_recursive`). parking_lot holds new readers back behind a waiting writer, so a
@@ -355,6 +357,12 @@ SolidCraft changes:
   to `MonitorFromRect(&params.rgrc[0], MONITOR_DEFAULTTONEAREST)` instead of skipping the work-area
   clamp and leaving the `WS_THICKFRAME` overhang in the client area. Test:
   `maximized_nccalcsize_monitor_falls_back_when_rect_misses_all_monitors`.
+- `src/platform_impl/ios/view.rs`, for the on-screen keyboard: touches are placed in the view rather
+  than in the window, and the view fits the window by its `bounds` and `center` rather than by its
+  `frame`, so the app can move the view up with a `transform` while the keyboard covers its bottom
+  (`apps/solidcraft-ios/src/keyboard.rs`). Return and Tab come as `NamedKey::Enter` and
+  `NamedKey::Tab`; they came as characters, which egui-winit drops. The keyboard starts without a
+  capital letter and changes no quotes or dashes.
 
 ## occt-capi (MIT OR Apache-2.0; Open CASCADE itself LGPL-2.1-only WITH OCCT-exception-1.0)
 

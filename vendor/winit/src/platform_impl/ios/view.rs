@@ -9,7 +9,9 @@ use objc2_ui_kit::{
     UICoordinateSpace, UIEvent, UIForceTouchCapability, UIGestureRecognizer,
     UIGestureRecognizerDelegate, UIGestureRecognizerState, UIKeyInput, UIPanGestureRecognizer,
     UIPinchGestureRecognizer, UIResponder, UIRotationGestureRecognizer, UITapGestureRecognizer,
-    UITextInputTraits, UITouch, UITouchPhase, UITouchType, UITraitEnvironment, UIView,
+    UITextAutocapitalizationType, UITextAutocorrectionType, UITextInputTraits,
+    UITextSmartDashesType, UITextSmartQuotesType, UITouch, UITouchPhase, UITouchType,
+    UITraitEnvironment, UIView,
 };
 
 use super::app_state::{self, EventWrapper};
@@ -82,9 +84,18 @@ declare_class!(
             // If the app is started in landscape, the view frame and window bounds can be mismatched.
             // The view frame will be in portrait and the window bounds in landscape. So apply the
             // window bounds to the view frame to make it consistent.
-            let view_frame = self.frame();
-            if view_frame != window_bounds {
-                self.setFrame(window_bounds);
+            // SolidCraft: by `bounds` and `center`, not by `frame`, which means nothing while the
+            // application moves the view with a `transform`, out of the on-screen keyboard's way.
+            let middle = CGPoint {
+                x: window_bounds.origin.x + window_bounds.size.width / 2.0,
+                y: window_bounds.origin.y + window_bounds.size.height / 2.0,
+            };
+            // SAFETY: plain properties of a live view, on the main thread.
+            unsafe {
+                if self.bounds().size != window_bounds.size || self.center() != middle {
+                    self.setBounds(CGRect { origin: self.bounds().origin, size: window_bounds.size });
+                    self.setCenter(middle);
+                }
             }
 
             app_state::handle_nonuser_event(
@@ -333,6 +344,27 @@ declare_class!(
     }
 
     unsafe impl UITextInputTraits for WinitView {
+        // SolidCraft: the keyboard types what its keys say: no capital first letter, no curly
+        // quotes, no long dash for a minus sign.
+        #[method(autocapitalizationType)]
+        fn autocapitalization_type(&self) -> UITextAutocapitalizationType {
+            UITextAutocapitalizationType::None
+        }
+
+        #[method(autocorrectionType)]
+        fn autocorrection_type(&self) -> UITextAutocorrectionType {
+            UITextAutocorrectionType::No
+        }
+
+        #[method(smartQuotesType)]
+        fn smart_quotes_type(&self) -> UITextSmartQuotesType {
+            UITextSmartQuotesType::No
+        }
+
+        #[method(smartDashesType)]
+        fn smart_dashes_type(&self) -> UITextSmartDashesType {
+            UITextSmartDashesType::No
+        }
     }
 
     unsafe impl UIKeyInput for WinitView {
@@ -479,7 +511,8 @@ impl WinitView {
         let mut touch_events = Vec::new();
         let os_supports_force = app_state::os_capabilities().force_touch;
         for touch in touches {
-            let logical_location = touch.locationInView(None);
+            // SolidCraft: in the view, not in the window, where the view may have been moved.
+            let logical_location = touch.locationInView(Some(self));
             let touch_type = touch.r#type();
             let force = if os_supports_force {
                 let trait_collection = self.traitCollection();
@@ -549,6 +582,17 @@ impl WinitView {
             mtm,
             text.to_string().chars().flat_map(|c| {
                 let text = smol_str::SmolStr::from_iter([c]);
+                // SolidCraft: Return and Tab are keys, as on the other systems, not characters.
+                let (logical_key, physical_key) = match c {
+                    '\n' | '\r' => {
+                        (Key::Named(NamedKey::Enter), PhysicalKey::Code(KeyCode::Enter))
+                    },
+                    '\t' => (Key::Named(NamedKey::Tab), PhysicalKey::Code(KeyCode::Tab)),
+                    _ => (
+                        Key::Character(text.clone()),
+                        PhysicalKey::Unidentified(NativeKeyCode::Unidentified),
+                    ),
+                };
                 // Emit both press and release events
                 [ElementState::Pressed, ElementState::Released].map(|state| {
                     EventWrapper::StaticEvent(Event::WindowEvent {
@@ -563,10 +607,8 @@ impl WinitView {
                                 state,
                                 location: KeyLocation::Standard,
                                 repeat: false,
-                                logical_key: Key::Character(text.clone()),
-                                physical_key: PhysicalKey::Unidentified(
-                                    NativeKeyCode::Unidentified,
-                                ),
+                                logical_key: logical_key.clone(),
+                                physical_key,
                                 platform_specific: KeyEventExtra {},
                             },
                             is_synthetic: false,

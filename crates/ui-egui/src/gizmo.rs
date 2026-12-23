@@ -286,10 +286,11 @@ fn shapes(proj: &Proj, t: &Triad, l: f64) -> Option<Shapes> {
 }
 
 fn hit(s: &Shapes, p: Pos2) -> Option<Handle> {
-    if s.ball.distance(p) < HIT_TOLERANCE {
+    let reach = crate::tablet_input::reach();
+    if s.ball.distance(p) < HIT_TOLERANCE * reach {
         return Some(Handle::Ball);
     }
-    if let Some((i, ..)) = s.arrows.iter().find(|(_, a, b, _)| seg_dist(p, *a, *b) < 6.0) {
+    if let Some((i, ..)) = s.arrows.iter().find(|(_, a, b, _)| seg_dist(p, *a, *b) < 6.0 * reach) {
         return Some(Handle::Axis(*i));
     }
     if let Some((i, _)) = s.planes.iter().find(|(_, q)| in_quad(p, q)) {
@@ -297,7 +298,7 @@ fn hit(s: &Shapes, p: Pos2) -> Option<Handle> {
     }
     // From some views two rings lie almost on top of each other: the nearest takes the press.
     let near = |pts: &Vec<Pos2>| pts.windows(2).map(|w| seg_dist(p, w[0], w[1])).fold(f32::MAX, f32::min);
-    s.rings.iter().map(|(i, pts)| (*i, near(pts))).filter(|r| r.1 < 5.0).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| Handle::Ring(i))
+    s.rings.iter().map(|(i, pts)| (*i, near(pts))).filter(|r| r.1 < 5.0 * reach).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(i, _)| Handle::Ring(i))
 }
 
 /// Millimetres per screen pixel at a point.
